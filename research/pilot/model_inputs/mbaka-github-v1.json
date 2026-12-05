@@ -1,0 +1,21 @@
+{
+  "document_id": "mbaka-github-v1",
+  "spans": [
+    {
+      "id": "mbaka-github-v1:github-context:p1",
+      "text": "Git is a decentralized version management system used to manage versions of source code. GitHub provides online Git repository hosting services for developers."
+    },
+    {
+      "id": "mbaka-github-v1:github-context:p2",
+      "text": "As shown in Figure 1, local repositories are those held locally by developers and remote repositories are those hosted online on GitHub. The repository contains all the information (source code, documentation, etc.) for a particular software project."
+    },
+    {
+      "id": "mbaka-github-v1:github-commit-push:p1",
+      "text": "Modifying files in your local repository, Git does not automatically record these changes. To make a file manageable by a Git repository, you need to first add it to a staging area with the git add command. The staging area is a temporary area until the commit is made. Using the git commit command, you can then physically save the files in the current staging area to the local repository's history (log file). If you want to push the contents of the local repository to the remote repository, then you need to continue using the git push command."
+    },
+    {
+      "id": "mbaka-github-v1:github-actions:p1",
+      "text": "GitHub Actions is a continuous integration and continuous delivery platform provided by GitHub that automates the building, testing, and deployment of software projects. Workflows can be defined using YAML syntax to automatically build software projects for testing after each push of code, and are typically stored in the actions.yml file in the .github file directory of the corresponding software project."
+    }
+  ]
+}

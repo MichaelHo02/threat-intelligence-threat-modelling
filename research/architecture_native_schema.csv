@@ -1,0 +1,4 @@
+asset,The subject is an explicitly identified architecture asset. Use the literal asset as the object.
+boundary,The document explicitly identifies a trust boundary separating the subject zone from the object zone.
+membership,The subject asset belongs to the object zone.
+flow,The subject sends data to the object. Preserve sender and recipient direction.

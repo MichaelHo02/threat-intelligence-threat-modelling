@@ -141,5 +141,5 @@ def run_packets():
 
 
 if __name__ == "__main__":
-    from openai_attempt_check import main
+    from aevs_native_smoke import main
     main()
