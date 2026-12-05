@@ -1,0 +1,52 @@
+{
+  "evidence": [
+    {
+      "id": "n01",
+      "fact": [
+        "lantern desk",
+        "located in",
+        "public zone"
+      ]
+    },
+    {
+      "id": "n03",
+      "fact": [
+        "lantern desk",
+        "sends data to",
+        "ledger service"
+      ]
+    },
+    {
+      "id": "n04",
+      "fact": [
+        "ledger service",
+        "stores",
+        "receipt index"
+      ]
+    },
+    {
+      "id": "n06",
+      "fact": [
+        "desk team",
+        "maintains",
+        "lantern desk"
+      ]
+    },
+    {
+      "id": "n07",
+      "fact": [
+        "public zone",
+        "separated from",
+        "records zone"
+      ]
+    },
+    {
+      "id": "n08",
+      "fact": [
+        "archive team",
+        "maintains",
+        "seal gate"
+      ]
+    }
+  ]
+}

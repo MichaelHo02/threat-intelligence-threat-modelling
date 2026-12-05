@@ -1,0 +1,1 @@
+The lantern desk belongs to the public zone. The ledger service runs inside the records zone. The lantern desk sends data to the ledger service. The ledger service stores the receipt index. The archive team owns the receipt index. The desk team maintains the lantern desk. The seal gate separates the public zone from the records zone. The archive team maintains the seal gate.

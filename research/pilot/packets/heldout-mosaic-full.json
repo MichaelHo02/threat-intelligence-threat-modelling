@@ -1,0 +1,76 @@
+{
+  "evidence": [
+    {
+      "id": "n01",
+      "fact": [
+        "kiln reader",
+        "located in",
+        "studio zone"
+      ]
+    },
+    {
+      "id": "n02",
+      "fact": [
+        "glaze broker",
+        "located in",
+        "archive zone"
+      ]
+    },
+    {
+      "id": "n03",
+      "fact": [
+        "tile vault",
+        "located in",
+        "archive zone"
+      ]
+    },
+    {
+      "id": "n04",
+      "fact": [
+        "kiln reader",
+        "sends data to",
+        "glaze broker"
+      ]
+    },
+    {
+      "id": "n05",
+      "fact": [
+        "glaze broker",
+        "sends data to",
+        "tile vault"
+      ]
+    },
+    {
+      "id": "n06",
+      "fact": [
+        "tile vault",
+        "stores",
+        "batch journal"
+      ]
+    },
+    {
+      "id": "n07",
+      "fact": [
+        "firing team",
+        "owns",
+        "batch journal"
+      ]
+    },
+    {
+      "id": "n08",
+      "fact": [
+        "glaze team",
+        "maintains",
+        "tile vault"
+      ]
+    },
+    {
+      "id": "n09",
+      "fact": [
+        "studio zone",
+        "separated from",
+        "archive zone"
+      ]
+    }
+  ]
+}

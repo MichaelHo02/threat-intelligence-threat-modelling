@@ -1,0 +1,76 @@
+{
+  "evidence": [
+    {
+      "id": "n01",
+      "fact": [
+        "tide console",
+        "located in",
+        "pier zone"
+      ]
+    },
+    {
+      "id": "n02",
+      "fact": [
+        "chart relay",
+        "located in",
+        "survey zone"
+      ]
+    },
+    {
+      "id": "n03",
+      "fact": [
+        "pier zone",
+        "separated from",
+        "survey zone"
+      ]
+    },
+    {
+      "id": "n04",
+      "fact": [
+        "chart relay",
+        "sends data to",
+        "tide console"
+      ]
+    },
+    {
+      "id": "n05",
+      "fact": [
+        "tide console",
+        "sends data to",
+        "sounding store"
+      ]
+    },
+    {
+      "id": "n06",
+      "fact": [
+        "sounding store",
+        "stores",
+        "depth ledger"
+      ]
+    },
+    {
+      "id": "n07",
+      "fact": [
+        "sounding store",
+        "stores",
+        "correction log"
+      ]
+    },
+    {
+      "id": "n08",
+      "fact": [
+        "survey team",
+        "owns",
+        "depth ledger"
+      ]
+    },
+    {
+      "id": "n09",
+      "fact": [
+        "pier team",
+        "maintains",
+        "sounding store"
+      ]
+    }
+  ]
+}
