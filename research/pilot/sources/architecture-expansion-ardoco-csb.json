@@ -30,7 +30,7 @@
     {
       "system": "bigbluebutton",
       "topology_group": "bigbluebutton-web-conferencing",
-      "status": "eligible_pending",
+      "status": "reviewed_ready",
       "text_path": "bigbluebutton/text_2021/bigbluebutton.txt",
       "text_sha256": "83caf526c892e6011122d35aecaa50afc72f5d030ca9c594f76afaf24a7a6bcd",
       "source_lines": 87,
@@ -38,7 +38,58 @@
         "bigbluebutton/text_2021/bbb-arch-overview.png",
         "bigbluebutton/model_2021/uml/bbb.uml"
       ],
-      "reason": "Pinned prose and shipped author architecture diagram are available. Verify directed paths across the high-level and component diagrams, exclude caption-only spans, and independently review gold before inference."
+      "reason": "Independent review confirmed the original directed labels before inference. Enroll in the expansion cohort using the pinned registry config.",
+      "annotation": {
+        "document_id": "ardoco-bigbluebutton-2021",
+        "span_count": 67,
+        "span_sha256": "244edcbcc5951b200b0bd0143b93513ec1fb76e7a700d83f0429565be2b57c6c",
+        "packet_file_sha256": "29848210ea923ec82afc059d811921c9377674928080c61265ced280a2b9ee8b",
+        "excluded_heading_and_figure_reference_lines": [
+          1,
+          2,
+          4,
+          14,
+          15,
+          36,
+          46,
+          48,
+          51,
+          54,
+          57,
+          61,
+          67,
+          71,
+          75,
+          80,
+          81,
+          83,
+          86,
+          87
+        ],
+        "reference_sha256": "5f25451717fd528572542bbf96c15d98a4c8658bba13729574d7d9fbb5df72a9",
+        "unknown_flows": 13,
+        "primary_gold": "research/pilot/scorer_gold/ardoco-bigbluebutton-2021-heldout-primary.json",
+        "reviewed_recoverable_counts": {
+          "asset": 13,
+          "boundary": 0,
+          "membership": 0,
+          "flow": 3
+        },
+        "score_review_board_post": 750,
+        "registry_config": {
+          "span_sha256": "244edcbcc5951b200b0bd0143b93513ec1fb76e7a700d83f0429565be2b57c6c",
+          "packet_file_sha256": "29848210ea923ec82afc059d811921c9377674928080c61265ced280a2b9ee8b",
+          "topology_group": "bigbluebutton-web-conferencing",
+          "split": "heldout",
+          "message_byte_limit": 80000,
+          "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+          "scorer_sha256": {
+            "primary": "6b713e05ddfb6cfc974c8235daf589b818eec4488b7398c1985884ac0d1c5926",
+            "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+          }
+        }
+      },
+      "text_reuse": "The pinned ArDoCo provenance attributes the source to BigBlueButton architecture documentation and identifies its license as LGPL. The packet contains prose only and retains source-derived line IDs."
     },
     {
       "system": "teammates",
@@ -71,18 +122,80 @@
     {
       "system": "busch-mediastore-2019",
       "topology_group": "mediastore-audio-content-service",
-      "status": "eligible_pending",
+      "status": "reviewed_ready",
       "source": "https://publikationen.bibliothek.kit.edu/1000096543/36113429",
       "source_sha256": "8e2d4b8e15a4d2d04d561cc7459e6ff81d557fb4fa4756ec9992b8c0b3266e9d",
-      "reason": "Licensed author case with 26 stable prose spans. Requires independent annotation against its own diagrams. Counts as the one MediaStore topology, replacing the 2016 excerpt."
+      "reason": "Independent review confirmed the author-case assets and transfers. Use this licensed packet once for the MediaStore topology.",
+      "annotation": {
+        "span_count": 26,
+        "span_sha256": "e371dc13920175907776a267ef85ca47972186f196160680926ced7485e8d8ee",
+        "packet_file_sha256": "692615d459361c2c4424497fd457a840647e6c12e902b3187677d61c9612881f",
+        "source_scope": "Complete author Media Store case in sections 2.2\u20132.2.7, PDF pages 27\u201334 inclusive. End before section 2.3, which begins a different system. Keep the figures and deployment table on the reference side. This complete system case is a section within a multi-system thesis.",
+        "license": "CC BY-SA 4.0",
+        "reconstruction_source_revision": "142369f",
+        "reconstruction_manifest": "research/pilot/sources/ardoco-screen.json",
+        "primary_gold": "research/pilot/scorer_gold/busch-mediastore-2019-heldout-primary.json",
+        "reviewed_recoverable_counts": {
+          "asset": 11,
+          "boundary": 0,
+          "membership": 0,
+          "flow": 8
+        },
+        "independent_review_board_post": 775,
+        "registry_config": {
+          "span_sha256": "e371dc13920175907776a267ef85ca47972186f196160680926ced7485e8d8ee",
+          "packet_file_sha256": "692615d459361c2c4424497fd457a840647e6c12e902b3187677d61c9612881f",
+          "topology_group": "mediastore-audio-content-service",
+          "split": "heldout",
+          "message_byte_limit": 80000,
+          "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+          "scorer_sha256": {
+            "primary": "f2ad3ebfc7209b1dede8b4f1cd1cd502bf393c9c1660310efb7fb2d38911a85d",
+            "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+          }
+        }
+      },
+      "attribution": {
+        "author": "Axel Busch",
+        "title": "Quality-driven Reuse of Model-based Software Architecture Elements",
+        "source": "https://publikationen.bibliothek.kit.edu/1000096543/36113429",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "changes": "Extracted case prose from section 2.2. Removed figure and table content and repaired extraction artifacts."
+      }
     },
     {
       "system": "csb-web-database-example",
       "topology_group": "csb-public-facing-web-database-dmz",
-      "status": "eligible_pending",
+      "status": "reviewed_pending_source_use",
       "source": "https://www.csb.gov.bn/sites/default/files/downloads/Guidelines/GUIDELINE_TO_CYBER_THREAT_MODELLING_FOR_RISK_ASSESSMENT_FOR_CII_v2.0.pdf",
       "source_sha256": "8156f843fb7b4da0ca75e98e5ebdb0a2e681c1479be547219534e7c2805106e1",
-      "reason": "Section 3.6 and Figures 9\u201310 give a distinct boundary-positive worked example. Freeze the complete example prose, check reuse scope, and independently review endpoint conflicts before inference."
+      "reason": "Independent annotation reconciled. Keep external API use pending a source-use decision. Publish the source link, reconstruction metadata and independent annotations only.",
+      "annotation": {
+        "span_count": 11,
+        "span_sha256": "e74553aeba057a53589da41fb707b12afb840f6221e190ff08df8a751f3af64a",
+        "packet_file_sha256": "8d690c6fe7fe265a0d12011c1f79883afadd88c6cd44574644a9817ebf897cad",
+        "pdf_pages": [
+          15,
+          16
+        ],
+        "scope": "Architecture decomposition and boundary prose of the complete \u00a73.6 example. Excludes figures, captions and subsequent threat analysis.",
+        "unknown_flows": 5,
+        "primary_gold": "research/pilot/scorer_gold/csb-web-database-example-heldout-primary.json",
+        "reviewed_recoverable_counts": {
+          "asset": 6,
+          "boundary": 2,
+          "membership": 0,
+          "flow": 1
+        },
+        "independent_review_board_post": 766,
+        "diagram_only_memberships": 6,
+        "scorer_sha256": {
+          "primary": "c0de90c488e6f3a5e84b2d33e21e15136b2c2fd52c263cc594a016c1432437d6",
+          "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+        }
+      },
+      "source_reuse": "The publisher makes the PDF public and the PDF marks these pages PUBLIC. No express reuse license was found in this copy. The repository records reconstruction and independent annotations; the extracted text remains in private review storage."
     }
   ]
 }

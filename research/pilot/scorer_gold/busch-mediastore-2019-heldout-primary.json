@@ -1,0 +1,222 @@
+{
+  "document_id": "busch-mediastore-2019",
+  "split": "heldout",
+  "topology_group": "mediastore-audio-content-service",
+  "span_sha256": "e371dc13920175907776a267ef85ca47972186f196160680926ced7485e8d8ee",
+  "status": "Independently reviewed before inference. Approved for held-out expansion enrollment.",
+  "references": {
+    "source_pdf": "https://publikationen.bibliothek.kit.edu/1000096543/36113429",
+    "pdf_sha256": "8e2d4b8e15a4d2d04d561cc7459e6ff81d557fb4fa4756ec9992b8c0b3266e9d",
+    "scope": "Complete author Media Store case in sections 2.2–2.2.7, PDF pages 27–34 inclusive. End before section 2.3, which begins a different system. Keep the figures and deployment table on the reference side. This complete system case is a section within a multi-system thesis.",
+    "figures": "Figure 2.2 on PDF page 29 names repository components. Figure 2.3 on PDF page 30 shows the deployment and the interfaces joining the 11 components. Figure 2.5 on PDF page 33 describes selected service behavior. The 2016 assembly models another variant with 10 components. Figure 2.4 on PDF page 32 shows MediaManagement.processFile passing the bitrate parameter to ReEncoder.encode.",
+    "license": "CC BY-SA 4.0"
+  },
+  "scope_notes": {
+    "identity": "Map DataStorage to DataStorageDB only at the base component level. Retain the Mbaka dev prediction aliases; this correspondence is reference-side.",
+    "actors": "The author describes customer and service engineer interactions. This annotation scores only the 11 base components shown in the repository and their transfers. Actors remain out of scope.",
+    "zones": "Deployment tiers allocate services to resources. The case does not identify trust separation or security-zone membership.",
+    "edge_rule": "Provided and required interfaces establish connected component identities. Score direction only when the supplied prose describes a transfer. The authored service behavior may corroborate the connection and payload. Bare service-use verbs in section 2.2.3 do not alone establish data-flow direction."
+  },
+  "facts": [
+    {
+      "kind": "asset",
+      "subject": "WebGUI",
+      "object": null,
+      "evidence_ids": [
+        "busch-mediastore-2019:p28:b3"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Component in the author repository and base deployment (Figures 2.2–2.3)."
+    },
+    {
+      "kind": "asset",
+      "subject": "MediaManagement",
+      "object": null,
+      "evidence_ids": [
+        "busch-mediastore-2019:p28:b3"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Component in the author repository and base deployment (Figures 2.2–2.3)."
+    },
+    {
+      "kind": "asset",
+      "subject": "TagWatermarking",
+      "object": null,
+      "evidence_ids": [
+        "busch-mediastore-2019:p28:b3"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Component in the author repository and base deployment (Figures 2.2–2.3)."
+    },
+    {
+      "kind": "asset",
+      "subject": "ReEncoder",
+      "object": null,
+      "evidence_ids": [
+        "busch-mediastore-2019:p28:b3"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Component in the author repository and base deployment (Figures 2.2–2.3)."
+    },
+    {
+      "kind": "asset",
+      "subject": "Packaging",
+      "object": null,
+      "evidence_ids": [
+        "busch-mediastore-2019:p28:b3"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Component in the author repository and base deployment (Figures 2.2–2.3)."
+    },
+    {
+      "kind": "asset",
+      "subject": "MediaAccess",
+      "object": null,
+      "evidence_ids": [
+        "busch-mediastore-2019:p28:b3"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Component in the author repository and base deployment (Figures 2.2–2.3)."
+    },
+    {
+      "kind": "asset",
+      "subject": "DataStorageDB",
+      "object": null,
+      "evidence_ids": [
+        "busch-mediastore-2019:p30:b1"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Component in the author repository and base deployment (Figures 2.2–2.3). DataStorage is the repository spelling of the deployed DataStorageDB component."
+    },
+    {
+      "kind": "asset",
+      "subject": "UserManagement",
+      "object": null,
+      "evidence_ids": [
+        "busch-mediastore-2019:p29:b1"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Component in the author repository and base deployment (Figures 2.2–2.3)."
+    },
+    {
+      "kind": "asset",
+      "subject": "UserDBAdapter",
+      "object": null,
+      "evidence_ids": [
+        "busch-mediastore-2019:p29:b1"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Component in the author repository and base deployment (Figures 2.2–2.3)."
+    },
+    {
+      "kind": "asset",
+      "subject": "UserDB",
+      "object": null,
+      "evidence_ids": [
+        "busch-mediastore-2019:p29:b1"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Component in the author repository and base deployment (Figures 2.2–2.3)."
+    },
+    {
+      "kind": "asset",
+      "subject": "UserDBService",
+      "object": null,
+      "evidence_ids": [
+        "busch-mediastore-2019:p29:b1"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Component in the author repository and base deployment (Figures 2.2–2.3)."
+    },
+    {
+      "kind": "flow",
+      "subject": "DataStorageDB",
+      "object": "MediaAccess",
+      "evidence_ids": [
+        "busch-mediastore-2019:p30:b1"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Author component interfaces in Figures 2.2–2.3 and the service behavior where applicable in Figure 2.5. Raw media returned to the media access component."
+    },
+    {
+      "kind": "flow",
+      "subject": "MediaAccess",
+      "object": "ReEncoder",
+      "evidence_ids": [
+        "busch-mediastore-2019:p30:b1"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Author component interfaces in Figures 2.2–2.3 and the service behavior where applicable in Figure 2.5. Raw media received by the re-encoder."
+    },
+    {
+      "kind": "flow",
+      "subject": "UserManagement",
+      "object": "UserDBAdapter",
+      "evidence_ids": [
+        "busch-mediastore-2019:p29:b1",
+        "busch-mediastore-2019:p31:b1"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Author component interfaces in Figures 2.2–2.3 and the service behavior where applicable in Figure 2.5. User-management requests sent to the adapter."
+    },
+    {
+      "kind": "flow",
+      "subject": "UserDBAdapter",
+      "object": "UserDB",
+      "evidence_ids": [
+        "busch-mediastore-2019:p29:b1",
+        "busch-mediastore-2019:p31:b1"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Author component interfaces in Figures 2.2–2.3 and the service behavior where applicable in Figure 2.5. Adapter sends queries for user data."
+    },
+    {
+      "kind": "flow",
+      "subject": "UserDB",
+      "object": "UserDBAdapter",
+      "evidence_ids": [
+        "busch-mediastore-2019:p29:b1"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Author component interfaces in Figures 2.2–2.3 and the service behavior where applicable in Figure 2.5. Database replies to the adapter queries."
+    },
+    {
+      "kind": "flow",
+      "subject": "UserDBService",
+      "object": "UserDB",
+      "evidence_ids": [
+        "busch-mediastore-2019:p31:b1",
+        "busch-mediastore-2019:p33:b1",
+        "busch-mediastore-2019:p34:b1"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Author component interfaces in Figures 2.2–2.3 and the service behavior where applicable in Figure 2.5. Maintenance service queries for users in the list."
+    },
+    {
+      "kind": "flow",
+      "subject": "UserDB",
+      "object": "UserDBService",
+      "evidence_ids": [
+        "busch-mediastore-2019:p33:b1",
+        "busch-mediastore-2019:p34:b1"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Author component interfaces in Figures 2.2–2.3 and the service behavior where applicable in Figure 2.5. Maintenance service receives user data and aggregates it."
+    },
+    {
+      "kind": "flow",
+      "subject": "MediaManagement",
+      "object": "ReEncoder",
+      "evidence_ids": [
+        "busch-mediastore-2019:p31:b4"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Figure 2.4 and section 2.2.4 describe the external encode call from MediaManagement.processFile and the bitrate parameter passed to ReEncoder."
+    }
+  ],
+  "independent_review": {
+    "reviewer": "quartz",
+    "board_post": 775,
+    "protocol": "Reviewer had seen the first annotation and counts before checking the pinned prose and author diagrams. No model output existed."
+  }
+}

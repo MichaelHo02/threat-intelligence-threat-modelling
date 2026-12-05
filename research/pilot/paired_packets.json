@@ -58,5 +58,31 @@
       "primary": "f665918cd61b1500b2ae7380aab5005aa729f21d3bdc2a1d6d104ff77ee2e70a",
       "alternate": "b8725ed20743af88e860c29f6cb93a222682f38080df62cf36146a17375ae398"
     }
+  },
+  "ardoco-bigbluebutton-2021": {
+    "span_sha256": "244edcbcc5951b200b0bd0143b93513ec1fb76e7a700d83f0429565be2b57c6c",
+    "packet_file_sha256": "29848210ea923ec82afc059d811921c9377674928080c61265ced280a2b9ee8b",
+    "topology_group": "bigbluebutton-web-conferencing",
+    "split": "heldout",
+    "message_byte_limit": 80000,
+    "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+    "scorer_sha256": {
+      "primary": "6b713e05ddfb6cfc974c8235daf589b818eec4488b7398c1985884ac0d1c5926",
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+    },
+    "cohort": "expansion-2"
+  },
+  "busch-mediastore-2019": {
+    "span_sha256": "e371dc13920175907776a267ef85ca47972186f196160680926ced7485e8d8ee",
+    "packet_file_sha256": "692615d459361c2c4424497fd457a840647e6c12e902b3187677d61c9612881f",
+    "topology_group": "mediastore-audio-content-service",
+    "split": "heldout",
+    "message_byte_limit": 80000,
+    "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+    "scorer_sha256": {
+      "primary": "f2ad3ebfc7209b1dede8b4f1cd1cd502bf393c9c1660310efb7fb2d38911a85d",
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+    },
+    "cohort": "expansion-3"
   }
 }

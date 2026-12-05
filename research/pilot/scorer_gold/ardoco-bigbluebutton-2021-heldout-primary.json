@@ -1,0 +1,341 @@
+{
+  "document_id": "ardoco-bigbluebutton-2021",
+  "split": "heldout",
+  "topology_group": "bigbluebutton-web-conferencing",
+  "span_sha256": "244edcbcc5951b200b0bd0143b93513ec1fb76e7a700d83f0429565be2b57c6c",
+  "status": "Independently reviewed before inference. Approved for held-out expansion enrollment.",
+  "source_revision": "e60ddb2676358048131178c925e86a5b33ec38f2",
+  "references": {
+    "overview_image": "bigbluebutton/text_2021/bbb-arch-overview.png",
+    "overview_image_sha256": "5f25451717fd528572542bbf96c15d98a4c8658bba13729574d7d9fbb5df72a9"
+  },
+  "scope": "Author overview nodes only. Runtime/process nodes not in the overview, generic dependency, and implicit trust zones are excluded. Mixed historical scalability notes remain as context.",
+  "facts": [
+    {
+      "kind": "asset",
+      "subject": "HTML5 client",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l05"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Named node in the shipped author overview and component prose."
+    },
+    {
+      "kind": "asset",
+      "subject": "HTML5 server",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l09"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Named node in the shipped author overview and component prose."
+    },
+    {
+      "kind": "asset",
+      "subject": "Kurento",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l68"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Named node in the shipped author overview and component prose."
+    },
+    {
+      "kind": "asset",
+      "subject": "WebRTC-SFU",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l70"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Named node in the shipped author overview and component prose."
+    },
+    {
+      "kind": "asset",
+      "subject": "Redis PubSub",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l47"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Named node in the shipped author overview and component prose."
+    },
+    {
+      "kind": "asset",
+      "subject": "presentation conversion",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l76"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Named node in the shipped author overview and component prose."
+    },
+    {
+      "kind": "asset",
+      "subject": "Apps Akka",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l52"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Named node in the shipped author overview and component prose."
+    },
+    {
+      "kind": "asset",
+      "subject": "FSESL",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l60"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Named node in the shipped author overview and component prose."
+    },
+    {
+      "kind": "asset",
+      "subject": "BBB web",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l37"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Named node in the shipped author overview and component prose."
+    },
+    {
+      "kind": "asset",
+      "subject": "Recording Processor",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l50"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Named node in the shipped author overview and component prose."
+    },
+    {
+      "kind": "asset",
+      "subject": "Redis DB",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l49"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Named node in the shipped author overview and component prose."
+    },
+    {
+      "kind": "asset",
+      "subject": "FreeSWITCH",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l63"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Named node in the shipped author overview and component prose."
+    },
+    {
+      "kind": "asset",
+      "subject": "third-party application",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l40"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Named node in the shipped author overview and component prose."
+    },
+    {
+      "kind": "flow",
+      "subject": "HTML5 server",
+      "object": "HTML5 client",
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l09",
+        "ardoco-bigbluebutton-2021:architecture:l12",
+        "ardoco-bigbluebutton-2021:architecture:l13"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Overview arrow and server collection subscriptions identify the direction; database changes are pushed to the client."
+    },
+    {
+      "kind": "flow",
+      "subject": "Redis PubSub",
+      "object": "HTML5 server",
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l19",
+        "ardoco-bigbluebutton-2021:architecture:l27",
+        "ardoco-bigbluebutton-2021:architecture:l29",
+        "ardoco-bigbluebutton-2021:architecture:l31",
+        "ardoco-bigbluebutton-2021:architecture:l47"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Overview arrow into HTML5 server; frontend handles Redis streamer events and backend processes Redis events."
+    },
+    {
+      "kind": "flow",
+      "subject": "presentation conversion",
+      "object": "Redis PubSub",
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l76",
+        "ardoco-bigbluebutton-2021:architecture:l79"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Overview arrow into Redis and conversion explicitly sends progress messages through Redis PubSub."
+    },
+    {
+      "kind": "flow",
+      "subject": "Kurento",
+      "object": "WebRTC-SFU",
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l68",
+        "ardoco-bigbluebutton-2021:architecture:l69",
+        "ardoco-bigbluebutton-2021:architecture:l70"
+      ],
+      "recoverability": "unknown",
+      "reference": "Overview link is present. Prose does not specify this immediate sender/recipient transfer or its direction; link may encode dependency."
+    },
+    {
+      "kind": "flow",
+      "subject": "WebRTC-SFU",
+      "object": "Redis PubSub",
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l47",
+        "ardoco-bigbluebutton-2021:architecture:l69",
+        "ardoco-bigbluebutton-2021:architecture:l70"
+      ],
+      "recoverability": "unknown",
+      "reference": "Overview link is present. Prose does not specify this immediate sender/recipient transfer or its direction; link may encode dependency."
+    },
+    {
+      "kind": "flow",
+      "subject": "BBB web",
+      "object": "presentation conversion",
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l76",
+        "ardoco-bigbluebutton-2021:architecture:l77",
+        "ardoco-bigbluebutton-2021:architecture:l78"
+      ],
+      "recoverability": "unknown",
+      "reference": "Overview link is present. Prose does not specify this immediate sender/recipient transfer or its direction; link may encode dependency."
+    },
+    {
+      "kind": "flow",
+      "subject": "Apps Akka",
+      "object": "Redis DB",
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l49",
+        "ardoco-bigbluebutton-2021:architecture:l52"
+      ],
+      "recoverability": "unknown",
+      "reference": "Overview link is present. Prose does not specify this immediate sender/recipient transfer or its direction; link may encode dependency."
+    },
+    {
+      "kind": "flow",
+      "subject": "Recording Processor",
+      "object": "Redis DB",
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l49",
+        "ardoco-bigbluebutton-2021:architecture:l50"
+      ],
+      "recoverability": "unknown",
+      "reference": "Overview link is present. Prose does not specify this immediate sender/recipient transfer or its direction; link may encode dependency."
+    },
+    {
+      "kind": "flow",
+      "subject": "FreeSWITCH",
+      "object": "FSESL",
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l58",
+        "ardoco-bigbluebutton-2021:architecture:l60",
+        "ardoco-bigbluebutton-2021:architecture:l63"
+      ],
+      "recoverability": "unknown",
+      "reference": "Overview link is present. Prose does not specify this immediate sender/recipient transfer or its direction; link may encode dependency."
+    },
+    {
+      "kind": "flow",
+      "subject": "FSESL",
+      "object": "FreeSWITCH",
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l58",
+        "ardoco-bigbluebutton-2021:architecture:l60",
+        "ardoco-bigbluebutton-2021:architecture:l63"
+      ],
+      "recoverability": "unknown",
+      "reference": "Overview link is present. Prose does not specify this immediate sender/recipient transfer or its direction; link may encode dependency."
+    },
+    {
+      "kind": "flow",
+      "subject": "BBB web",
+      "object": "Redis PubSub",
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l30",
+        "ardoco-bigbluebutton-2021:architecture:l37",
+        "ardoco-bigbluebutton-2021:architecture:l47"
+      ],
+      "recoverability": "unknown",
+      "reference": "Overview link is present. Prose does not specify this immediate sender/recipient transfer or its direction; link may encode dependency."
+    },
+    {
+      "kind": "flow",
+      "subject": "Redis PubSub",
+      "object": "BBB web",
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l30",
+        "ardoco-bigbluebutton-2021:architecture:l37",
+        "ardoco-bigbluebutton-2021:architecture:l47"
+      ],
+      "recoverability": "unknown",
+      "reference": "Overview link is present. Prose does not specify this immediate sender/recipient transfer or its direction; link may encode dependency."
+    },
+    {
+      "kind": "flow",
+      "subject": "Apps Akka",
+      "object": "Redis PubSub",
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l47",
+        "ardoco-bigbluebutton-2021:architecture:l60"
+      ],
+      "recoverability": "unknown",
+      "reference": "Overview link is bidirectional. Prose states brokered communication without explicit per-direction endpoints."
+    },
+    {
+      "kind": "flow",
+      "subject": "Redis PubSub",
+      "object": "Apps Akka",
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l47",
+        "ardoco-bigbluebutton-2021:architecture:l60"
+      ],
+      "recoverability": "unknown",
+      "reference": "Overview link is bidirectional. Prose states brokered communication without explicit per-direction endpoints."
+    },
+    {
+      "kind": "flow",
+      "subject": "FSESL",
+      "object": "Redis PubSub",
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l47",
+        "ardoco-bigbluebutton-2021:architecture:l60"
+      ],
+      "recoverability": "unknown",
+      "reference": "Overview link is bidirectional. Prose states brokered communication without explicit per-direction endpoints."
+    },
+    {
+      "kind": "flow",
+      "subject": "Redis PubSub",
+      "object": "FSESL",
+      "evidence_ids": [
+        "ardoco-bigbluebutton-2021:architecture:l47",
+        "ardoco-bigbluebutton-2021:architecture:l60"
+      ],
+      "recoverability": "unknown",
+      "reference": "Overview link is bidirectional. Prose states brokered communication without explicit per-direction endpoints."
+    }
+  ],
+  "independent_review": {
+    "reviewer": "quartz",
+    "board_post": 750,
+    "protocol": "Reviewer saw proposed aggregate counts before checking the pinned author diagram and prose. Reviewer checked these sources before opening provisional gold and had not seen BigBlueButton model outputs."
+  },
+  "scope_notes": {
+    "undirected_connection": "Overview connects the third-party application and BBB web without arrowheads. The prose names API access, but the undirected link stays outside directed recall.",
+    "recording_identity": "Recording Processor maps to the overview recording service at service granularity. No direction is inferred from the recording service to Redis DB arrow."
+  }
+}

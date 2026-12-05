@@ -1,0 +1,213 @@
+{
+  "document_id": "csb-web-database-example",
+  "split": "heldout",
+  "topology_group": "csb-public-facing-web-database-dmz",
+  "span_sha256": "e74553aeba057a53589da41fb707b12afb840f6221e190ff08df8a751f3af64a",
+  "status": "Independently reviewed before inference. External API source-use decision pending.",
+  "references": {
+    "source_pdf": "https://www.csb.gov.bn/sites/default/files/downloads/Guidelines/GUIDELINE_TO_CYBER_THREAT_MODELLING_FOR_RISK_ASSESSMENT_FOR_CII_v2.0.pdf",
+    "pdf_sha256": "8156f843fb7b4da0ca75e98e5ebdb0a2e681c1479be547219534e7c2805106e1",
+    "figures": [
+      8,
+      9,
+      10
+    ]
+  },
+  "scope": "Section 3.6 architectural worked example through Figure 10. The six recoverable assets have identifiable prose and diagram matches. References to generic routers and firewalls lack individual identities. Figure-only placement is insufficient for prose zone membership. HTTP endpoint conflict is left unknown.",
+  "facts": [
+    {
+      "kind": "asset",
+      "subject": "External User",
+      "object": null,
+      "evidence_ids": [
+        "csb-web-database-example:p15:b3",
+        "csb-web-database-example:p15:b10"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Numbered prose inventory and corresponding node in Figure 9."
+    },
+    {
+      "kind": "asset",
+      "subject": "Enterprise Workstation",
+      "object": null,
+      "evidence_ids": [
+        "csb-web-database-example:p15:b4"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Numbered prose inventory and corresponding node in Figure 9."
+    },
+    {
+      "kind": "asset",
+      "subject": "Web Server",
+      "object": null,
+      "evidence_ids": [
+        "csb-web-database-example:p15:b6"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Numbered prose inventory and corresponding node in Figure 9."
+    },
+    {
+      "kind": "asset",
+      "subject": "Application Server",
+      "object": null,
+      "evidence_ids": [
+        "csb-web-database-example:p15:b7"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Numbered prose inventory and corresponding node in Figure 9."
+    },
+    {
+      "kind": "asset",
+      "subject": "Database Server",
+      "object": null,
+      "evidence_ids": [
+        "csb-web-database-example:p15:b8"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Numbered prose inventory and corresponding node in Figure 9."
+    },
+    {
+      "kind": "asset",
+      "subject": "SQL Database",
+      "object": null,
+      "evidence_ids": [
+        "csb-web-database-example:p15:b9"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Numbered prose inventory and corresponding node in Figure 9."
+    },
+    {
+      "kind": "boundary",
+      "subject": "Internet",
+      "object": "DMZ",
+      "evidence_ids": [
+        "csb-web-database-example:p16:b1"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Explicit boundary statement and matching separator in Figure 10."
+    },
+    {
+      "kind": "boundary",
+      "subject": "DMZ",
+      "object": "Corporate Network",
+      "evidence_ids": [
+        "csb-web-database-example:p16:b1"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Explicit boundary statement and matching separator in Figure 10."
+    },
+    {
+      "kind": "flow",
+      "subject": "Database Server",
+      "object": "SQL Database",
+      "evidence_ids": [
+        "csb-web-database-example:p15:b10"
+      ],
+      "recoverability": "recoverable",
+      "reference": "The prose explicitly identifies SQL queries from Database Server to SQL Database; Figure 9 has the same labeled arrow."
+    },
+    {
+      "kind": "flow",
+      "subject": "External User",
+      "object": "Web Application",
+      "evidence_ids": [
+        "csb-web-database-example:p15:b10"
+      ],
+      "recoverability": "unknown",
+      "reference": "Figure 9 directs the HTTP request to Web Application. The prose names Web Server, another node."
+    },
+    {
+      "kind": "flow",
+      "subject": "Web Application",
+      "object": "External User",
+      "evidence_ids": [
+        "csb-web-database-example:p15:b10"
+      ],
+      "recoverability": "unknown",
+      "reference": "Figure 9 sends the response from Web Application. The prose names Web Server, another node."
+    },
+    {
+      "kind": "flow",
+      "subject": "Application Server",
+      "object": "Database Server",
+      "evidence_ids": [
+        "csb-web-database-example:p15:b10"
+      ],
+      "recoverability": "unknown",
+      "reference": "Figure 9 labels the API call from Application Server. The phrase after the router does not unambiguously resolve the sender."
+    },
+    {
+      "kind": "flow",
+      "subject": "Database Server",
+      "object": "Application Server",
+      "evidence_ids": [
+        "csb-web-database-example:p15:b10"
+      ],
+      "recoverability": "unknown",
+      "reference": "Figure 9 labels an API response. The supplied prose does not explicitly describe that response."
+    },
+    {
+      "kind": "flow",
+      "subject": "SQL Database",
+      "object": "Database Server",
+      "evidence_ids": [
+        "csb-web-database-example:p15:b10"
+      ],
+      "recoverability": "unknown",
+      "reference": "Figure 9 labels the SQL response while the supplied prose describes the query only."
+    },
+    {
+      "kind": "membership",
+      "subject": "External User",
+      "object": "Internet",
+      "evidence_ids": [],
+      "recoverability": "unrecoverable",
+      "reference": "Placement within the named zone is visible in Figure 10. No supplied prose establishes this component membership."
+    },
+    {
+      "kind": "membership",
+      "subject": "Web Server",
+      "object": "DMZ",
+      "evidence_ids": [],
+      "recoverability": "unrecoverable",
+      "reference": "Placement within the named zone is visible in Figure 10. No supplied prose establishes this component membership."
+    },
+    {
+      "kind": "membership",
+      "subject": "Enterprise Workstation",
+      "object": "Corporate Network",
+      "evidence_ids": [],
+      "recoverability": "unrecoverable",
+      "reference": "Placement within the named zone is visible in Figure 10. No supplied prose establishes this component membership."
+    },
+    {
+      "kind": "membership",
+      "subject": "Application Server",
+      "object": "Corporate Network",
+      "evidence_ids": [],
+      "recoverability": "unrecoverable",
+      "reference": "Placement within the named zone is visible in Figure 10. No supplied prose establishes this component membership."
+    },
+    {
+      "kind": "membership",
+      "subject": "Database Server",
+      "object": "Corporate Network",
+      "evidence_ids": [],
+      "recoverability": "unrecoverable",
+      "reference": "Placement within the named zone is visible in Figure 10. No supplied prose establishes this component membership."
+    },
+    {
+      "kind": "membership",
+      "subject": "SQL Database",
+      "object": "Corporate Network",
+      "evidence_ids": [],
+      "recoverability": "unrecoverable",
+      "reference": "Placement within the named zone is visible in Figure 10. No supplied prose establishes this component membership."
+    }
+  ],
+  "independent_review": {
+    "reviewer": "quartz",
+    "board_post": 766,
+    "protocol": "Reviewer saw aggregate counts before reviewing the pinned prose and Figures 9–10. No inference outputs existed."
+  }
+}
