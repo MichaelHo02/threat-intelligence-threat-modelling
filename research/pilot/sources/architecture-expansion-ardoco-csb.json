@@ -94,15 +94,55 @@
     {
       "system": "teammates",
       "topology_group": "teammates-feedback-web-application",
-      "status": "eligible_pending",
+      "status": "reviewed_ready",
       "text_path": "teammates/text_2021/teammates.txt",
       "text_sha256": "970b45abd674adf4b340882965ec2c54851a04dd501b8c1e319434a15c25a27e",
       "source_lines": 198,
       "reference_paths": [
-        "teammates/text_2021/highlevelArchitecture.png",
-        "teammates/model_2021/uml/teammates.uml"
+        "docs/images/highlevelArchitecture.png",
+        "docs/images/UiWorkflow.png"
       ],
-      "reason": "Pinned prose explicitly describes browser requests and server responses. The shipped author overview is dated 2023 while the prose is from 2021. Score only jointly supported endpoints and check version compatibility before inference."
+      "reason": "Matched 2021 prose to independently reviewed 2021 author diagrams. The ArDoCo-shipped 2023 diagram is no longer the scoring reference.",
+      "annotation": {
+        "document_id": "ardoco-teammates-2021",
+        "span_count": 194,
+        "span_sha256": "8bde80b3299dab8e8561eb38b6938e6e971d0dc1d054a24abe69cb3781a80d60",
+        "packet_file_sha256": "5bb3f6b3823da104e0a04df042346a97e02f27767f00ecb55d08b5c128b237e5",
+        "excluded_figure_reference_lines": [
+          3,
+          21,
+          25,
+          37
+        ],
+        "unknown_flows": 8,
+        "primary_gold": "research/pilot/scorer_gold/ardoco-teammates-2021-heldout-primary.json",
+        "reviewed_recoverable_counts": {
+          "asset": 9,
+          "boundary": 0,
+          "membership": 0,
+          "flow": 4
+        },
+        "independent_review_board_post": 785,
+        "registry_config": {
+          "span_sha256": "8bde80b3299dab8e8561eb38b6938e6e971d0dc1d054a24abe69cb3781a80d60",
+          "packet_file_sha256": "5bb3f6b3823da104e0a04df042346a97e02f27767f00ecb55d08b5c128b237e5",
+          "topology_group": "teammates-feedback-web-application",
+          "split": "heldout",
+          "message_byte_limit": 80000,
+          "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+          "scorer_sha256": {
+            "primary": "bdb463abc4e6eea8e07ff9fad5b207f2c30107c2b275dec4b066e94d6da0b920",
+            "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+          }
+        }
+      },
+      "text_reuse": "Pinned ArDoCo text README attributes adapted source documentation to the TEAMMATES project and identifies GPL-2.0. Retain source and adaptation attribution.",
+      "reference_repository": "https://github.com/TEAMMATES/teammates",
+      "reference_revision": "0fd54896d1b637fa89a3b402b531b14485a1688f",
+      "reference_sha256": {
+        "docs/images/highlevelArchitecture.png": "6c5b5ce7ba00df438a1d500205047c1b1b667bfdb9fdc9166497c7c5bec2a4d7",
+        "docs/images/UiWorkflow.png": "c71cdc27f89699a095b0649f28817063296cc18646a49a89b61431c970254904"
+      }
     },
     {
       "system": "jabref",

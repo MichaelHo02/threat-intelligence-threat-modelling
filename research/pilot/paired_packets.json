@@ -84,5 +84,18 @@
       "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
     },
     "cohort": "expansion-3"
+  },
+  "ardoco-teammates-2021": {
+    "span_sha256": "8bde80b3299dab8e8561eb38b6938e6e971d0dc1d054a24abe69cb3781a80d60",
+    "packet_file_sha256": "5bb3f6b3823da104e0a04df042346a97e02f27767f00ecb55d08b5c128b237e5",
+    "topology_group": "teammates-feedback-web-application",
+    "split": "heldout",
+    "message_byte_limit": 80000,
+    "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+    "scorer_sha256": {
+      "primary": "bdb463abc4e6eea8e07ff9fad5b207f2c30107c2b275dec4b066e94d6da0b920",
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+    },
+    "cohort": "expansion-4"
   }
 }

@@ -1,0 +1,286 @@
+{
+  "document_id": "ardoco-teammates-2021",
+  "split": "heldout",
+  "topology_group": "teammates-feedback-web-application",
+  "span_sha256": "8bde80b3299dab8e8561eb38b6938e6e971d0dc1d054a24abe69cb3781a80d60",
+  "status": "Independently reviewed before inference. Approved for held-out expansion enrollment.",
+  "source_revision": "e60ddb2676358048131178c925e86a5b33ec38f2",
+  "references": {
+    "repository": "https://github.com/TEAMMATES/teammates",
+    "revision": "0fd54896d1b637fa89a3b402b531b14485a1688f",
+    "overview": {
+      "path": "docs/images/highlevelArchitecture.png",
+      "sha256": "6c5b5ce7ba00df438a1d500205047c1b1b667bfdb9fdc9166497c7c5bec2a4d7"
+    },
+    "request_sequence": {
+      "path": "docs/images/UiWorkflow.png",
+      "sha256": "c71cdc27f89699a095b0649f28817063296cc18646a49a89b61431c970254904"
+    },
+    "version_scope": "Use the author repository overview and request sequence from 2021 for the 2021 ArDoCo prose. The ArDoCo-supplied 2023 overview has differences including its Client transport label and is excluded from the frozen reference."
+  },
+  "scope": "Nine named components or stores shown in the author overview. Actors and package internals are out of scope. The visual grouping is not identified as a trust zone.",
+  "facts": [
+    {
+      "kind": "asset",
+      "subject": "UI Browser",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l004",
+        "ardoco-teammates-2021:architecture:l006"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Same component role in 2021 prose and author overview. The overview distinguishes UI Browser and UI Server."
+    },
+    {
+      "kind": "asset",
+      "subject": "UI Server",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l007",
+        "ardoco-teammates-2021:architecture:l039",
+        "ardoco-teammates-2021:architecture:l043"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Same component role in 2021 prose and author overview. The overview distinguishes UI Browser and UI Server."
+    },
+    {
+      "kind": "asset",
+      "subject": "Logic",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l077",
+        "ardoco-teammates-2021:architecture:l081"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Same component role in 2021 prose and author overview. The overview distinguishes UI Browser and UI Server."
+    },
+    {
+      "kind": "asset",
+      "subject": "Storage",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l009",
+        "ardoco-teammates-2021:architecture:l118"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Same component role in 2021 prose and author overview. The overview distinguishes UI Browser and UI Server."
+    },
+    {
+      "kind": "asset",
+      "subject": "Common",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l020",
+        "ardoco-teammates-2021:architecture:l155"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Same component role in 2021 prose and author overview. The overview distinguishes UI Browser and UI Server."
+    },
+    {
+      "kind": "asset",
+      "subject": "Test Driver",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l010",
+        "ardoco-teammates-2021:architecture:l168"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Same component role in 2021 prose and author overview. The overview distinguishes UI Browser and UI Server."
+    },
+    {
+      "kind": "asset",
+      "subject": "E2E",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l015",
+        "ardoco-teammates-2021:architecture:l016"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Same component role in 2021 prose and author overview. The overview distinguishes UI Browser and UI Server."
+    },
+    {
+      "kind": "asset",
+      "subject": "Client",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l018",
+        "ardoco-teammates-2021:architecture:l194"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Same component role in 2021 prose and author overview. The overview distinguishes UI Browser and UI Server."
+    },
+    {
+      "kind": "asset",
+      "subject": "Google Cloud Datastore",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l009",
+        "ardoco-teammates-2021:architecture:l137"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Same component role in 2021 prose and author overview. The overview distinguishes UI Browser and UI Server."
+    },
+    {
+      "kind": "flow",
+      "subject": "UI Browser",
+      "object": "UI Server",
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l004",
+        "ardoco-teammates-2021:architecture:l006",
+        "ardoco-teammates-2021:architecture:l007",
+        "ardoco-teammates-2021:architecture:l036",
+        "ardoco-teammates-2021:architecture:l042",
+        "ardoco-teammates-2021:architecture:l043"
+      ],
+      "recoverability": "recoverable",
+      "reference": "HTTP/AJAX request is explicit and the overview arrow points to server UI."
+    },
+    {
+      "kind": "flow",
+      "subject": "UI Server",
+      "object": "Logic",
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l043",
+        "ardoco-teammates-2021:architecture:l047",
+        "ardoco-teammates-2021:architecture:l081",
+        "ardoco-teammates-2021:architecture:l085"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Logic receives input values from UI and server actions invoke Logic; the overview arrow points from server UI to Logic."
+    },
+    {
+      "kind": "flow",
+      "subject": "Storage",
+      "object": "Google Cloud Datastore",
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l009",
+        "ardoco-teammates-2021:architecture:l118",
+        "ardoco-teammates-2021:architecture:l123",
+        "ardoco-teammates-2021:architecture:l136",
+        "ardoco-teammates-2021:architecture:l137",
+        "ardoco-teammates-2021:architecture:l138"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Storage sends queries and persists data through the datastore bridge; the overview depicts its Objectify connection toward the datastore."
+    },
+    {
+      "kind": "flow",
+      "subject": "UI Server",
+      "object": "UI Browser",
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l039",
+        "ardoco-teammates-2021:architecture:l040",
+        "ardoco-teammates-2021:architecture:l041",
+        "ardoco-teammates-2021:architecture:l048",
+        "ardoco-teammates-2021:architecture:l049",
+        "ardoco-teammates-2021:architecture:l050"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Author UiWorkflow sequence shows the server returning both the initial page and the AJAX result to the browser, as the supplied prose describes."
+    },
+    {
+      "kind": "flow",
+      "subject": "Logic",
+      "object": "Storage",
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l088",
+        "ardoco-teammates-2021:architecture:l118",
+        "ardoco-teammates-2021:architecture:l122",
+        "ardoco-teammates-2021:architecture:l131"
+      ],
+      "recoverability": "unknown",
+      "reference": "Access and API use establish a dependency. The direct payload of a request from Logic to Storage is underspecified."
+    },
+    {
+      "kind": "flow",
+      "subject": "Storage",
+      "object": "Logic",
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l122",
+        "ardoco-teammates-2021:architecture:l126",
+        "ardoco-teammates-2021:architecture:l131"
+      ],
+      "recoverability": "unknown",
+      "reference": "Storage returns DTOs, but the immediate recipient is implicit and the overview arrow points into Storage."
+    },
+    {
+      "kind": "flow",
+      "subject": "Client",
+      "object": "Google Cloud Datastore",
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l018",
+        "ardoco-teammates-2021:architecture:l019",
+        "ardoco-teammates-2021:architecture:l194",
+        "ardoco-teammates-2021:architecture:l197"
+      ],
+      "recoverability": "unknown",
+      "reference": "The author overview connects the Client to the datastore. Prose describes a direct backend connection without specifying the datastore as the immediate endpoint."
+    },
+    {
+      "kind": "flow",
+      "subject": "E2E",
+      "object": "UI Browser",
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l015",
+        "ardoco-teammates-2021:architecture:l016",
+        "ardoco-teammates-2021:architecture:l185"
+      ],
+      "recoverability": "unknown",
+      "reference": "Browser interaction is described without naming a directed transfer payload."
+    },
+    {
+      "kind": "flow",
+      "subject": "Test Driver",
+      "object": "UI Browser",
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l011",
+        "ardoco-teammates-2021:architecture:l163",
+        "ardoco-teammates-2021:architecture:l168"
+      ],
+      "recoverability": "unknown",
+      "reference": "Overview depicts a browser interaction; the supplied prose does not name that immediate endpoint for test payloads."
+    },
+    {
+      "kind": "flow",
+      "subject": "UI Server",
+      "object": "Common",
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l020",
+        "ardoco-teammates-2021:architecture:l155",
+        "ardoco-teammates-2021:architecture:l160"
+      ],
+      "recoverability": "unknown",
+      "reference": "Illustrated dependency on shared utilities does not identify Common as a receiver."
+    },
+    {
+      "kind": "flow",
+      "subject": "Logic",
+      "object": "Common",
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l020",
+        "ardoco-teammates-2021:architecture:l155",
+        "ardoco-teammates-2021:architecture:l160"
+      ],
+      "recoverability": "unknown",
+      "reference": "Illustrated dependency on shared utilities does not identify Common as a receiver."
+    },
+    {
+      "kind": "flow",
+      "subject": "Storage",
+      "object": "Common",
+      "evidence_ids": [
+        "ardoco-teammates-2021:architecture:l020",
+        "ardoco-teammates-2021:architecture:l126",
+        "ardoco-teammates-2021:architecture:l127",
+        "ardoco-teammates-2021:architecture:l160"
+      ],
+      "recoverability": "unknown",
+      "reference": "DTO construction does not identify the Common component as a receiver."
+    }
+  ],
+  "independent_review": {
+    "reviewer": "quartz",
+    "board_post": 785,
+    "protocol": "Reviewer had seen the provisional labels before checking the pinned 2021 author figures. No TEAMMATES predictions existed."
+  }
+}
