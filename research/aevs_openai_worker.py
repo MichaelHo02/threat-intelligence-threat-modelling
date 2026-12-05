@@ -11,7 +11,7 @@ from aevs_evidence import serialize_spans
 from aevs_raw_response import validate_stage_payload
 from architecture_direct_prompt import direct_prompt
 from architecture_paired_output import direct_output, native_output
-from architecture_public_input import approved_public_input
+from architecture_public_input import load_public_packet
 from openai_attempts import append_event, recorded_call
 
 ROOT = Path(__file__).resolve().parent
@@ -28,10 +28,11 @@ os.environ.update(OPENAI_MODEL=MODEL, OPENAI_BASE_URL=ENDPOINT)
 from config import PathConfig
 from pipeline import AEVSPipeline, PipelineConfig
 
-packet = json.loads((ROOT / "pilot/model_inputs" / f"{document}.json").read_text())
-if set(packet) != {"document_id", "spans"} or packet["document_id"] != document:
-    raise ValueError("Unexpected input packet")
-spans = approved_public_input(packet["spans"], approved_sha256=config["span_sha256"])["evidence"]
+packet_folder = ROOT / "pilot/model_inputs"
+if "packet_file_sha256" in config:
+    packet_folder = Path(os.environ["ARCHITECTURE_PRIVATE_INPUT_DIR"])
+spans = load_public_packet(document, folder=packet_folder, span_sha256=config["span_sha256"],
+                           packet_file_sha256=config.get("packet_file_sha256"))
 prose, _ = serialize_spans(spans)
 from mbaka_dev_score import frozen_references, score_outputs
 frozen = frozen_references(document, config)
