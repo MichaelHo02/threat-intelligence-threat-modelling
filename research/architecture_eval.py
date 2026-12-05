@@ -6,6 +6,8 @@ A case contains raw claims, visible evidence cards with id and fact fields,
 and frozen reference facts independently labelled from the original prose.
 All three methods use the same reference. Fact counts use distinct triples,
 while citation counts use claim rows so repeated claims cannot hide bad cites.
+Boundary endpoints are sorted for reference scoring. Citations still require
+an exact match to the evidence card as written.
 """
 
 import argparse
@@ -18,7 +20,7 @@ def evaluate(case):
     if len(evidence) != len(case["evidence"]):
         raise ValueError("Evidence IDs must be unique within the packet")
 
-    reference = {tuple(fact) for fact in case["reference"]}
+    reference = {reference_key(fact) for fact in case["reference"]}
     if len(reference) != len(case["reference"]):
         raise ValueError("Frozen reference must contain distinct facts")
 
@@ -27,8 +29,9 @@ def evaluate(case):
     citations = {"matched": 0, "missing": 0, "unknown": 0, "mismatched": 0}
     for claim in case["claims"]:
         fact = tuple(claim["fact"])
+        key = reference_key(fact)
         citation = claim.get("citation")
-        raw.add(fact)
+        raw.add(key)
         if citation is None or citation == "":
             citations["missing"] += 1
         elif citation not in evidence:
@@ -37,9 +40,9 @@ def evaluate(case):
             citations["mismatched"] += 1
         else:
             citations["matched"] += 1
-            verified.add(fact)
+            verified.add(key)
 
-    evidence_only = set(evidence.values())
+    evidence_only = {reference_key(fact) for fact in evidence.values()}
     visible_reference = reference & evidence_only
     removed = raw - verified
 
@@ -72,6 +75,13 @@ def evaluate(case):
         "hidden_correct_removed": len((removed & reference) - visible_reference),
     }
     return scores
+
+
+def reference_key(fact):
+    subject, relation, object_ = fact
+    if relation == "separated from":
+        subject, object_ = sorted((subject, object_))
+    return subject, relation, object_
 
 
 def coverage(facts, denominator):
