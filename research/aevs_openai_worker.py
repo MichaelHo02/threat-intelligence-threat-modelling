@@ -1,4 +1,5 @@
 """Run one frozen research-source packet with native AEVS and a direct comparator."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -48,6 +49,20 @@ def save(name, data):
     (output / name).write_text(json.dumps(data, indent=2, ensure_ascii=False))
 
 
+# Keep the packet identity alongside the first receipt, including on a partial run.
+# Only the public prose and shared schema are passed to the SDK.
+packet_identity = {
+    "document_id": document,
+    "split": config["split"],
+    "topology_group": frozen[1]["primary"]["topology_group"],
+    "span_sha256": config["span_sha256"],
+    "scorer_artifacts_sha256": config["scorer_sha256"],
+    "schema_prompt_sha256": hashlib.sha256(schema.encode("utf-8")).hexdigest(),
+    "model": MODEL,
+}
+save("packet_identity.json", packet_identity)
+
+
 def completion(arm, stage, messages, limit):
     if (len(records) >= len(order) or order[len(records)] != stage
             or len(json.dumps(messages).encode()) > config["message_byte_limit"] or not 0 < limit <= 3000
@@ -60,7 +75,7 @@ def completion(arm, stage, messages, limit):
         lambda: client.chat.completions.create(model=MODEL, messages=messages, temperature=0.3,
                     response_format={"type":"json_object"}, max_tokens=limit))
     reply = response.choices[0]
-    record = {**identity, "model":response.model, "endpoint":ENDPOINT, "request_id":response._request_id,
+    record = {**identity, "document_id":document, "split":config["split"], "model":response.model, "endpoint":ENDPOINT, "request_id":response._request_id,
               "seconds":time.monotonic()-start, "usage":response.usage.model_dump(),
               "finish":reply.finish_reason, "content":reply.message.content}
     append_event(output / "calls.jsonl", record)
@@ -126,6 +141,7 @@ print('::orx:: {"phase":"aevs","step":1,"of":1,"unit":"packet"}')
 scores = score_outputs({"direct":direct, "aevs":native}, {s["id"] for s in spans}, document, frozen, output)
 for arm, wall in (("direct", direct_seconds), ("aevs", native_seconds)):
     selected = [r for r in records if r["arm"] == arm]
+    scores[arm]["packet"] = packet_identity
     scores[arm]["usage"] = {"calls":len(selected), "seconds":wall,
                             "prompt_tokens":sum(r["usage"]["prompt_tokens"] for r in selected),
                             "completion_tokens":sum(r["usage"]["completion_tokens"] for r in selected)}
