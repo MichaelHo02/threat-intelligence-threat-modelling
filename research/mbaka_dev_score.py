@@ -17,6 +17,8 @@ def frozen_references(document, config):
     files = {}
     for view, digest in digests.items():
         path = GOLD / f"{document}-{config['split']}-{view}.json"
+        if view == "aliases" and "prediction_alias_file" in config:
+            path = GOLD / config["prediction_alias_file"]
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError(f"Frozen scorer artifact changed: {path.name}")
