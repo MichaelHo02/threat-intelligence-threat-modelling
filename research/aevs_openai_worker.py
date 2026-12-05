@@ -17,6 +17,8 @@ from openai_attempts import append_event, recorded_call
 ROOT = Path(__file__).resolve().parent
 MODEL = "gpt-4.1-mini-2025-04-14"
 ENDPOINT = "https://api.openai.com/v1"
+AEVS_TOKEN_LIMIT = 8000
+BASELINE_RUN = "87f1032e-fc36-4b64-a03d-37adec373700"
 document = os.environ.get("ARCHITECTURE_PACKET", "mbaka-github-v1")
 registry = json.loads((ROOT / "pilot/paired_packets.json").read_text())
 if document not in registry:
@@ -66,7 +68,8 @@ save("packet_identity.json", packet_identity)
 
 def completion(arm, stage, messages, limit):
     if (len(records) >= len(order) or order[len(records)] != stage
-            or len(json.dumps(messages).encode()) > config["message_byte_limit"] or not 0 < limit <= 3000
+            or len(json.dumps(messages).encode()) > config["message_byte_limit"]
+            or not 0 < limit <= AEVS_TOKEN_LIMIT
             or len(messages) != 1 or messages[0]["content"].count(prose) != 1
             or messages[0]["content"].count(schema) != 1):
         raise ValueError("Request order, size, source or schema check failed")
@@ -101,26 +104,38 @@ class NativeTransport:
         self.stage = stage
 
     def chat_with_retry(self, messages, max_tokens=2000):
-        return completion("aevs", self.stage, messages, max_tokens)
+        return completion("aevs", self.stage, messages, AEVS_TOKEN_LIMIT)
+
+
+def replay_direct(messages):
+    baseline = (Path.home() / ".local/share/openresearch/local-runs" /
+                BASELINE_RUN / "repo/aevs_native_outputs" / document)
+    if (json.loads((baseline / "packet_identity.json").read_text()) != packet_identity
+            or json.loads((baseline / "direct_request.json").read_text()) != messages):
+        raise ValueError("Frozen direct request or packet identity changed")
+    ledger = (baseline / "calls.jsonl").read_text().splitlines()
+    record = json.loads(ledger[0])
+    if (record["stage"] != "direct" or record["arm"] != "direct"
+            or record["document_id"] != document or record["split"] != "heldout"
+            or record["model"] != MODEL or record["endpoint"] != ENDPOINT
+            or record["finish"] != "stop" or not record["request_id"]):
+        raise ValueError("Invalid saved direct receipt")
+    raw = json.loads(record["content"])
+    if any(not isinstance(row.get("mentions"), list) for row in raw["triplets"]):
+        raise ValueError("Saved direct response missing mentions")
+    direct = direct_output(raw, spans)
+    if direct != json.loads((baseline / "direct_facts.json").read_text()):
+        raise ValueError("Saved direct facts differ from the frozen response")
+    save("direct_request.json", messages)
+    save("replayed_direct_receipt.json", {"source_run": BASELINE_RUN, "receipt": record})
+    records.append(record)
+    return direct, baseline
 
 
 print('::orx:: {"phase":"setup","step":1,"of":1,"unit":"environment"}')
-direct_start = time.monotonic()
-try:
-    raw = json.loads(completion("direct", "direct", [{"role":"user","content":direct_prompt(prose, schema)}], 3000))
-    for row in raw["triplets"]:
-        if not isinstance(row.get("mentions"), list):
-            raise ValueError("Direct response missing required mentions array")
-    direct = direct_output(raw, spans)
-except (ValueError, TypeError, KeyError) as exc:
-    if len(records) != 1:
-        raise
-    # The first direct response is on disk. Score its invalid output and run the paired arm.
-    direct = None
-    save("direct_diagnostics.json", {"invalid_reason": str(exc)})
+direct, baseline = replay_direct([{"role": "user", "content": direct_prompt(prose, schema)}])
 save("direct_facts.json", direct)
-direct_seconds = time.monotonic() - direct_start
-print('::orx:: {"phase":"direct","step":1,"of":1,"unit":"packet","m":{"api_calls":1}}')
+print('::orx:: {"phase":"direct","step":1,"of":1,"unit":"packet","m":{"api_calls":0}}')
 native_start = time.monotonic()
 pipeline.tagger.client = NativeTransport("anchor")
 pipeline.extractor.client = NativeTransport("extract")
@@ -147,12 +162,16 @@ print('::orx:: {"phase":"aevs","step":1,"of":1,"unit":"packet"}')
 
 # Frozen reference contents are used only by the local scorer.
 scores = score_outputs({"direct":direct, "aevs":native}, {s["id"] for s in spans}, document, frozen, output)
-for arm, wall in (("direct", direct_seconds), ("aevs", native_seconds)):
-    selected = [r for r in records if r["arm"] == arm]
-    scores[arm]["packet"] = packet_identity
-    scores[arm]["usage"] = {"calls":len(selected), "seconds":wall,
-                            "prompt_tokens":sum(r["usage"]["prompt_tokens"] for r in selected),
-                            "completion_tokens":sum(r["usage"]["completion_tokens"] for r in selected)}
+scores["direct"]["packet"] = packet_identity
+prior_scores = json.loads((baseline / "paired_scores.json").read_text())
+scores["direct"]["usage"] = {**prior_scores["direct"]["usage"], "new_calls": 0, "source_run": BASELINE_RUN}
+selected = [r for r in records if r["arm"] == "aevs"]
+scores["aevs"]["packet"] = packet_identity
+scores["aevs"]["usage"] = {
+    "calls": len(selected), "new_calls": len(selected), "seconds": native_seconds,
+    "prompt_tokens": sum(r["usage"]["prompt_tokens"] for r in selected),
+    "completion_tokens": sum(r["usage"]["completion_tokens"] for r in selected),
+}
 save("paired_scores.json", scores)
 print("Mbaka scores" if document == "mbaka-github-v1" else f"{document} scores", json.dumps(scores))
 print('::orx:: {"phase":"score","step":1,"of":1,"unit":"system"}')
