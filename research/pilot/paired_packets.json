@@ -137,5 +137,18 @@
       "alt-browser-request": "cc53949d9ec504a2310e1a4f24c202bbd32bf11d8ea517120ad7ca8f58c2e12e"
     },
     "cohort": "expansion-7"
+  },
+  "microsecend-apssouza22-java-microservice": {
+    "span_sha256": "9987a1724197a14f3b9eba511ab5ae287518ab389b9f426daa3915e323bf4505",
+    "packet_file_sha256": "a0da012ff21988b08627d6d1e481cfed759a5bfb5226d4620284a79a457ddda0",
+    "topology_group": "apssouza22-todo-microservices",
+    "split": "heldout",
+    "message_byte_limit": 80000,
+    "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+    "scorer_sha256": {
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4",
+      "primary": "bee48cad5310c5d408796b2b1522113cbf899a66332ba70b147dff342e9515df"
+    },
+    "cohort": "expansion-8"
   }
 }

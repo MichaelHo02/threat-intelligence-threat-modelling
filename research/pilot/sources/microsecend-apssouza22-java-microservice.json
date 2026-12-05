@@ -1,0 +1,194 @@
+{
+  "document_id": "microsecend-apssouza22-java-microservice",
+  "topology_group": "apssouza22-todo-microservices",
+  "split": "heldout",
+  "status": "Frozen expansion case after independent review. Candidate-era snapshot matches the traced proxy upstream. The exact revision used to draw the DFD is unknown.",
+  "source_revision": "9172a9004dd92434fbec4712cb45650a611185c3",
+  "source_files": [
+    {
+      "path": "README.md",
+      "url": "https://raw.githubusercontent.com/apssouza22/java-microservice/9172a9004dd92434fbec4712cb45650a611185c3/README.md",
+      "sha256": "bc38d71d6b5d6564db569d13519b8841a03fe17f5bca7d2e5db24e6c6b29fbc0",
+      "line_count": 210
+    },
+    {
+      "path": "admin-server/README",
+      "url": "https://raw.githubusercontent.com/apssouza22/java-microservice/9172a9004dd92434fbec4712cb45650a611185c3/admin-server/README",
+      "sha256": "cbeaf1783904ab099864d66179bfc55c51d29b7359b2912d792bc761b76dee43",
+      "line_count": 5
+    },
+    {
+      "path": "api-gateway/README",
+      "url": "https://raw.githubusercontent.com/apssouza22/java-microservice/9172a9004dd92434fbec4712cb45650a611185c3/api-gateway/README",
+      "sha256": "a33fca64c8519c9bdfe309941dc46aaec96d670eab767db7fda6435203ed8ef8",
+      "line_count": 11
+    },
+    {
+      "path": "config-server/README",
+      "url": "https://raw.githubusercontent.com/apssouza22/java-microservice/9172a9004dd92434fbec4712cb45650a611185c3/config-server/README",
+      "sha256": "aa6d80563a6fbc0f05b9300220d5dd723531535e5eec19da7a1a78c25e19c0fb",
+      "line_count": 5
+    },
+    {
+      "path": "eureka-server/README",
+      "url": "https://raw.githubusercontent.com/apssouza22/java-microservice/9172a9004dd92434fbec4712cb45650a611185c3/eureka-server/README",
+      "sha256": "bad3b1d5598f735e8fff0d4dee8290384b8421af9700b4c37e23492d7daff94e",
+      "line_count": 4
+    },
+    {
+      "path": "jmx-monitoring/README",
+      "url": "https://raw.githubusercontent.com/apssouza22/java-microservice/9172a9004dd92434fbec4712cb45650a611185c3/jmx-monitoring/README",
+      "sha256": "a43a9ddfe2df21125f220163bd3b76635f21e5347d118c66d48be85c0037a78f",
+      "line_count": 5
+    },
+    {
+      "path": "mail-service/README",
+      "url": "https://raw.githubusercontent.com/apssouza22/java-microservice/9172a9004dd92434fbec4712cb45650a611185c3/mail-service/README",
+      "sha256": "b6b58c63c2699464dcd8c38f3226da1b8e3ca7afd6ae0c4051c651c7779d435c",
+      "line_count": 7
+    },
+    {
+      "path": "oauth-server/README",
+      "url": "https://raw.githubusercontent.com/apssouza22/java-microservice/9172a9004dd92434fbec4712cb45650a611185c3/oauth-server/README",
+      "sha256": "fa44f0b7c9e68b47d09a94c2e07af121e65036dde788e685539da73db041b5de",
+      "line_count": 12
+    },
+    {
+      "path": "proxy/README",
+      "url": "https://raw.githubusercontent.com/apssouza22/java-microservice/9172a9004dd92434fbec4712cb45650a611185c3/proxy/README",
+      "sha256": "b501b19b23b6e27a298753279122a90a8b599d9c419f6804e522d0ceba2f0c66",
+      "line_count": 4
+    },
+    {
+      "path": "remainder-service/README",
+      "url": "https://raw.githubusercontent.com/apssouza22/java-microservice/9172a9004dd92434fbec4712cb45650a611185c3/remainder-service/README",
+      "sha256": "393f94e38bffe8b118b3557eaf28faf86b16ebd5be96bc6e9657093a9cd5d3cb",
+      "line_count": 19
+    },
+    {
+      "path": "todo-infra/README",
+      "url": "https://raw.githubusercontent.com/apssouza22/java-microservice/9172a9004dd92434fbec4712cb45650a611185c3/todo-infra/README",
+      "sha256": "e5412fb7913856ff5d906758ac083d22c49835ccd19c6e9688cb3d96534760a4",
+      "line_count": 4
+    },
+    {
+      "path": "user-service/README",
+      "url": "https://raw.githubusercontent.com/apssouza22/java-microservice/9172a9004dd92434fbec4712cb45650a611185c3/user-service/README",
+      "sha256": "b987536cf7a1e158bba68ed682d44382a99e8dd02652f1046d87fa597b94a857",
+      "line_count": 3
+    }
+  ],
+  "license": {
+    "name": "MIT",
+    "url": "https://raw.githubusercontent.com/apssouza22/java-microservice/9172a9004dd92434fbec4712cb45650a611185c3/LICENSE",
+    "sha256": "956e609156e9ccb7e50fcf29f75db02af808a0fb371b7f9b679e2573137f55c6",
+    "notice": "MIT License\n\nCopyright (c) 2017 Alexsandro Souza\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+  },
+  "reconstruction": {
+    "rule": "For each pinned UTF-8 README, preserve original one-based line IDs using document ID, source file stem and zero-padded line number. Exclude blank/separator lines, Markdown headings, image/HTML image-video blocks, fenced code, lists of labels/checklists/roadmap items, non-prose command and URL inventories, and the listed path-specific ranges. Remove Markdown link destinations, inline code and bare URLs; strip Markdown bullets. Only remaining prose text enters the packet.",
+    "span_count": 39,
+    "span_sha256": "9987a1724197a14f3b9eba511ab5ae287518ab389b9f426daa3915e323bf4505",
+    "excluded_line_ranges_by_path": {
+      "README.md": [
+        [
+          5,
+          6
+        ],
+        [
+          16,
+          38
+        ],
+        [
+          50,
+          59
+        ],
+        [
+          62,
+          62
+        ],
+        [
+          67,
+          69
+        ],
+        [
+          77,
+          81
+        ],
+        [
+          84,
+          89
+        ],
+        [
+          92,
+          94
+        ],
+        [
+          97,
+          110
+        ],
+        [
+          112,
+          134
+        ],
+        [
+          139,
+          139
+        ],
+        [
+          141,
+          207
+        ]
+      ],
+      "api-gateway/README": [
+        [
+          10,
+          10
+        ]
+      ],
+      "oauth-server/README": [
+        [
+          11,
+          12
+        ]
+      ],
+      "remainder-service/README": [
+        [
+          6,
+          18
+        ]
+      ]
+    }
+  },
+  "packet_file_sha256": "a0da012ff21988b08627d6d1e481cfed759a5bfb5226d4620284a79a457ddda0",
+  "packet_file_bytes": 7853,
+  "reference": {
+    "url": "https://raw.githubusercontent.com/tuhh-softsec/microSecEnD/63653e09177b6d757eada4521f8bace8a8c20766/dataset/apssouza22_java-microservice/apssouza22_java-microservice.txt",
+    "sha256": "c244f7e6e05afbeaf064fa61f0ec15da3b0005022e7dd3e14b97974476243a0b",
+    "directed_edges": 34,
+    "source_revision": "63653e09177b6d757eada4521f8bace8a8c20766"
+  },
+  "traceability": {
+    "url": "https://raw.githubusercontent.com/tuhh-softsec/microSecEnD/63653e09177b6d757eada4521f8bace8a8c20766/dataset/apssouza22_java-microservice/apssouza22_java-microservice_traceability.json",
+    "sha256": "21a54ebb295e3318dfc3472a6ebc8cc95854a8dcfa808dd30c12ea27b5b443c1",
+    "notes": "All 68 distinct trace URLs point to master. The scored proxy-to-gateway trace points to proxy/default.conf line 4, which names the gateway upstream at the catalog-era source revision."
+  },
+  "registry_config": {
+    "span_sha256": "9987a1724197a14f3b9eba511ab5ae287518ab389b9f426daa3915e323bf4505",
+    "packet_file_sha256": "a0da012ff21988b08627d6d1e481cfed759a5bfb5226d4620284a79a457ddda0",
+    "topology_group": "apssouza22-todo-microservices",
+    "split": "heldout",
+    "message_byte_limit": 80000,
+    "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+    "scorer_sha256": {
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4",
+      "primary": "bee48cad5310c5d408796b2b1522113cbf899a66332ba70b147dff342e9515df"
+    },
+    "cohort": "expansion-8"
+  },
+  "packet_provenance": {
+    "commit": "f48200f",
+    "path": "research/pilot/model_inputs/microsecend-apssouza-module-v1.json"
+  },
+  "gold_path": "research/pilot/scorer_gold/microsecend-apssouza22-java-microservice-heldout-primary.json",
+  "packet_path": "research/pilot/model_inputs/microsecend-apssouza22-java-microservice.json"
+}
