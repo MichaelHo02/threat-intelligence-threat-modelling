@@ -110,5 +110,18 @@
       "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
     },
     "cohort": "expansion-5"
+  },
+  "microsecend-apache-spring-boot": {
+    "span_sha256": "33f906a6de6dc8f0f245ec0f83721ab068b5c52dd1f3377352541c512f3b60cc",
+    "packet_file_sha256": "162ae7ec3d1ef6501711cb4e3220fd4e2095b1430f99088e5c261e1d6aec6586",
+    "topology_group": "apache-storefront-server-and-browser-composition",
+    "split": "heldout",
+    "message_byte_limit": 80000,
+    "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+    "scorer_sha256": {
+      "primary": "1cebf91e13e45ad00f84a4378a0184532a4a70028a1b2d05a6b63e102f057180",
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+    },
+    "cohort": "expansion-6"
   }
 }

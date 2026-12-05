@@ -1,0 +1,145 @@
+{
+  "document_id": "microsecend-apache-spring-boot",
+  "split": "heldout",
+  "topology_group": "apache-storefront-server-and-browser-composition",
+  "span_sha256": "33f906a6de6dc8f0f245ec0f83721ab068b5c52dd1f3377352541c512f3b60cc",
+  "reference": {
+    "url": "https://raw.githubusercontent.com/tuhh-softsec/microSecEnD/63653e09177b6d757eada4521f8bace8a8c20766/dataset/georgwittberger_apache-spring-boot-microservice-example/georgwittberger_apache-spring-boot-microservice-example.txt",
+    "sha256": "5eb90310e879e693896de812d2a2c3856d812b3f078222abc9d77e0fd447fc29"
+  },
+  "scope": "Provisional. Deployed services and the DFD external user operating the browser. No explicit trust boundary or zone membership. Keep the proxy and browser distinct. No direct content-to-product call is asserted; line 105 describes a counterfactual.",
+  "review": {
+    "status": "Independently reviewed before inference. Enrolled.",
+    "source_check": "2a53507b-bd30-4e68-ab34-4fb6c94c1ddd",
+    "independent_review_post": 922,
+    "exposure": "Reviewer had seen provisional counts but no model outputs.",
+    "correction": "Evidence for Apache to Content cites the named cart page provider at line 142."
+  },
+  "facts": [
+    {
+      "kind": "asset",
+      "subject": "apache_server",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-apache-spring-boot:readme:l003",
+        "microsecend-apache-spring-boot:readme:l069"
+      ],
+      "recoverability": "recoverable",
+      "reference": "DFD service apache_server"
+    },
+    {
+      "kind": "asset",
+      "subject": "content_service",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-apache-spring-boot:readme:l075"
+      ],
+      "recoverability": "recoverable",
+      "reference": "DFD service content_service"
+    },
+    {
+      "kind": "asset",
+      "subject": "product_service",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-apache-spring-boot:readme:l077"
+      ],
+      "recoverability": "recoverable",
+      "reference": "DFD service product_service"
+    },
+    {
+      "kind": "asset",
+      "subject": "cart_service",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-apache-spring-boot:readme:l079"
+      ],
+      "recoverability": "recoverable",
+      "reference": "DFD service cart_service"
+    },
+    {
+      "kind": "asset",
+      "subject": "user",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-apache-spring-boot:readme:l053",
+        "microsecend-apache-spring-boot:readme:l063",
+        "microsecend-apache-spring-boot:readme:l071"
+      ],
+      "recoverability": "recoverable",
+      "reference": "DFD external entity user. The interaction endpoint is the user via their web browser."
+    },
+    {
+      "kind": "flow",
+      "subject": "user",
+      "object": "apache_server",
+      "evidence_ids": [
+        "microsecend-apache-spring-boot:readme:l053",
+        "microsecend-apache-spring-boot:readme:l069",
+        "microsecend-apache-spring-boot:readme:l071"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Browser sends a page request to the Apache server."
+    },
+    {
+      "kind": "flow",
+      "subject": "apache_server",
+      "object": "user",
+      "evidence_ids": [
+        "microsecend-apache-spring-boot:readme:l053",
+        "microsecend-apache-spring-boot:readme:l057",
+        "microsecend-apache-spring-boot:readme:l063",
+        "microsecend-apache-spring-boot:readme:l069",
+        "microsecend-apache-spring-boot:readme:l094",
+        "microsecend-apache-spring-boot:readme:l096"
+      ],
+      "recoverability": "recoverable",
+      "reference": "The server sends a composed page back to the user via the browser."
+    },
+    {
+      "kind": "flow",
+      "subject": "apache_server",
+      "object": "product_service",
+      "evidence_ids": [
+        "microsecend-apache-spring-boot:readme:l069",
+        "microsecend-apache-spring-boot:readme:l071"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Explicit product route dispatch."
+    },
+    {
+      "kind": "flow",
+      "subject": "apache_server",
+      "object": "cart_service",
+      "evidence_ids": [
+        "microsecend-apache-spring-boot:readme:l069",
+        "microsecend-apache-spring-boot:readme:l071",
+        "microsecend-apache-spring-boot:readme:l079",
+        "microsecend-apache-spring-boot:readme:l136",
+        "microsecend-apache-spring-boot:readme:l149"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Browser issues a cart request. All browser requests go through the reverse proxy."
+    },
+    {
+      "kind": "flow",
+      "subject": "apache_server",
+      "object": "content_service",
+      "evidence_ids": [
+        "microsecend-apache-spring-boot:readme:l069",
+        "microsecend-apache-spring-boot:readme:l071",
+        "microsecend-apache-spring-boot:readme:l142"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Apache forwards browser requests for a content page. The content service provides the cart page."
+    },
+    {
+      "kind": "flow",
+      "subject": "cart_service",
+      "object": "product_service",
+      "evidence_ids": [],
+      "recoverability": "unrecoverable",
+      "reference": "DFD arrow and cart implementation trace only. The README describes a browser-side cart request on the product page. This does not establish a cart-service request to the product service."
+    }
+  ]
+}
