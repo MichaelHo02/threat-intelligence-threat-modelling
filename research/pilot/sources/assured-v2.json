@@ -62,5 +62,31 @@
   "span_count": 98,
   "span_text_characters": 43408,
   "span_sha256": "8129b8c3dcf7b70dac86c5713b793c6d8d4392ea37b7d1e029359f21ba415d4b",
-  "packet_file_sha256": "bfd6189725ccde1f1145a5b94b231ea9e6d41b36e8c032de1c698b8fcdf42f31"
+  "packet_file_sha256": "bfd6189725ccde1f1145a5b94b231ea9e6d41b36e8c032de1c698b8fcdf42f31",
+  "annotation": {
+    "reference": "research/pilot/scorer_gold/assured-v2-heldout-primary.json",
+    "recoverable_counts": {
+      "asset": 5,
+      "boundary": 0,
+      "membership": 0,
+      "flow": 5
+    },
+    "unknown_counts": {
+      "flow": 4,
+      "boundary": 1
+    },
+    "second_review_board_post": 538,
+    "reference_identity_correspondence": {
+      "Original Equipment Manufacturer (OEM)": "oem",
+      "Software Distributor": "software distributor",
+      "Domain Controller": "controller",
+      "Connected Device": "device",
+      "TUF Repository": "tuf repository"
+    },
+    "prediction_aliases": "research/pilot/scorer_gold/mbaka-github-v1-dev-aliases.json",
+    "scorer_sha256": {
+      "primary": "c0f7ef9c3363b2372ba69ea616e8b77357ad5a94ff12215eac43e2565563c5c7",
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+    }
+  }
 }
