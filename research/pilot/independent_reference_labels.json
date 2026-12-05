@@ -1,0 +1,47 @@
+{
+  "source_commit": "6d849bd",
+  "protocol": "research/pilot/annotation.md at source_commit",
+  "labels": {
+    "dev-lantern": {
+      "reference": [
+        ["lantern desk", "located in", "public zone"],
+        ["ledger service", "located in", "records zone"],
+        ["lantern desk", "sends data to", "ledger service"],
+        ["ledger service", "stores", "receipt index"],
+        ["archive team", "owns", "receipt index"],
+        ["desk team", "maintains", "lantern desk"],
+        ["public zone", "separated from", "records zone"],
+        ["archive team", "maintains", "seal gate"]
+      ],
+      "notes": ["Trust boundary stated symmetrically; canonical ordering follows first-mentioned public zone."]
+    },
+    "heldout-mosaic": {
+      "reference": [
+        ["kiln reader", "located in", "studio zone"],
+        ["glaze broker", "located in", "archive zone"],
+        ["tile vault", "located in", "archive zone"],
+        ["kiln reader", "sends data to", "glaze broker"],
+        ["glaze broker", "sends data to", "tile vault"],
+        ["tile vault", "stores", "batch journal"],
+        ["firing team", "owns", "batch journal"],
+        ["glaze team", "maintains", "tile vault"],
+        ["studio zone", "separated from", "archive zone"]
+      ],
+      "notes": []
+    },
+    "heldout-tide": {
+      "reference": [
+        ["tide console", "located in", "pier zone"],
+        ["chart relay", "located in", "survey zone"],
+        ["pier zone", "separated from", "survey zone"],
+        ["chart relay", "sends data to", "tide console"],
+        ["tide console", "sends data to", "sounding store"],
+        ["sounding store", "stores", "depth ledger"],
+        ["sounding store", "stores", "correction log"],
+        ["survey team", "owns", "depth ledger"],
+        ["pier team", "maintains", "sounding store"]
+      ],
+      "notes": ["Across-boundary clause gives equivalent ordering; retained first ordering above."]
+    }
+  }
+}
