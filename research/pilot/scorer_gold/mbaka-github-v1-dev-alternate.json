@@ -1,0 +1,66 @@
+{
+  "document_id": "mbaka-github-v1",
+  "split": "dev",
+  "topology_group": "mbaka-shared-topology",
+  "span_sha256": "610be80a108a7958ddb45d7e89e17b713d0dd933b0f134b280ee3468fc9e376d",
+  "status": "Pre-inference scored dev pilot. Independent held-out gold approval remains separate.",
+  "facts": [
+    {
+      "kind": "asset",
+      "subject": "local repository",
+      "object": null,
+      "evidence_ids": [
+        "mbaka-github-v1:github-context:p2"
+      ],
+      "recoverability": "recoverable"
+    },
+    {
+      "kind": "asset",
+      "subject": "remote repository",
+      "object": null,
+      "evidence_ids": [
+        "mbaka-github-v1:github-context:p2"
+      ],
+      "recoverability": "recoverable"
+    },
+    {
+      "kind": "asset",
+      "subject": "staging area",
+      "object": null,
+      "evidence_ids": [
+        "mbaka-github-v1:github-commit-push:p1"
+      ],
+      "recoverability": "recoverable"
+    },
+    {
+      "kind": "asset",
+      "subject": "GitHub Actions",
+      "object": null,
+      "evidence_ids": [
+        "mbaka-github-v1:github-actions:p1"
+      ],
+      "recoverability": "recoverable"
+    },
+    {
+      "kind": "flow",
+      "subject": "local repository",
+      "object": "remote repository",
+      "evidence_ids": [
+        "mbaka-github-v1:github-commit-push:p1"
+      ],
+      "recoverability": "recoverable"
+    },
+    {
+      "kind": "flow",
+      "subject": "staging area",
+      "object": "local repository",
+      "evidence_ids": [
+        "mbaka-github-v1:github-commit-push:p1"
+      ],
+      "recoverability": "recoverable"
+    }
+  ],
+  "annotation_note": "Count explicit named operational assets at scenario granularity. Introductory references to Git and GitHub as products or hosting services are outside the agreed asset inventory. Any model-proposed valid additions require source-based adjudication before they are attributed as unsupported.",
+  "comparison": "Alternate endpoint granularity",
+  "flow_note": "The commit paragraph explicitly moves staged files into local repository history. This view folds history into its parent repository and scores that transfer."
+}

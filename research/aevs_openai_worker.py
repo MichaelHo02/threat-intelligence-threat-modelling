@@ -1,0 +1,129 @@
+"""Run one scored research-source dev packet with native AEVS and a direct comparator."""
+import json
+import os
+from pathlib import Path
+import sys
+import time
+
+from openai import OpenAI
+from aevs_evidence import serialize_spans
+from aevs_raw_response import validate_stage_payload
+from architecture_direct_prompt import direct_prompt
+from architecture_paired_output import direct_output, native_output
+from architecture_public_input import approved_public_input
+from openai_attempts import append_event, recorded_call
+
+ROOT = Path(__file__).resolve().parent
+MODEL = "gpt-4.1-mini-2025-04-14"
+ENDPOINT = "https://api.openai.com/v1"
+APPROVED_SPANS = "610be80a108a7958ddb45d7e89e17b713d0dd933b0f134b280ee3468fc9e376d"
+source, output = map(Path, sys.argv[1:])
+sys.path.insert(0, str(source))
+os.environ.update(OPENAI_MODEL=MODEL, OPENAI_BASE_URL=ENDPOINT)
+from config import PathConfig
+from pipeline import AEVSPipeline, PipelineConfig
+
+packet = json.loads((ROOT / "pilot/model_inputs/mbaka-github-v1.json").read_text())
+if set(packet) != {"document_id", "spans"} or packet["document_id"] != "mbaka-github-v1":
+    raise ValueError("Unexpected input packet")
+spans = approved_public_input(packet["spans"], approved_sha256=APPROVED_SPANS)["evidence"]
+prose, _ = serialize_spans(spans)
+input_path = output / "mbaka-github-v1.txt"
+input_path.write_text(prose + "\n")
+pipeline = AEVSPipeline(PathConfig(input_file=str(input_path), schema_file=str(ROOT / "architecture_native_schema.csv"),
+                                   output_dir=str(output / "native")), PipelineConfig(limit=1))
+schema = pipeline.schema_manager.get_schema_prompt()
+client = OpenAI(base_url=ENDPOINT, max_retries=0, timeout=90)
+records = []
+order = ["direct", "anchor", "extract"]
+
+
+def save(name, data):
+    (output / name).write_text(json.dumps(data, indent=2, ensure_ascii=False))
+
+
+def completion(arm, stage, messages, limit):
+    if (len(records) >= len(order) or order[len(records)] != stage
+            or len(json.dumps(messages).encode()) > 16000 or not 0 < limit <= 3000
+            or len(messages) != 1 or messages[0]["content"].count(prose) != 1
+            or messages[0]["content"].count(schema) != 1):
+        raise ValueError("Request order, size, source or schema check failed")
+    save(stage + "_request.json", messages)
+    start = time.monotonic()
+    identity, response = recorded_call(output / "attempts.jsonl", arm, stage,
+        lambda: client.chat.completions.create(model=MODEL, messages=messages, temperature=0.3,
+                    response_format={"type":"json_object"}, max_tokens=limit))
+    reply = response.choices[0]
+    record = {**identity, "model":response.model, "endpoint":ENDPOINT, "request_id":response._request_id,
+              "seconds":time.monotonic()-start, "usage":response.usage.model_dump(),
+              "finish":reply.finish_reason, "content":reply.message.content}
+    append_event(output / "calls.jsonl", record)
+    records.append(record)
+    print("Receipt", json.dumps({k:v for k,v in record.items() if k != "content"}))
+    if record["model"] != MODEL or not record["request_id"] or record["finish"] != "stop":
+        raise ValueError("Unexpected response model, missing receipt or incomplete completion")
+    raw = json.loads(record["content"])
+    key = "anchors" if stage == "anchor" else "triplets"
+    validation = validate_stage_payload(raw, required_key=key)
+    if not validation["success"]:
+        raise ValueError(validation["error"])
+    for row in raw[key]:
+        fields = ("text", "type") if key == "anchors" else ("subject", "relation", "object")
+        if not isinstance(row, dict) or not all(isinstance(row.get(k), str) and row[k].strip() for k in fields):
+            raise ValueError(f"Malformed {stage} row")
+    return record["content"]
+
+
+class NativeTransport:
+    def __init__(self, stage):
+        self.stage = stage
+
+    def chat_with_retry(self, messages, max_tokens=2000):
+        return completion("aevs", self.stage, messages, max_tokens)
+
+
+print('::orx:: {"phase":"setup","step":1,"of":1,"unit":"environment"}')
+direct_start = time.monotonic()
+raw = json.loads(completion("direct", "direct", [{"role":"user","content":direct_prompt(prose, schema)}], 3000))
+for row in raw["triplets"]:
+    if not isinstance(row.get("mentions"), list):
+        raise ValueError("Direct response missing required mentions array")
+direct = direct_output(raw, spans)
+save("direct_facts.json", direct)
+direct_seconds = time.monotonic() - direct_start
+print('::orx:: {"phase":"direct","step":1,"of":1,"unit":"packet","m":{"api_calls":1}}')
+native_start = time.monotonic()
+pipeline.tagger.client = NativeTransport("anchor")
+pipeline.extractor.client = NativeTransport("extract")
+diagnostics = {}
+try:
+    summary = pipeline.run()
+    stages = []
+    for pattern in ("*stage1_anchors.json", "*stage2_extraction.json", "*stage3_verified.json"):
+        path, = (output / "native").rglob(pattern)
+        stage, = json.loads(path.read_text())
+        if stage.get("success") is not True or stage.get("error") or stage["original_text"] != prose:
+            raise ValueError(f"Failed native stage: {pattern}")
+        stages.append(stage)
+    if len(records) != 3 or summary["input_count"] != 1:
+        raise ValueError("Incomplete native execution")
+    native = native_output(stages[1], stages[2], spans, diagnostics=diagnostics)
+except (ValueError, KeyError, TypeError) as exc:
+    native = None
+    diagnostics["invalid_reason"] = str(exc)
+native_seconds = time.monotonic() - native_start
+save("aevs_facts.json", native)
+save("native_diagnostics.json", diagnostics)
+print('::orx:: {"phase":"aevs","step":1,"of":1,"unit":"packet"}')
+
+# Only the local scorer reads gold and aliases, after both responses are durable.
+from mbaka_dev_score import score_outputs
+scores = score_outputs({"direct":direct, "aevs":native}, {s["id"] for s in spans}, APPROVED_SPANS, output)
+for arm, wall in (("direct", direct_seconds), ("aevs", native_seconds)):
+    selected = [r for r in records if r["arm"] == arm]
+    scores[arm]["usage"] = {"calls":len(selected), "seconds":wall,
+                            "prompt_tokens":sum(r["usage"]["prompt_tokens"] for r in selected),
+                            "completion_tokens":sum(r["usage"]["completion_tokens"] for r in selected)}
+save("paired_scores.json", scores)
+print("Mbaka scores", json.dumps(scores))
+print('::orx:: {"phase":"score","step":1,"of":1,"unit":"system"}')
