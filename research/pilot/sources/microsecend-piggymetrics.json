@@ -1,0 +1,128 @@
+{
+  "document_id": "microsecend-piggymetrics",
+  "topology_group": "piggymetrics-finance-services",
+  "status": "Source packet pinned for gold review; final topology independence and bundle freeze pending.",
+  "source": {
+    "repo": "sqshq/piggymetrics",
+    "revision": "fd5ee3c555ea9cd6067eacf3f2a3e8b85fe4fe77",
+    "path": "README.md",
+    "url": "https://raw.githubusercontent.com/sqshq/piggymetrics/fd5ee3c555ea9cd6067eacf3f2a3e8b85fe4fe77/README.md",
+    "sha256": "66de60ad326fe5a05aacfeb3814ed590351d420847e573b72ded05ffcdaaa8c6",
+    "lines": 274,
+    "license": "MIT",
+    "license_url": "https://raw.githubusercontent.com/sqshq/piggymetrics/fd5ee3c555ea9cd6067eacf3f2a3e8b85fe4fe77/LICENCE",
+    "license_sha256": "3872a7cf2989d7ce9bb30c870bb7763db00db7d3848ce9b35f51872d2bfffc97"
+  },
+  "reconstruction": {
+    "excluded_line_ranges": [
+      [
+        1,
+        4
+      ],
+      [
+        11,
+        12
+      ],
+      [
+        18,
+        18
+      ],
+      [
+        23,
+        29
+      ],
+      [
+        35,
+        40
+      ],
+      [
+        46,
+        49
+      ],
+      [
+        58,
+        58
+      ],
+      [
+        68,
+        76
+      ],
+      [
+        82,
+        82
+      ],
+      [
+        102,
+        108
+      ],
+      [
+        119,
+        127
+      ],
+      [
+        140,
+        144
+      ],
+      [
+        171,
+        179
+      ],
+      [
+        193,
+        198
+      ],
+      [
+        213,
+        216
+      ],
+      [
+        237,
+        237
+      ],
+      [
+        262,
+        265
+      ]
+    ],
+    "scope": "All README sections. Remove badges, images, route tables, performance figure and its caption table, fenced code/configuration/logs, standalone shell command and endpoint directory. Keep descriptive paragraphs, headings and prose list items including inline technical names.",
+    "rule": "Decode UTF-8, splitlines and enumerate from 1. Skip blank lines and the listed inclusive ranges. Trim whitespace; convert Markdown links to their display text using \\[([^\\]]+)\\]\\([^)]+\\); strip one leading heading or bullet marker; remove star-backtick and backtick-star pairs, then remaining backticks. Preserve source spelling and punctuation.",
+    "span_id_rule": "microsecend-piggymetrics:readme:l followed by the original line number padded to three digits.",
+    "section_headings": {
+      "6": "Piggy Metrics",
+      "14": "Functional services",
+      "20": "Account service",
+      "32": "Statistics service",
+      "43": "Notification service",
+      "51": "Notes",
+      "56": "Infrastructure services",
+      "59": "Config service",
+      "64": "Client side usage",
+      "78": "With Spring Cloud Config, you can change app configuration dynamically.",
+      "86": "Notes",
+      "91": "Auth service",
+      "110": "API Gateway",
+      "131": "Service discovery",
+      "150": "Load balancer, Circuit breaker and Http client",
+      "154": "Ribbon",
+      "159": "Hystrix",
+      "166": "Feign",
+      "185": "Monitor dashboard",
+      "200": "Log analysis",
+      "205": "Distributed tracing",
+      "223": "Security",
+      "227": "Infrastructure automation",
+      "241": "How to run all the things?",
+      "245": "Before you start",
+      "250": "Production mode",
+      "254": "Development mode",
+      "261": "Important endpoints",
+      "267": "Notes",
+      "272": "Contributions are welcome!"
+    },
+    "serialization": "UTF-8 JSON, document_id then spans, each span id then text, two-space indentation, literal Unicode, final LF."
+  },
+  "span_count": 108,
+  "span_sha256": "cb1dd4b15e0147a68aaadc17456a405e85c682919b802fa771b94eb1ae8755d0",
+  "packet_file_sha256": "665125ad31095e245f448a0d3154cab4f7290389b54f153be959b3f4069a6059",
+  "packet_file_bytes": 23465
+}
