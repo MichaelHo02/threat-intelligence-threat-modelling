@@ -12,6 +12,8 @@ REVISION = "9c4a5b18eb48e1b7ad8fcd6956fcf95c73b527a7"
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cohort", choices=("dev", "heldout", "expansion-1"), default="dev")
+    parser.add_argument("--native-grounding", action="store_true",
+                        help="Use constrained extraction and let native AEVS ground the output")
     args = parser.parse_args()
     root = Path(__file__).resolve().parent
     registry = json.loads((root / "pilot/paired_packets.json").read_text())
@@ -19,6 +21,8 @@ def main():
         name for name, record in registry.items()
         if record.get("cohort", record["split"]) == args.cohort
     ]
+    if args.native_grounding and args.cohort != "dev":
+        documents.insert(0, "mbaka-github-v1")
     if not os.environ.get("OPENAI_API_KEY"):
         raise RuntimeError("OpenAI credential unavailable in tracked environment")
     input_folder = os.environ.get("ARCHITECTURE_PRIVATE_INPUT_DIR")
@@ -40,7 +44,15 @@ def main():
         destination = output / document
         destination.mkdir(mode=0o700)
         environment = dict(os.environ, ARCHITECTURE_PACKET=document)
+        env_flag = "1" if args.native_grounding else "0"
+        environment["ARCHITECTURE_NATIVE_GROUNDING"] = env_flag
         result = subprocess.run([python, "-u", worker, source, destination], env=environment)
+        if args.native_grounding and document == "mbaka-github-v1":
+            if result.returncode:
+                raise RuntimeError("Mbaka development execution failed")
+            scores = json.loads((destination / "paired_scores.json").read_text())
+            if scores["aevs"]["primary"]["output_status"] != "valid":
+                raise RuntimeError("Mbaka did not produce a valid nonempty AEVS packet")
         if result.returncode:
             failures.append(document)
     if failures:
