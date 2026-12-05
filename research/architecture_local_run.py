@@ -1,6 +1,9 @@
 """Run one cold dev gate followed by one pass over four held-out prose packets."""
 import http.client
 import json
+import os
+import shutil
+import subprocess
 import time
 from pathlib import Path
 
@@ -11,8 +14,7 @@ DIGEST = "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
 PILOT = Path(__file__).resolve().parent / "pilot"
 OUTPUT = Path("pilot_outputs")
 PROMPT = """Extract every explicitly stated architecture fact in the evidence below.
-Return a JSON object with a claims array. Each claim has a fact array [subject, relation, object] and a citation string equal to the supporting excerpt ID.
-Use lowercase noun phrases without articles. Allowed relations: located in (component to zone), separated from (zone to zone), sends data to (sender to receiver), stores (component to asset), owns and maintains (team to asset or component). Keep endpoints of a boundary in their order of mention. Split conjunctions. Do not infer unstated facts.
+Return JSON with one key, claims, containing a list of objects. Every fact must be an array of exactly three strings: [subject, relation, object]. Use only these exact relation strings: located in, separated from, sends data to, stores, owns, maintains. Do not put verbs or extra words in the relation slot. For a trust boundary, write [zone first mentioned, separated from, other zone]. Each claim also needs citation equal to the supporting excerpt ID. Use lowercase noun phrases without articles. Split conjunctions. Do not infer unstated facts. Never encode a whole sentence as a fact.
 Evidence:
 """
 PACKETS = ["dev-lantern-full", "heldout-mosaic-full", "heldout-mosaic-reduced",
@@ -34,6 +36,30 @@ def request(path, payload=None):
 
 
 def run():
+    try:
+        request("/api/tags")
+    except ConnectionRefusedError:
+        executable = shutil.which("ollama") or "/opt/homebrew/bin/ollama"
+        env = dict(os.environ, OLLAMA_HOST="127.0.0.1:11434", OLLAMA_NO_CLOUD="1")
+        with subprocess.Popen([executable, "serve"], env=env) as server:
+            try:
+                for _ in range(60):
+                    if server.poll() is not None:
+                        raise RuntimeError("Local Ollama server exited during startup")
+                    try:
+                        request("/api/tags")
+                        break
+                    except ConnectionRefusedError:
+                        time.sleep(0.5)
+                run_packets()
+            finally:
+                if server.poll() is None:
+                    server.terminate()
+        return
+    run_packets()
+
+
+def run_packets():
     models = json.loads(request("/api/tags"))["models"]
     if not any(m["name"] == MODEL and m["digest"] == DIGEST for m in models):
         raise RuntimeError("Required local manifest digest unavailable")
@@ -66,8 +92,11 @@ def run():
         print("::orx::", json.dumps({"phase": phase, "step": step, "of": total, "unit": "packets",
               "m": {"verified_coverage": score["scores"]["verified"]["full_reference_coverage"],
                     "seconds": elapsed}}))
-        if index == 0 and (elapsed > 180 or not response.get("done") or response.get("done_reason") == "length"):
-            raise RuntimeError("Dev timing/completion gate failed")
+        if index == 0:
+            if elapsed > 180 or not response.get("done") or response.get("done_reason") == "length":
+                raise RuntimeError("Dev timing/completion gate failed")
+            if score["scores"]["raw"]["correct"] < 1:
+                raise RuntimeError("Dev gate requires at least one reference-correct claim")
 
 
 if __name__ == "__main__":
