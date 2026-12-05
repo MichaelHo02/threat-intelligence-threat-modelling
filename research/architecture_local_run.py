@@ -141,5 +141,19 @@ def run_packets():
 
 
 if __name__ == "__main__":
-    from aevs_native_smoke import main
-    main()
+    from mbaka_dev_score import summarize_reviewed_cohort
+
+    source_run = "87f1032e-fc36-4b64-a03d-37adec373700"
+    project = "eb43131f-9af8-4d3a-8df1-b62d477ab209"
+    data = Path.home() / ".local/share/openresearch"
+    result = summarize_reviewed_cohort(
+        data / "local-runs" / source_run / "repo/aevs_native_outputs",
+        data / "private-reviews" / source_run,
+        data / "private-packets" / project,
+        json.loads((PILOT / "paired_packets.json").read_bytes()),
+    )
+    result["source_run"] = source_run
+    Path("reviewed_cohort.json").write_text(json.dumps(result, indent=2) + "\n")
+    count = len(result["systems"])
+    print("::orx::", json.dumps({"phase": "score", "step": count, "of": count,
+                                "unit": "systems", "m": {"reviewed_systems": count}}))
