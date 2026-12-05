@@ -141,4 +141,6 @@ def run_packets():
 
 
 if __name__ == "__main__":
-    run()
+    # This child re-scores frozen claims; it makes no model request.
+    from architecture_alias_sensitivity import main
+    main()

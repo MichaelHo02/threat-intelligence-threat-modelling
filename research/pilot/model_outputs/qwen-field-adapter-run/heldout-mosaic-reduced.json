@@ -1,0 +1,40 @@
+{
+  "claims": [
+    {
+      "subject": "kiln reader",
+      "relation": "located in",
+      "object": "studio zone",
+      "citation": "n01"
+    },
+    {
+      "subject": "glaze broker",
+      "relation": "operates in",
+      "object": "archive zone",
+      "citation": "n02"
+    },
+    {
+      "subject": "samples",
+      "relation": "sends data to",
+      "object": "tile vault",
+      "citation": "n05"
+    },
+    {
+      "subject": "tile vault",
+      "relation": "holds",
+      "object": "batch journal",
+      "citation": "n06"
+    },
+    {
+      "subject": "glaze team",
+      "relation": "maintains",
+      "object": "tile vault",
+      "citation": "n08"
+    },
+    {
+      "subject": "studio zone",
+      "relation": "separated from",
+      "object": "archive zone",
+      "citation": "n09"
+    }
+  ]
+}

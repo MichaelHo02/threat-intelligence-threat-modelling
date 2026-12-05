@@ -1,0 +1,34 @@
+{
+  "claims": [
+    {
+      "subject": "tide console",
+      "relation": "located in",
+      "object": "pier zone"
+    },
+    {
+      "subject": "survey zone",
+      "relation": "separated from",
+      "object": "pier zone"
+    },
+    {
+      "subject": "chart relay",
+      "relation": "sends data to",
+      "object": "tide console"
+    },
+    {
+      "subject": "tide console",
+      "relation": "sends data to",
+      "object": "sounding store"
+    },
+    {
+      "subject": "sounding store",
+      "relation": "stores",
+      "object": "correction log"
+    },
+    {
+      "subject": "survey team",
+      "relation": "owns",
+      "object": "depth ledger"
+    }
+  ]
+}

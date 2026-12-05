@@ -1,0 +1,52 @@
+{
+  "claims": [
+    {
+      "subject": "lantern desk",
+      "relation": "belongs to",
+      "object": "public zone",
+      "citation": "n01"
+    },
+    {
+      "subject": "ledger service",
+      "relation": "runs inside",
+      "object": "records zone",
+      "citation": "n02"
+    },
+    {
+      "subject": "lantern desk",
+      "relation": "sends data to",
+      "object": "ledger service",
+      "citation": "n03"
+    },
+    {
+      "subject": "ledger service",
+      "relation": "stores",
+      "object": "receipt index",
+      "citation": "n04"
+    },
+    {
+      "subject": "archive team",
+      "relation": "owns",
+      "object": "receipt index",
+      "citation": "n05"
+    },
+    {
+      "subject": "desk team",
+      "relation": "maintains",
+      "object": "lantern desk",
+      "citation": "n06"
+    },
+    {
+      "subject": "public zone",
+      "relation": "separated from",
+      "object": "records zone",
+      "citation": "n07"
+    },
+    {
+      "subject": "archive team",
+      "relation": "maintains",
+      "object": "seal gate",
+      "citation": "n08"
+    }
+  ]
+}
