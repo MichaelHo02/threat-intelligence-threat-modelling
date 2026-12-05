@@ -1,0 +1,260 @@
+{
+  "document_id": "teastore-2020",
+  "status": "Independent pre-inference reading, pending reconciliation with second reader.",
+  "source": "https://github.com/ArDoCo/Benchmark",
+  "revision": "e60ddb2676358048131178c925e86a5b33ec38f2",
+  "sha256": {
+    "text_2020/teastore.txt": "330fad097a3f64d2641ea2bc6db54b63b9d050c806d4c7c38feaa853ac9c5fcd",
+    "text_2020/Overview.jpg": "93679b72a0960dbaf8091013da40c63ce1d9279a4cdeb6f9f45e60c70309fcc4",
+    "model_2020/pcm/teastore.system": "5632cecf6883b9b4c02beb42314c1b7c810d1a6b1910e02aa5955384bcdc9c8c",
+    "model_2020/pcm/teastore.repository": "a9dca17401189c499639be761c7084a13cab2d68d5ef7500521e243b8abe8f10"
+  },
+  "evidence": "One-based physical line in the complete 43-sentence TeaStore 2020 prose document; sN denotes sentence N.",
+  "reference": "TeaStore, MASCOTS 2018, doi:10.1109/MASCOTS.2018.00030, Figs. 1 and 2 and section III-A. Fig. 1 is also distributed in the pinned benchmark. The paper and all diagrams are reference-only.",
+  "scope": "Service-level reference in Fig. 1. The separately supplied PCM is a performance abstraction: its six assembly contexts omit Image Provider, and it routes business operations through Registry. Internal caches, database storage, user actors and algorithm implementations are outside the service-level inventory. There is no explicit trust partition.",
+  "facts": [
+    {
+      "kind": "asset",
+      "subject": "WebUI",
+      "object": null,
+      "evidence_ids": [
+        "teastore-2020:architecture:s2"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service node WebUI."
+    },
+    {
+      "kind": "asset",
+      "subject": "Image Provider",
+      "object": null,
+      "evidence_ids": [
+        "teastore-2020:architecture:s2"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service node Image Provider."
+    },
+    {
+      "kind": "asset",
+      "subject": "Auth",
+      "object": null,
+      "evidence_ids": [
+        "teastore-2020:architecture:s3"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service node Auth."
+    },
+    {
+      "kind": "asset",
+      "subject": "Persistence",
+      "object": null,
+      "evidence_ids": [
+        "teastore-2020:architecture:s4"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service node Persistence."
+    },
+    {
+      "kind": "asset",
+      "subject": "Recommender",
+      "object": null,
+      "evidence_ids": [
+        "teastore-2020:architecture:s4"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service node Recommender."
+    },
+    {
+      "kind": "asset",
+      "subject": "Registry",
+      "object": null,
+      "evidence_ids": [
+        "teastore-2020:architecture:s1"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service node Registry."
+    },
+    {
+      "kind": "flow",
+      "subject": "WebUI",
+      "object": "Registry",
+      "evidence_ids": [
+        "teastore-2020:architecture:s1",
+        "teastore-2020:architecture:s2",
+        "teastore-2020:architecture:s38",
+        "teastore-2020:architecture:s39"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service-to-Registry arrow and III-A heartbeat description. Registration and keep-alive share this endpoint pair."
+    },
+    {
+      "kind": "flow",
+      "subject": "Image Provider",
+      "object": "Registry",
+      "evidence_ids": [
+        "teastore-2020:architecture:s1",
+        "teastore-2020:architecture:s2",
+        "teastore-2020:architecture:s38",
+        "teastore-2020:architecture:s39"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service-to-Registry arrow and III-A heartbeat description. Registration and keep-alive share this endpoint pair."
+    },
+    {
+      "kind": "flow",
+      "subject": "Auth",
+      "object": "Registry",
+      "evidence_ids": [
+        "teastore-2020:architecture:s1",
+        "teastore-2020:architecture:s3",
+        "teastore-2020:architecture:s38",
+        "teastore-2020:architecture:s39"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service-to-Registry arrow and III-A heartbeat description. Registration and keep-alive share this endpoint pair."
+    },
+    {
+      "kind": "flow",
+      "subject": "Persistence",
+      "object": "Registry",
+      "evidence_ids": [
+        "teastore-2020:architecture:s1",
+        "teastore-2020:architecture:s4",
+        "teastore-2020:architecture:s38",
+        "teastore-2020:architecture:s39"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service-to-Registry arrow and III-A heartbeat description. Registration and keep-alive share this endpoint pair."
+    },
+    {
+      "kind": "flow",
+      "subject": "Recommender",
+      "object": "Registry",
+      "evidence_ids": [
+        "teastore-2020:architecture:s1",
+        "teastore-2020:architecture:s4",
+        "teastore-2020:architecture:s38",
+        "teastore-2020:architecture:s39"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service-to-Registry arrow and III-A heartbeat description. Registration and keep-alive share this endpoint pair."
+    },
+    {
+      "kind": "flow",
+      "subject": "Image Provider",
+      "object": "WebUI",
+      "evidence_ids": [
+        "teastore-2020:architecture:s2",
+        "teastore-2020:architecture:s10"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 2 image return."
+    },
+    {
+      "kind": "flow",
+      "subject": "WebUI",
+      "object": "Image Provider",
+      "evidence_ids": [
+        "teastore-2020:architecture:s2",
+        "teastore-2020:architecture:s10",
+        "teastore-2020:architecture:s11",
+        "teastore-2020:architecture:s13"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 2 request for a product image at a specified size."
+    },
+    {
+      "kind": "flow",
+      "subject": "Persistence",
+      "object": "WebUI",
+      "evidence_ids": [
+        "teastore-2020:architecture:s2",
+        "teastore-2020:architecture:s4",
+        "teastore-2020:architecture:s5"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 2 returned product information. The WebUI recipient is implicit in sentence 4."
+    },
+    {
+      "kind": "flow",
+      "subject": "Recommender",
+      "object": "WebUI",
+      "evidence_ids": [
+        "teastore-2020:architecture:s2",
+        "teastore-2020:architecture:s4",
+        "teastore-2020:architecture:s5"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 2 returned product recommendations. The WebUI recipient is implicit in sentence 4."
+    },
+    {
+      "kind": "flow",
+      "subject": "Registry",
+      "object": "WebUI",
+      "evidence_ids": [
+        "teastore-2020:architecture:s8",
+        "teastore-2020:architecture:s9",
+        "teastore-2020:architecture:s37"
+      ],
+      "recoverability": "unknown",
+      "reference": "Status page and registry expose matching information, but the prose does not identify the path to the page."
+    },
+    {
+      "kind": "flow",
+      "subject": "WebUI",
+      "object": "Auth",
+      "evidence_ids": [
+        "teastore-2020:architecture:s3",
+        "teastore-2020:architecture:s18",
+        "teastore-2020:architecture:s21"
+      ],
+      "recoverability": "unknown",
+      "reference": "Fig. 2 identifies the caller, while the input leaves the sender of the SessionBlob unnamed."
+    },
+    {
+      "kind": "flow",
+      "subject": "Auth",
+      "object": "WebUI",
+      "evidence_ids": [
+        "teastore-2020:architecture:s3",
+        "teastore-2020:architecture:s18",
+        "teastore-2020:architecture:s21"
+      ],
+      "recoverability": "unknown",
+      "reference": "Fig. 2 returns login status; the prose does not identify the recipient."
+    },
+    {
+      "kind": "flow",
+      "subject": "WebUI",
+      "object": "Recommender",
+      "evidence_ids": [
+        "teastore-2020:architecture:s4",
+        "teastore-2020:architecture:s29"
+      ],
+      "recoverability": "unknown",
+      "reference": "Fig. 2 identifies request data. The prose lists recommendation inputs without naming their sender."
+    },
+    {
+      "kind": "flow",
+      "subject": "WebUI",
+      "object": "Persistence",
+      "evidence_ids": [
+        "teastore-2020:architecture:s4",
+        "teastore-2020:architecture:s22",
+        "teastore-2020:architecture:s24"
+      ],
+      "recoverability": "unknown",
+      "reference": "Fig. 2 product query. Prose describes retrieval and available endpoints but leaves request content unspecified."
+    },
+    {
+      "kind": "flow",
+      "subject": "Persistence",
+      "object": "Recommender",
+      "evidence_ids": [
+        "teastore-2020:architecture:s22",
+        "teastore-2020:architecture:s28"
+      ],
+      "recoverability": "unknown",
+      "reference": "III-A identifies an initial order-history transfer, while sentence 28 leaves the source of orders unnamed."
+    }
+  ]
+}
