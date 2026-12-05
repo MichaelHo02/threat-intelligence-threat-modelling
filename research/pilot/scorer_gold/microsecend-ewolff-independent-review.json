@@ -1,6 +1,6 @@
 {
   "document_id": "microsecend-ewolff",
-  "status": "Pre-inference provisional source and reference reconciliation; canonical input packet and two-reader gold are pending.",
+  "status": "Pre-inference provisional reference. Source packet pinned; independent gold reconciliation pending.",
   "source": {
     "repo": "ewolff/microservice",
     "revision": "99d9d07d1b68285d2ceefd8a811f31788ee43d75",
@@ -226,5 +226,6 @@
       "recoverability": "recoverable",
       "reference": "zuul -> order"
     }
-  ]
+  ],
+  "span_sha256": "169789deffc42d45d503e5922a9623333fec27cc388686acc673ba85883d3d67"
 }
