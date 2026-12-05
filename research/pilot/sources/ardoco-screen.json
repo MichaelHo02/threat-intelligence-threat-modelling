@@ -61,7 +61,22 @@
       "text_file": "mediastore/text_2016/mediastore.txt",
       "text_sha256": "145644910abba683948df82a66c5bf809d00f3bff2a1275977ec5808a3cb31d3",
       "provenance_file": "mediastore/text_2016/README.md",
-      "text_reuse": "The text README attributes the excerpt to The Palladio Approach, published by MIT Press. The text README names no separate license for the excerpt. Keep the verbatim excerpt out of shared artifacts while confirming reuse scope.",
+      "text_reuse": "ArDoCo limits its repository license to models and gold standards. The excerpt README attributes the text to The Palladio Approach. The publisher lists the 2016 book and a reprint permissions process. A license for redistributing these 37 sentences was not located. The public handoff contains reconstruction metadata and original annotations. Enrollment for external inference remains pending a separate use decision.",
+      "reuse_sources": [
+        "https://github.com/ArDoCo/Benchmark/blob/e60ddb2676358048131178c925e86a5b33ec38f2/README.md",
+        "https://github.com/ArDoCo/Benchmark/blob/e60ddb2676358048131178c925e86a5b33ec38f2/mediastore/text_2016/README.md",
+        "https://mitpress.mit.edu/9780262034760/modeling-and-simulating-software-architectures/",
+        "https://mitpress.mit.edu/rights-permissions/"
+      ],
+      "alternative_source": {
+        "author": "Axel Busch",
+        "document": "Quality-driven Reuse of Model-based Software Architecture Elements",
+        "publication": "https://publikationen.bibliothek.kit.edu/1000096543",
+        "author_copy": "https://publikationen.bibliothek.kit.edu/1000096543/36113429",
+        "license_on_document": "CC BY-SA 4.0",
+        "reference": "Section 2.2 and Figure 2.3 describe a Media Store variant with 11 components. The 2016 assembly contains 10.",
+        "decision": "Replacement candidate in the same topology family. Its own full-document input, figures and independent annotations would need review before enrollment."
+      },
       "reference_files": {
         "mediastore/model_2016/pcm/ms_base.system": "05457f04787c37c10624bb6e50399be7adc21a17057adff324255489b4b5ee80",
         "mediastore/model_2016/pcm/ms.repository": "16a7c6f85fbc20b672789fda8dcb61c3d22e4759d5aa1d50350b5b437151b259",
