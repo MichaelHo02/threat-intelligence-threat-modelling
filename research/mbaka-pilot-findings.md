@@ -23,4 +23,4 @@ Review the gold scope, cross-method schema comparability, and how the single-sys
 
 The first code commit imports the primary pilot implementation from experiment commit `1fb49a7`. The next commit changes only schema row order, matching the recorded flow-first experiment at `048c88a`.
 
-Run `python3 -u research/aevs_native_smoke.py` from a clean checkout with `OPENAI_API_KEY` configured. Despite its historical filename, this entry point invokes the paired Mbaka worker and writes both predictions, API receipts, and scores to `aevs_native_outputs/`. The runner creates that directory and expects it to be absent at startup. It makes billable API requests. The scorer-only gold is read after inference.
+Run `python3 -u research/run_mbaka_pilot.py` from a clean checkout with `OPENAI_API_KEY` configured. The runner writes both predictions, API receipts, and scores to `aevs_native_outputs/`. The runner creates that directory and expects it to be absent at startup. It makes billable API requests. The scorer-only gold is read after inference.
