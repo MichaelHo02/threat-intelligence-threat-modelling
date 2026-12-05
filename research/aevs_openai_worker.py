@@ -10,6 +10,7 @@ from openai import OpenAI
 from aevs_evidence import serialize_spans
 from aevs_raw_response import validate_stage_payload
 from architecture_direct_prompt import direct_prompt
+from architecture_native_facts import typed_fact
 from architecture_paired_output import direct_output, native_output
 from architecture_public_input import load_public_packet
 from openai_attempts import append_event, recorded_call
@@ -24,6 +25,8 @@ registry = json.loads((ROOT / "pilot/paired_packets.json").read_text())
 if document not in registry:
     raise ValueError("Requested document is not in the frozen packet registry")
 config = registry[document]
+is_dev_gate = document == "mbaka-github-v1"
+direct_run = "3f5165a7-04c8-4976-995b-5761671c75bf" if is_dev_gate else BASELINE_RUN
 source, output = map(Path, sys.argv[1:])
 sys.path.insert(0, str(source))
 os.environ.update(OPENAI_MODEL=MODEL, OPENAI_BASE_URL=ENDPOINT)
@@ -66,7 +69,52 @@ packet_identity = {
 save("packet_identity.json", packet_identity)
 
 
+def closed_object(properties):
+    return {"type": "object", "properties": properties, "required": list(properties),
+            "additionalProperties": False}
+
+
+def extraction_format():
+    string = {"type": "string"}
+    grounding = {"anyOf": [closed_object({}), closed_object({
+        "anchor_text": string, "char_start": {"type": "integer"}, "char_end": {"type": "integer"},
+    })]}
+    variants = []
+    for kinds, target in ((["asset"], {"enum": ["asset"], "type": "string"}),
+                          (["boundary", "membership", "flow"], string)):
+        relation = {"type": "string", "enum": kinds}
+        fields = ({"relation": relation, "object": target, "subject": string} if kinds == ["asset"]
+                  else {"subject": string, "relation": relation, "object": target})
+        for role in ("subject", "relation", "object"):
+            fields[role + "_grounding"] = grounding
+        variants.append(closed_object(fields))
+    packet = closed_object({"triplets": {"type": "array", "items": {"anyOf": variants}}})
+    return {"type": "json_schema", "json_schema": {"name": "architecture_extraction",
+            "strict": True, "schema": packet}}
+
+
+def validate_extraction(row, text):
+    typed_fact(row, [])
+    for role in ("subject", "relation", "object"):
+        ground = row[role + "_grounding"]
+        if ground == {}:
+            continue
+        start, end = ground["char_start"], ground["char_end"]
+        if (type(start) is not int or type(end) is not int or not 0 <= start < end <= len(text)
+                or text[start:end] != ground["anchor_text"]):
+            raise ValueError("Extraction grounding does not match the serialized source")
+
+
 def completion(arm, stage, messages, limit):
+    response_format = {"type": "json_object"}
+    if stage == "extract":
+        response_format = extraction_format()
+        contract = ("Use only the four schema predicates. For an asset use the literal object asset. "
+                    "Prefer {} and let native AEVS ground each field. Supply offsets only for a verified substring and its "
+                    "zero-based, end-exclusive Unicode offsets. Native grounding can resolve empty "
+                    "grounding objects against the source and anchors. Do not guess offsets.")
+        messages = [{"role": "user", "content": messages[0]["content"] + "\n" + contract}]
+        save("extract_response_format.json", response_format)
     if (len(records) >= len(order) or order[len(records)] != stage
             or len(json.dumps(messages).encode()) > config["message_byte_limit"]
             or not 0 < limit <= AEVS_TOKEN_LIMIT
@@ -77,7 +125,7 @@ def completion(arm, stage, messages, limit):
     start = time.monotonic()
     identity, response = recorded_call(output / "attempts.jsonl", arm, stage,
         lambda: client.chat.completions.create(model=MODEL, messages=messages, temperature=0.3,
-                    response_format={"type":"json_object"}, max_tokens=limit))
+                    response_format=response_format, max_tokens=limit))
     reply = response.choices[0]
     record = {**identity, "document_id":document, "split":config["split"], "model":response.model, "endpoint":ENDPOINT, "request_id":response._request_id,
               "seconds":time.monotonic()-start, "usage":response.usage.model_dump(),
@@ -96,6 +144,8 @@ def completion(arm, stage, messages, limit):
         fields = ("text", "type") if key == "anchors" else ("subject", "relation", "object")
         if not isinstance(row, dict) or not all(isinstance(row.get(k), str) and row[k].strip() for k in fields):
             raise ValueError(f"Malformed {stage} row")
+        if stage == "extract":
+            validate_extraction(row, prose)
     return record["content"]
 
 
@@ -109,14 +159,16 @@ class NativeTransport:
 
 def replay_direct(messages):
     baseline = (Path.home() / ".local/share/openresearch/local-runs" /
-                BASELINE_RUN / "repo/aevs_native_outputs" / document)
-    if (json.loads((baseline / "packet_identity.json").read_text()) != packet_identity
+                direct_run / "repo/aevs_native_outputs")
+    if not is_dev_gate:
+        baseline = baseline / document
+    if ((not is_dev_gate and json.loads((baseline / "packet_identity.json").read_text()) != packet_identity)
             or json.loads((baseline / "direct_request.json").read_text()) != messages):
         raise ValueError("Frozen direct request or packet identity changed")
     ledger = (baseline / "calls.jsonl").read_text().splitlines()
     record = json.loads(ledger[0])
     if (record["stage"] != "direct" or record["arm"] != "direct"
-            or record["document_id"] != document or record["split"] != "heldout"
+            or (not is_dev_gate and (record["document_id"] != document or record["split"] != "heldout"))
             or record["model"] != MODEL or record["endpoint"] != ENDPOINT
             or record["finish"] != "stop" or not record["request_id"]):
         raise ValueError("Invalid saved direct receipt")
@@ -127,7 +179,7 @@ def replay_direct(messages):
     if direct != json.loads((baseline / "direct_facts.json").read_text()):
         raise ValueError("Saved direct facts differ from the frozen response")
     save("direct_request.json", messages)
-    save("replayed_direct_receipt.json", {"source_run": BASELINE_RUN, "receipt": record})
+    save("replayed_direct_receipt.json", {"source_run": direct_run, "receipt": record})
     records.append(record)
     return direct, baseline
 
@@ -164,7 +216,7 @@ print('::orx:: {"phase":"aevs","step":1,"of":1,"unit":"packet"}')
 scores = score_outputs({"direct":direct, "aevs":native}, {s["id"] for s in spans}, document, frozen, output)
 scores["direct"]["packet"] = packet_identity
 prior_scores = json.loads((baseline / "paired_scores.json").read_text())
-scores["direct"]["usage"] = {**prior_scores["direct"]["usage"], "new_calls": 0, "source_run": BASELINE_RUN}
+scores["direct"]["usage"] = {**prior_scores["direct"]["usage"], "new_calls": 0, "source_run": direct_run}
 selected = [r for r in records if r["arm"] == "aevs"]
 scores["aevs"]["packet"] = packet_identity
 scores["aevs"]["usage"] = {

@@ -20,7 +20,7 @@ def main():
     subprocess.run([python, "-m", "pip", "install", "-q", "openai==1.109.1", "requests==2.32.5", "tqdm==4.67.1"], check=True)
     worker = Path(__file__).with_name("aevs_openai_worker.py").resolve()
     registry = json.loads((worker.parent / "pilot/paired_packets.json").read_text())
-    documents = [name for name, record in registry.items() if record["split"] == "heldout"]
+    documents = ["mbaka-github-v1"] + [name for name, record in registry.items() if record["split"] == "heldout"]
     private = Path.home() / ".local/share/openresearch/private-packets/eb43131f-9af8-4d3a-8df1-b62d477ab209"
     failures = []
     for index, document in enumerate(documents, 1):
@@ -29,6 +29,12 @@ def main():
         env = dict(os.environ, ARCHITECTURE_PACKET=document)
         env.setdefault("ARCHITECTURE_PRIVATE_INPUT_DIR", str(private))
         result = subprocess.run([python, "-u", worker, source, directory], env=env)
+        if document == "mbaka-github-v1":
+            if result.returncode:
+                raise RuntimeError("Mbaka development execution failed")
+            scores = json.loads((directory / "paired_scores.json").read_text())
+            if scores["aevs"]["primary"]["output_status"] != "valid":
+                raise RuntimeError("Mbaka did not produce a valid nonempty packet; held-out calls withheld")
         if result.returncode:
             failures.append(document)
         print("::orx::", json.dumps({"phase": "bundle", "step": index, "of": len(documents),
