@@ -2,8 +2,10 @@
 
 Usage: python3 research/architecture_eval.py CASE.json
 A claim has a fact (three strings: subject, relation, object) and a citation.
-A case contains raw claims, visible evidence with id and fact fields, and
-reference facts independently labelled from the original documentation.
+A case contains raw claims, visible evidence cards with id and fact fields,
+and frozen reference facts independently labelled from the original prose.
+All three methods use the same reference. Fact counts use distinct triples,
+while citation counts use claim rows so repeated claims cannot hide bad cites.
 """
 
 import argparse
@@ -17,20 +19,40 @@ def evaluate(case):
         raise ValueError("Evidence IDs must be unique within the packet")
 
     reference = {tuple(fact) for fact in case["reference"]}
-    raw = {tuple(claim["fact"]) for claim in case["claims"]}
-    verified = {
-        tuple(claim["fact"])
-        for claim in case["claims"]
-        if evidence.get(claim["citation"]) == tuple(claim["fact"])
-    }
-    evidence_only = set(evidence.values())
+    if len(reference) != len(case["reference"]):
+        raise ValueError("Frozen reference must contain distinct facts")
 
-    return {
+    raw = set()
+    verified = set()
+    citations = {"matched": 0, "missing": 0, "unknown": 0, "mismatched": 0}
+    for claim in case["claims"]:
+        fact = tuple(claim["fact"])
+        citation = claim.get("citation")
+        raw.add(fact)
+        if citation is None or citation == "":
+            citations["missing"] += 1
+        elif citation not in evidence:
+            citations["unknown"] += 1
+        elif evidence[citation] != fact:
+            citations["mismatched"] += 1
+        else:
+            citations["matched"] += 1
+            verified.add(fact)
+
+    evidence_only = set(evidence.values())
+    visible_reference = reference & evidence_only
+    removed = raw - verified
+
+    scores = {
         name: {
             "correct": len(facts & reference),
             "incorrect": len(facts - reference),
             "omitted": len(reference - facts),
             "reference_total": len(reference),
+            "full_reference_coverage": coverage(facts, reference),
+            "visible_correct": len(facts & visible_reference),
+            "visible_reference_total": len(visible_reference),
+            "visible_evidence_coverage": coverage(facts, visible_reference),
         }
         for name, facts in (
             ("raw", raw),
@@ -38,6 +60,24 @@ def evaluate(case):
             ("evidence_only", evidence_only),
         )
     }
+    scores["citations"] = {
+        **citations,
+        "wrong": citations["unknown"] + citations["mismatched"],
+        "total_claim_rows": len(case["claims"]),
+    }
+    scores["paired"] = {
+        "incorrect_removed": len(removed - reference),
+        "correct_removed": len(removed & reference),
+        "visible_correct_removed": len(removed & visible_reference),
+        "hidden_correct_removed": len((removed & reference) - visible_reference),
+    }
+    return scores
+
+
+def coverage(facts, denominator):
+    if not denominator:
+        return None
+    return len(facts & denominator) / len(denominator)
 
 
 def main():
