@@ -1,0 +1,213 @@
+{
+  "document_id": "ardoco-mediastore-2016",
+  "split": "heldout",
+  "topology_group": "mediastore-audio-content-service",
+  "span_sha256": "b23aea2e054bdb8620b54d83c7693c358da007e2107fead3538eb1d2289f9bf4",
+  "status": "Pre-inference reconciliation of two independent reads. Enrollment remains pending reuse scope and final protocol freeze.",
+  "source_revision": "e60ddb2676358048131178c925e86a5b33ec38f2",
+  "independent_annotation_revisions": [
+    "370a52e",
+    "62d74ee0cfeccafb554eabea5cc51e21a85e65d7"
+  ],
+  "scope": "Score named instantiated PCM component endpoints. Preserve explicit query directions at the endpoint level. A return requires the authored model to substantiate the direction and payload type. The persistence tier does not state a trust boundary or security zone.",
+  "reconciliation": {
+    "consensus": "Both reads agree on 10 assets and 4 flow directions. The re-encoding and watermarking returns are unresolved. The authored return type represents count and size, and whether this stands for transmitted audio remains a judgment call. The metadata return lacks a PCM return type.",
+    "outside_assembly_scope": "The usage model ms_base_usage_all.usagemodel represents anonymous callers for upload and download via the Facade interface. Prose identifies users who send and receive audio at line 6. Under an actor-inclusive scope these are two candidate external flows and one actor. Keep them outside this assembly-only count pending an explicit cross-system actor policy.",
+    "operation_granularity": "The official sentence-25 trace links AudioAccess to MediaAccess. The two views agree query traffic goes toward DB. PCM getFileList uses getFileList rather than query, so only the endpoint direction enters the typed relation.",
+    "other_dependencies": "The remaining PCM edges route calls in registration, packaging and the audio pipeline. The prose does not settle all direct counterparties and payloads. Generic dependencies are outside the flow denominator."
+  },
+  "facts": [
+    {
+      "kind": "asset",
+      "subject": "Facade",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-mediastore-2016:architecture:l01",
+        "ardoco-mediastore-2016:architecture:l03",
+        "ardoco-mediastore-2016:architecture:l06"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_st2Y0HDrEeSqnN80MQ2uGw"
+    },
+    {
+      "kind": "asset",
+      "subject": "MediaManagement",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-mediastore-2016:architecture:l07",
+        "ardoco-mediastore-2016:architecture:l17"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_p_EeYHDrEeSqnN80MQ2uGw"
+    },
+    {
+      "kind": "asset",
+      "subject": "UserManagement",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-mediastore-2016:architecture:l11",
+        "ardoco-mediastore-2016:architecture:l13"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_ahv3gL0YEeSAHuL4ItXOLQ"
+    },
+    {
+      "kind": "asset",
+      "subject": "UserDBAdapter",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-mediastore-2016:architecture:l12",
+        "ardoco-mediastore-2016:architecture:l29",
+        "ardoco-mediastore-2016:architecture:l30"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_tBjC0HDpEeSqnN80MQ2uGw"
+    },
+    {
+      "kind": "asset",
+      "subject": "TagWatermarking",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-mediastore-2016:architecture:l16",
+        "ardoco-mediastore-2016:architecture:l17"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_h_QpkLhEEeSNPorBlo7x9g"
+    },
+    {
+      "kind": "asset",
+      "subject": "Packaging",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-mediastore-2016:architecture:l19"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_B5geQHDsEeSqnN80MQ2uGw"
+    },
+    {
+      "kind": "asset",
+      "subject": "ReEncoder",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-mediastore-2016:architecture:l20"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_o10-YHDrEeSqnN80MQ2uGw"
+    },
+    {
+      "kind": "asset",
+      "subject": "Database",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-mediastore-2016:architecture:l23",
+        "ardoco-mediastore-2016:architecture:l24"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_5LN7MLg2EeSNPorBlo7x9g"
+    },
+    {
+      "kind": "asset",
+      "subject": "MediaAccess",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-mediastore-2016:architecture:l26",
+        "ardoco-mediastore-2016:architecture:l27",
+        "ardoco-mediastore-2016:architecture:l34"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_9eK7YHDrEeSqnN80MQ2uGw"
+    },
+    {
+      "kind": "asset",
+      "subject": "DataStorage",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-mediastore-2016:architecture:l33",
+        "ardoco-mediastore-2016:architecture:l35",
+        "ardoco-mediastore-2016:architecture:l36"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_qxAiILg7EeSNPorBlo7x9g"
+    },
+    {
+      "kind": "flow",
+      "subject": "MediaAccess",
+      "object": "DataStorage",
+      "evidence_ids": [
+        "ardoco-mediastore-2016:architecture:l26",
+        "ardoco-mediastore-2016:architecture:l33",
+        "ardoco-mediastore-2016:architecture:l36"
+      ],
+      "recoverability": "recoverable",
+      "reference": "MediaAccess.upload calls IFileStorage.storeFile(file) on FileStorage."
+    },
+    {
+      "kind": "flow",
+      "subject": "DataStorage",
+      "object": "MediaAccess",
+      "evidence_ids": [
+        "ardoco-mediastore-2016:architecture:l34",
+        "ardoco-mediastore-2016:architecture:l35"
+      ],
+      "recoverability": "recoverable",
+      "reference": "MediaAccess.download calls IFileStorage.getFiles(audioRequest), which returns FileContent. This is the return direction."
+    },
+    {
+      "kind": "flow",
+      "subject": "UserDBAdapter",
+      "object": "Database",
+      "evidence_ids": [
+        "ardoco-mediastore-2016:architecture:l12",
+        "ardoco-mediastore-2016:architecture:l29",
+        "ardoco-mediastore-2016:architecture:l30"
+      ],
+      "recoverability": "recoverable",
+      "reference": "UserDBAdapter.getUserData calls IDB.query on DB. Prose supplies the query payload."
+    },
+    {
+      "kind": "flow",
+      "subject": "MediaAccess",
+      "object": "Database",
+      "evidence_ids": [
+        "ardoco-mediastore-2016:architecture:l25",
+        "ardoco-mediastore-2016:architecture:l27",
+        "ardoco-mediastore-2016:architecture:l34"
+      ],
+      "recoverability": "recoverable",
+      "reference": "MediaAccess.upload and download call IDB.query on DB. The published sentence-25 trace resolves AudioAccess to MediaAccess. Sentence 25 describes the query when listing files, where the model instead calls IDB.getFileList. Only endpoint-level query direction is agreed by these sources."
+    },
+    {
+      "kind": "flow",
+      "subject": "Database",
+      "object": "MediaAccess",
+      "evidence_ids": [
+        "ardoco-mediastore-2016:architecture:l34"
+      ],
+      "recoverability": "unknown",
+      "reference": "Prose names returned metadata. IDB.query and IDB.getFileList both omit return types."
+    },
+    {
+      "kind": "flow",
+      "subject": "TagWatermarking",
+      "object": "MediaManagement",
+      "evidence_ids": [
+        "ardoco-mediastore-2016:architecture:l16",
+        "ardoco-mediastore-2016:architecture:l17"
+      ],
+      "recoverability": "unknown",
+      "reference": "Prose identifies watermarked audio. The bound IDownload.download returns AudioCollectionRequest (Count, Size). Reconcile the abstract payload before freezing."
+    },
+    {
+      "kind": "flow",
+      "subject": "ReEncoder",
+      "object": "TagWatermarking",
+      "evidence_ids": [
+        "ardoco-mediastore-2016:architecture:l15",
+        "ardoco-mediastore-2016:architecture:l16",
+        "ardoco-mediastore-2016:architecture:l20"
+      ],
+      "recoverability": "unknown",
+      "reference": "PCM connector _JR9IcL3NEeSvHZ5kF_aE4g. The re-encoding return is represented by a count/size record, and prose sequences the operations without naming a direct endpoint handoff."
+    }
+  ]
+}
