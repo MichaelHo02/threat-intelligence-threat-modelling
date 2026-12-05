@@ -1,0 +1,12 @@
+{
+  "mbaka-github-v1": {
+    "span_sha256": "610be80a108a7958ddb45d7e89e17b713d0dd933b0f134b280ee3468fc9e376d",
+    "split": "dev",
+    "message_byte_limit": 16000,
+    "scorer_sha256": {
+      "primary": "56b6178d4c470750239276f62192b9d7f2a97e635ab26153a601cb93d2c210a5",
+      "alternate": "934c845190c7af977db054f2a245ba74483b42be08557e0e0d874ae242ac101a",
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+    }
+  }
+}

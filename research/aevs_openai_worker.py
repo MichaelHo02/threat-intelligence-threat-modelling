@@ -1,4 +1,4 @@
-"""Run one scored research-source dev packet with native AEVS and a direct comparator."""
+"""Run one frozen research-source packet with native AEVS and a direct comparator."""
 import json
 import os
 from pathlib import Path
@@ -16,19 +16,25 @@ from openai_attempts import append_event, recorded_call
 ROOT = Path(__file__).resolve().parent
 MODEL = "gpt-4.1-mini-2025-04-14"
 ENDPOINT = "https://api.openai.com/v1"
-APPROVED_SPANS = "610be80a108a7958ddb45d7e89e17b713d0dd933b0f134b280ee3468fc9e376d"
+document = os.environ.get("ARCHITECTURE_PACKET", "mbaka-github-v1")
+registry = json.loads((ROOT / "pilot/paired_packets.json").read_text())
+if document not in registry:
+    raise ValueError("Requested document is not in the frozen packet registry")
+config = registry[document]
 source, output = map(Path, sys.argv[1:])
 sys.path.insert(0, str(source))
 os.environ.update(OPENAI_MODEL=MODEL, OPENAI_BASE_URL=ENDPOINT)
 from config import PathConfig
 from pipeline import AEVSPipeline, PipelineConfig
 
-packet = json.loads((ROOT / "pilot/model_inputs/mbaka-github-v1.json").read_text())
-if set(packet) != {"document_id", "spans"} or packet["document_id"] != "mbaka-github-v1":
+packet = json.loads((ROOT / "pilot/model_inputs" / f"{document}.json").read_text())
+if set(packet) != {"document_id", "spans"} or packet["document_id"] != document:
     raise ValueError("Unexpected input packet")
-spans = approved_public_input(packet["spans"], approved_sha256=APPROVED_SPANS)["evidence"]
+spans = approved_public_input(packet["spans"], approved_sha256=config["span_sha256"])["evidence"]
 prose, _ = serialize_spans(spans)
-input_path = output / "mbaka-github-v1.txt"
+from mbaka_dev_score import frozen_references, score_outputs
+frozen = frozen_references(document, config)
+input_path = output / f"{document}.txt"
 input_path.write_text(prose + "\n")
 pipeline = AEVSPipeline(PathConfig(input_file=str(input_path), schema_file=str(ROOT / "architecture_native_schema.csv"),
                                    output_dir=str(output / "native")), PipelineConfig(limit=1))
@@ -44,7 +50,7 @@ def save(name, data):
 
 def completion(arm, stage, messages, limit):
     if (len(records) >= len(order) or order[len(records)] != stage
-            or len(json.dumps(messages).encode()) > 16000 or not 0 < limit <= 3000
+            or len(json.dumps(messages).encode()) > config["message_byte_limit"] or not 0 < limit <= 3000
             or len(messages) != 1 or messages[0]["content"].count(prose) != 1
             or messages[0]["content"].count(schema) != 1):
         raise ValueError("Request order, size, source or schema check failed")
@@ -116,14 +122,13 @@ save("aevs_facts.json", native)
 save("native_diagnostics.json", diagnostics)
 print('::orx:: {"phase":"aevs","step":1,"of":1,"unit":"packet"}')
 
-# Only the local scorer reads gold and aliases, after both responses are durable.
-from mbaka_dev_score import score_outputs
-scores = score_outputs({"direct":direct, "aevs":native}, {s["id"] for s in spans}, APPROVED_SPANS, output)
+# Frozen reference contents are used only by the local scorer.
+scores = score_outputs({"direct":direct, "aevs":native}, {s["id"] for s in spans}, document, frozen, output)
 for arm, wall in (("direct", direct_seconds), ("aevs", native_seconds)):
     selected = [r for r in records if r["arm"] == arm]
     scores[arm]["usage"] = {"calls":len(selected), "seconds":wall,
                             "prompt_tokens":sum(r["usage"]["prompt_tokens"] for r in selected),
                             "completion_tokens":sum(r["usage"]["completion_tokens"] for r in selected)}
 save("paired_scores.json", scores)
-print("Mbaka scores", json.dumps(scores))
+print("Mbaka scores" if document == "mbaka-github-v1" else f"{document} scores", json.dumps(scores))
 print('::orx:: {"phase":"score","step":1,"of":1,"unit":"system"}')
