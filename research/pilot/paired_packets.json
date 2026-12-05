@@ -150,5 +150,19 @@
       "primary": "bee48cad5310c5d408796b2b1522113cbf899a66332ba70b147dff342e9515df"
     },
     "cohort": "expansion-8"
+  },
+  "microsecend-spring-petclinic": {
+    "span_sha256": "538d11489515f697de707f5d2468922a542ffd36f2fc0f061a5ab0664ae16ab7",
+    "packet_file_sha256": "080ed5370d531838c73b574192861edd8252294be10fbc0e9d9feb583a7c25ff",
+    "topology_group": "spring-petclinic-veterinary-services",
+    "split": "heldout",
+    "message_byte_limit": 80000,
+    "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+    "scorer_sha256": {
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4",
+      "primary": "4916aecaf5333009853aa1eb3b141f62039c41c5ad5a46a27c855c19b9110aae",
+      "alt-remote-config": "9348d798120b7432bc608cc10839ece726f3215370b74636df8aafe6598ecea7"
+    },
+    "cohort": "expansion-9"
   }
 }

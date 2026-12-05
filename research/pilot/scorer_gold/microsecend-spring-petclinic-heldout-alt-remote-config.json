@@ -1,0 +1,492 @@
+{
+  "document_id": "microsecend-spring-petclinic",
+  "source_url": "https://raw.githubusercontent.com/spring-petclinic/spring-petclinic-microservices/a05f4fba7ce2877ee277b4b710d0f1ff5f1fb2ca/README.md",
+  "source_sha256": "f745a525722165b802e75d0c349d6f9d72315ba1e76fa4e91a7ea5d127d35981",
+  "reference_url": "https://raw.githubusercontent.com/tuhh-softsec/microSecEnD/63653e09177b6d757eada4521f8bace8a8c20766/dataset/spring-petclinic_spring-petclinic-microservices/spring-petclinic_spring-petclinic-microservices.txt",
+  "reference_sha256": "a637e8026a4cf9e7cc19e76f88e1186a55935db3c69489ae1487fba37f57fc0d",
+  "facts": [
+    {
+      "kind": "asset",
+      "subject": "config_server",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l016"
+      ],
+      "recoverability": "recoverable",
+      "reason": "Named running service in the README."
+    },
+    {
+      "kind": "asset",
+      "subject": "github_repository",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l089",
+        "microsecend-spring-petclinic:readme:l134",
+        "microsecend-spring-petclinic:readme:l167"
+      ],
+      "recoverability": "recoverable",
+      "reason": "The linked configuration repository is hosted on GitHub."
+    },
+    {
+      "kind": "asset",
+      "subject": "discovery_server",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l008",
+        "microsecend-spring-petclinic:readme:l015"
+      ],
+      "recoverability": "recoverable",
+      "reason": "Named running service in the README."
+    },
+    {
+      "kind": "asset",
+      "subject": "tracing_server",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l013",
+        "microsecend-spring-petclinic:readme:l019"
+      ],
+      "recoverability": "recoverable",
+      "reason": "Named running service in the README."
+    },
+    {
+      "kind": "asset",
+      "subject": "admin_server",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l013",
+        "microsecend-spring-petclinic:readme:l020"
+      ],
+      "recoverability": "recoverable",
+      "reason": "Named running service in the README."
+    },
+    {
+      "kind": "asset",
+      "subject": "prometheus_server",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l013",
+        "microsecend-spring-petclinic:readme:l022"
+      ],
+      "recoverability": "recoverable",
+      "reason": "Named running service in the README."
+    },
+    {
+      "kind": "asset",
+      "subject": "grafana_server",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l013",
+        "microsecend-spring-petclinic:readme:l021"
+      ],
+      "recoverability": "recoverable",
+      "reason": "Named running service in the README."
+    },
+    {
+      "kind": "asset",
+      "subject": "customers_service",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l018"
+      ],
+      "recoverability": "recoverable",
+      "reason": "Named running service in the README."
+    },
+    {
+      "kind": "asset",
+      "subject": "vets_service",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l018"
+      ],
+      "recoverability": "recoverable",
+      "reason": "Named running service in the README."
+    },
+    {
+      "kind": "asset",
+      "subject": "visits_service",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l018"
+      ],
+      "recoverability": "recoverable",
+      "reason": "Named running service in the README."
+    },
+    {
+      "kind": "asset",
+      "subject": "api_gateway",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l017",
+        "microsecend-spring-petclinic:readme:l032"
+      ],
+      "recoverability": "recoverable",
+      "reason": "Named running service in the README."
+    },
+    {
+      "kind": "asset",
+      "subject": "user",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l014",
+        "microsecend-spring-petclinic:readme:l017",
+        "microsecend-spring-petclinic:readme:l053"
+      ],
+      "recoverability": "recoverable",
+      "reason": "External user is the reader accessing the running frontend."
+    },
+    {
+      "kind": "flow",
+      "subject": "github_repository",
+      "object": "config_server",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l024",
+        "microsecend-spring-petclinic:readme:l089",
+        "microsecend-spring-petclinic:readme:l134",
+        "microsecend-spring-petclinic:readme:l167"
+      ],
+      "recoverability": "recoverable",
+      "reason": "Sensitivity assumes the linked remote repository supplies settings to Config Server. The README also permits local Git."
+    },
+    {
+      "kind": "flow",
+      "subject": "config_server",
+      "object": "discovery_server",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l013",
+        "microsecend-spring-petclinic:readme:l015"
+      ],
+      "recoverability": "unknown",
+      "reason": "Service listing and startup or dashboard visibility do not identify a registration request from this sender."
+    },
+    {
+      "kind": "flow",
+      "subject": "tracing_server",
+      "object": "discovery_server",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l013",
+        "microsecend-spring-petclinic:readme:l015"
+      ],
+      "recoverability": "unknown",
+      "reason": "Service listing and startup or dashboard visibility do not identify a registration request from this sender."
+    },
+    {
+      "kind": "flow",
+      "subject": "config_server",
+      "object": "tracing_server",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l024",
+        "microsecend-spring-petclinic:readme:l134"
+      ],
+      "recoverability": "unknown",
+      "reason": "Startup dependency and central settings are described without a configuration transfer to this particular recipient."
+    },
+    {
+      "kind": "flow",
+      "subject": "admin_server",
+      "object": "discovery_server",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l013",
+        "microsecend-spring-petclinic:readme:l015"
+      ],
+      "recoverability": "unknown",
+      "reason": "Service listing and startup or dashboard visibility do not identify a registration request from this sender."
+    },
+    {
+      "kind": "flow",
+      "subject": "config_server",
+      "object": "admin_server",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l024",
+        "microsecend-spring-petclinic:readme:l134"
+      ],
+      "recoverability": "unknown",
+      "reason": "Startup dependency and central settings are described without a configuration transfer to this particular recipient."
+    },
+    {
+      "kind": "flow",
+      "subject": "prometheus_server",
+      "object": "grafana_server",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l100",
+        "microsecend-spring-petclinic:readme:l101",
+        "microsecend-spring-petclinic:readme:l111",
+        "microsecend-spring-petclinic:readme:l113",
+        "microsecend-spring-petclinic:readme:l114"
+      ],
+      "recoverability": "recoverable",
+      "reason": "Prometheus is the configured data source for the Grafana metrics dashboard."
+    },
+    {
+      "kind": "flow",
+      "subject": "customers_service",
+      "object": "discovery_server",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l015",
+        "microsecend-spring-petclinic:readme:l018"
+      ],
+      "recoverability": "unknown",
+      "reason": "Service listing and startup or dashboard visibility do not identify a registration request from this sender."
+    },
+    {
+      "kind": "flow",
+      "subject": "config_server",
+      "object": "customers_service",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l024",
+        "microsecend-spring-petclinic:readme:l134"
+      ],
+      "recoverability": "unknown",
+      "reason": "Startup dependency and central settings are described without a configuration transfer to this particular recipient."
+    },
+    {
+      "kind": "flow",
+      "subject": "customers_service",
+      "object": "tracing_server",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l007",
+        "microsecend-spring-petclinic:readme:l013",
+        "microsecend-spring-petclinic:readme:l019"
+      ],
+      "recoverability": "unknown",
+      "reason": "The tracing technology and server are named without a trace transfer from this sender."
+    },
+    {
+      "kind": "flow",
+      "subject": "customers_service",
+      "object": "prometheus_server",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l100",
+        "microsecend-spring-petclinic:readme:l101",
+        "microsecend-spring-petclinic:readme:l113",
+        "microsecend-spring-petclinic:readme:l124",
+        "microsecend-spring-petclinic:readme:l125"
+      ],
+      "recoverability": "unknown",
+      "reason": "Metrics instrumentation is described, but the sink of a transfer from this particular service is not identified."
+    },
+    {
+      "kind": "flow",
+      "subject": "vets_service",
+      "object": "discovery_server",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l015",
+        "microsecend-spring-petclinic:readme:l018"
+      ],
+      "recoverability": "unknown",
+      "reason": "Service listing and startup or dashboard visibility do not identify a registration request from this sender."
+    },
+    {
+      "kind": "flow",
+      "subject": "config_server",
+      "object": "vets_service",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l024",
+        "microsecend-spring-petclinic:readme:l134"
+      ],
+      "recoverability": "unknown",
+      "reason": "Startup dependency and central settings are described without a configuration transfer to this particular recipient."
+    },
+    {
+      "kind": "flow",
+      "subject": "vets_service",
+      "object": "tracing_server",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l007",
+        "microsecend-spring-petclinic:readme:l013",
+        "microsecend-spring-petclinic:readme:l019"
+      ],
+      "recoverability": "unknown",
+      "reason": "The tracing technology and server are named without a trace transfer from this sender."
+    },
+    {
+      "kind": "flow",
+      "subject": "vets_service",
+      "object": "prometheus_server",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l100",
+        "microsecend-spring-petclinic:readme:l101",
+        "microsecend-spring-petclinic:readme:l113"
+      ],
+      "recoverability": "unknown",
+      "reason": "Metrics instrumentation is described, but the sink of a transfer from this particular service is not identified."
+    },
+    {
+      "kind": "flow",
+      "subject": "visits_service",
+      "object": "discovery_server",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l015",
+        "microsecend-spring-petclinic:readme:l018"
+      ],
+      "recoverability": "unknown",
+      "reason": "Service listing and startup or dashboard visibility do not identify a registration request from this sender."
+    },
+    {
+      "kind": "flow",
+      "subject": "config_server",
+      "object": "visits_service",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l024",
+        "microsecend-spring-petclinic:readme:l134"
+      ],
+      "recoverability": "unknown",
+      "reason": "Startup dependency and central settings are described without a configuration transfer to this particular recipient."
+    },
+    {
+      "kind": "flow",
+      "subject": "visits_service",
+      "object": "tracing_server",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l007",
+        "microsecend-spring-petclinic:readme:l013",
+        "microsecend-spring-petclinic:readme:l019"
+      ],
+      "recoverability": "unknown",
+      "reason": "The tracing technology and server are named without a trace transfer from this sender."
+    },
+    {
+      "kind": "flow",
+      "subject": "visits_service",
+      "object": "prometheus_server",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l100",
+        "microsecend-spring-petclinic:readme:l101",
+        "microsecend-spring-petclinic:readme:l113",
+        "microsecend-spring-petclinic:readme:l127",
+        "microsecend-spring-petclinic:readme:l128"
+      ],
+      "recoverability": "unknown",
+      "reason": "Metrics instrumentation is described, but the sink of a transfer from this particular service is not identified."
+    },
+    {
+      "kind": "flow",
+      "subject": "discovery_server",
+      "object": "api_gateway",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l015",
+        "microsecend-spring-petclinic:readme:l032",
+        "microsecend-spring-petclinic:readme:l033"
+      ],
+      "recoverability": "unknown",
+      "reason": "Gateway synchronizes with the registry. The text leaves the transfer direction and data implicit."
+    },
+    {
+      "kind": "flow",
+      "subject": "user",
+      "object": "api_gateway",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l014",
+        "microsecend-spring-petclinic:readme:l017",
+        "microsecend-spring-petclinic:readme:l053"
+      ],
+      "recoverability": "recoverable",
+      "reason": "The reader accesses Petclinic at the address explicitly listed for the frontend on API Gateway."
+    },
+    {
+      "kind": "flow",
+      "subject": "api_gateway",
+      "object": "user",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l017",
+        "microsecend-spring-petclinic:readme:l053"
+      ],
+      "recoverability": "unknown",
+      "reason": "The frontend is accessible but the prose does not describe a response sent back by the gateway."
+    },
+    {
+      "kind": "flow",
+      "subject": "config_server",
+      "object": "api_gateway",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l024",
+        "microsecend-spring-petclinic:readme:l134"
+      ],
+      "recoverability": "unknown",
+      "reason": "Startup dependency and central settings are described without a configuration transfer to this particular recipient."
+    },
+    {
+      "kind": "flow",
+      "subject": "api_gateway",
+      "object": "prometheus_server",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l100",
+        "microsecend-spring-petclinic:readme:l101",
+        "microsecend-spring-petclinic:readme:l113"
+      ],
+      "recoverability": "unknown",
+      "reason": "Metrics instrumentation is described, but the sink of a transfer from this particular service is not identified."
+    },
+    {
+      "kind": "flow",
+      "subject": "api_gateway",
+      "object": "vets_service",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l017",
+        "microsecend-spring-petclinic:readme:l018",
+        "microsecend-spring-petclinic:readme:l136"
+      ],
+      "recoverability": "unknown",
+      "reason": "The services and routing configuration are listed. No request routed to this specific destination is described."
+    },
+    {
+      "kind": "flow",
+      "subject": "api_gateway",
+      "object": "visits_service",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l017",
+        "microsecend-spring-petclinic:readme:l018",
+        "microsecend-spring-petclinic:readme:l136"
+      ],
+      "recoverability": "unknown",
+      "reason": "The services and routing configuration are listed. No request routed to this specific destination is described."
+    },
+    {
+      "kind": "flow",
+      "subject": "api_gateway",
+      "object": "customers_service",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l012",
+        "microsecend-spring-petclinic:readme:l017",
+        "microsecend-spring-petclinic:readme:l018",
+        "microsecend-spring-petclinic:readme:l136"
+      ],
+      "recoverability": "unknown",
+      "reason": "The services and routing configuration are listed. No request routed to this specific destination is described."
+    },
+    {
+      "kind": "flow",
+      "subject": "api_gateway",
+      "object": "tracing_server",
+      "evidence_ids": [
+        "microsecend-spring-petclinic:readme:l007",
+        "microsecend-spring-petclinic:readme:l013",
+        "microsecend-spring-petclinic:readme:l019"
+      ],
+      "recoverability": "unknown",
+      "reason": "The tracing technology and server are named without a trace transfer from this sender."
+    }
+  ],
+  "split": "heldout",
+  "topology_group": "spring-petclinic-veterinary-services",
+  "span_sha256": "538d11489515f697de707f5d2468922a542ffd36f2fc0f061a5ab0664ae16ab7",
+  "review": "Independent source and reference review before inference. The second reader saw draft labels. The catalog-era snapshot has mutable DFD trace URLs. The exact author checkout is unknown."
+}
