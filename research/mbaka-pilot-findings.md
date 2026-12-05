@@ -85,3 +85,7 @@ For the next round, aim for at least ten independently structured held-out syste
 4. Evaluate contextual verification after a valid baseline exposes source-checkable relationship errors. To measure boundaries or zone memberships, add a separate source-backed cohort with explicit gold for those categories. The current primary cohort has no recoverable labels of either kind.
 
 For a fresh checkout, the packet loader expects a UTF-8 JSON file named `<document_id>.json` for each held-out case. Each packet contains `document_id` and ordered `spans` with `id` and `text`. Use the source recipes above and compare against the registry digests, or obtain the exact files from the team privately. To start from the discussion, see [PR #1](https://github.com/MichaelHo02/threat-intelligence-threat-modelling/pull/1).
+
+### Schema-conformance follow-up
+
+The [schema-constrained AEVS intervention](https://github.com/MichaelHo02/threat-intelligence-threat-modelling/commit/20ab46c3df8cffbeb6941b501645d57d6ccc5fb4) applies the closed schema at the native extraction response boundary. The prespecified Mbaka development gate passed in run `7d7f1239-7d5e-4a25-aec7-74e64ea2cb25`. AEVS returned a valid nonempty packet with 25 survivors and zero schema errors in 26 candidates. It still missed the sole primary gold flow (directed TP/FP/FN 0/22/1). The 22 unmatched predictions require source review before attributing them to unsupported extraction. No fresh direct calls were made. The same run then advanced to the three frozen held-out systems.
