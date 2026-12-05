@@ -9,7 +9,7 @@ Both methods used GPT-4.1 mini (2025-04-14) on the same prose-only GitHub scenar
 
 The original run emitted no directed relationships in either arm. In the flow-first run, AEVS emitted three flows and two memberships unmatched by primary gold. Unmatched claims require separate support adjudication. With the two-flow alternate, the flow-first scores were 0.67 and 0.00.
 
-The first real API response failed validation on the unary asset format. A shared formatting example repaired the run. One draw per schema order on a single development system leaves sampling variation unresolved. Held-out results are pending.
+The first real API response failed validation on the unary asset format. A shared formatting example repaired the run. One draw per schema order on a single development system leaves sampling variation unresolved. The held-out results are below.
 
 ## Reproduction pointers
 
@@ -50,3 +50,26 @@ Use `python3 -u research/run_mbaka_pilot.py --cohort heldout` with `OPENAI_API_K
 The registry, frozen gold and source reconstruction manifests are under `research/pilot/`. Supply the frozen prose packets through the team's private channel or regenerate from pinned public sources using the manifests. The loader verifies both packet bytes and ordered span digests. The ASSURED manifest points to the pinned reconstruction module and lists its final exclusions. Verbatim held-out prose and raw API responses stay outside this PR. The PR launcher defaults to the original schema ordering. The exploratory flow-first Mbaka run remains available at its experiment commit.
 
 Contextual verification was conditional on a valid AEVS baseline with attributable relation errors. It was not launched in this round.
+
+## Reviewer handoff
+
+### Research question and sources
+
+[Apart Research Track 2](https://apartresearch.com/sprints/threat-intelligence-threat-modelling-2026#:~:text=Threat%20modelling%20starts%20with%20a%20map) asks how much of a hand-written architecture model an agent can recover from public system documentation. The benchmark compares a single direct extraction call with the official anchor–extraction–verification–supplement pipeline, adapted to the same typed schema and using the same pinned GPT-4.1 mini. Read the [AEVS paper](https://doi.org/10.3390/computers15030178) for the method and the [exact upstream code revision](https://github.com/yyz-nbt/AEVS/tree/9c4a5b18eb48e1b7ad8fcd6956fcf95c73b527a7) for behavior. [Threagile](https://threagile.io/) is the sprint's example of a machine-readable target. This benchmark scores typed JSON facts.
+
+| Case | Research source and reference | Local reconstruction |
+| --- | --- | --- |
+| Mbaka GitHub (dev) | [Mbaka et al. paper](https://doi.org/10.1016/j.cose.2025.104498), [authors' scenario handout](https://github.com/winniebahati/Analysis-materials-for-threat-validation/blob/d31395384c69badb85c96ae8aa3cb31936e98477/Material/K8%20and%20GitHub%20Scenraio%20descriptions.pdf) | [Bundled dev prose packet](pilot/model_inputs/mbaka-github-v1.json) |
+| ASSURED | [Versioned paper](https://arxiv.org/abs/1807.05002v2), [Figure 2](https://arxiv.org/pdf/1807.05002v2#page=6) | [Source manifest](pilot/sources/assured-v2.json), [pinned reconstruction code](https://github.com/MichaelHo02/threat-intelligence-threat-modelling/blob/60538cb2988f9af682fd80e1d6bca618320606ed/research/architecture_assured_revised_candidate.py) |
+| TeaStore | [TeaStore paper](https://doi.org/10.1109/MASCOTS.2018.00030), [ArDoCo benchmark paper](https://publikationen.bibliothek.kit.edu/1000151962/149528996), [pinned TeaStore source data](https://github.com/ArDoCo/Benchmark/tree/e60ddb2676358048131178c925e86a5b33ec38f2/teastore) | [Source manifest and reference scope](pilot/sources/ardoco-screen.json) |
+| ewolff | [microSecEnD dataset and paper citation](https://github.com/tuhh-softsec/microSecEnD), [pinned ewolff prose](https://github.com/ewolff/microservice/blob/99d9d07d1b68285d2ceefd8a811f31788ee43d75/README.md) | [Source manifest](pilot/sources/microsecend-ewolff.json) |
+| PiggyMetrics (separate expansion) | [Pinned microSecEnD DFD](https://github.com/tuhh-softsec/microSecEnD/tree/63653e09177b6d757eada4521f8bace8a8c20766/dataset/sqshq_piggymetrics), [pinned prose](https://github.com/sqshq/piggymetrics/blob/fd5ee3c555ea9cd6067eacf3f2a3e8b85fe4fe77/README.md) | [Source manifest](pilot/sources/microsecend-piggymetrics.json) |
+
+### Where the pipeline fails and how to continue
+
+1. Start with the [higher-cap experiment diff](https://github.com/MichaelHo02/threat-intelligence-threat-modelling/commit/0dc43bd55132a23ed21c8d19b0f88a6abd6e61f0) and the [review handoff with per-system results](https://github.com/MichaelHo02/threat-intelligence-threat-modelling/pull/1#issuecomment-7438377759). Clearing truncation exposed a schema failure downstream. ASSURED had 1 invalid unary asset row, TeaStore had 19 out-of-schema predicates, and ewolff had 2 invalid unary assets and 1 out-of-schema predicate. The strict converter invalidates a packet containing a malformed survivor.
+2. Trace one saved native output through the [worker](aevs_openai_worker.py), [native output adapter](architecture_paired_output.py), [typed fact conversion](architecture_native_facts.py) and [frozen schema](architecture_native_schema.csv). Review how AEVS preserves the closed predicate vocabulary and the unary asset encoding. Use the team's saved stage outputs for this step if available. The logged 2.41% offline diagnostic is the result of scoring only the well-typed rows, so keep it separate from the original strict score.
+3. If testing a schema-conformance change, develop it on Mbaka, record exactly what changes, and keep the [registry and gold](pilot/paired_packets.json), model and scorer fixed. Use a separately labeled rerun on the same held-out cohort and compare with the original strict run. Report both packet validity and relationship precision/recall. The current results also expose an evidence-ID problem for direct extraction. Only 1 of its 46 rows had a known span ID.
+4. Evaluate contextual verification after a valid baseline exposes source-checkable relationship errors. To measure boundaries or zone memberships, add a separate source-backed cohort with explicit gold for those categories. The current primary cohort has no recoverable labels of either kind.
+
+For a fresh checkout, the packet loader expects a UTF-8 JSON file named `<document_id>.json` for each held-out case. Each packet contains `document_id` and ordered `spans` with `id` and `text`. Use the source recipes above and compare against the registry digests, or obtain the exact files from the team privately. To start from the discussion, see [PR #1](https://github.com/MichaelHo02/threat-intelligence-threat-modelling/pull/1).
