@@ -1,4 +1,5 @@
-"""Run one scored research-source dev packet with native AEVS and a direct comparator."""
+"""Run one frozen research-source packet with native AEVS and a direct comparator."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -10,25 +11,32 @@ from aevs_evidence import serialize_spans
 from aevs_raw_response import validate_stage_payload
 from architecture_direct_prompt import direct_prompt
 from architecture_paired_output import direct_output, native_output
-from architecture_public_input import approved_public_input
+from architecture_public_input import load_public_packet
 from openai_attempts import append_event, recorded_call
 
 ROOT = Path(__file__).resolve().parent
 MODEL = "gpt-4.1-mini-2025-04-14"
 ENDPOINT = "https://api.openai.com/v1"
-APPROVED_SPANS = "610be80a108a7958ddb45d7e89e17b713d0dd933b0f134b280ee3468fc9e376d"
+document = os.environ.get("ARCHITECTURE_PACKET", "mbaka-github-v1")
+registry = json.loads((ROOT / "pilot/paired_packets.json").read_text())
+if document not in registry:
+    raise ValueError("Requested document is not in the frozen packet registry")
+config = registry[document]
 source, output = map(Path, sys.argv[1:])
 sys.path.insert(0, str(source))
 os.environ.update(OPENAI_MODEL=MODEL, OPENAI_BASE_URL=ENDPOINT)
 from config import PathConfig
 from pipeline import AEVSPipeline, PipelineConfig
 
-packet = json.loads((ROOT / "pilot/model_inputs/mbaka-github-v1.json").read_text())
-if set(packet) != {"document_id", "spans"} or packet["document_id"] != "mbaka-github-v1":
-    raise ValueError("Unexpected input packet")
-spans = approved_public_input(packet["spans"], approved_sha256=APPROVED_SPANS)["evidence"]
+packet_folder = ROOT / "pilot/model_inputs"
+if "packet_file_sha256" in config:
+    packet_folder = Path(os.environ["ARCHITECTURE_PRIVATE_INPUT_DIR"])
+spans = load_public_packet(document, folder=packet_folder, span_sha256=config["span_sha256"],
+                           packet_file_sha256=config.get("packet_file_sha256"))
 prose, _ = serialize_spans(spans)
-input_path = output / "mbaka-github-v1.txt"
+from mbaka_dev_score import frozen_references, score_outputs
+frozen = frozen_references(document, config)
+input_path = output / f"{document}.txt"
 input_path.write_text(prose + "\n")
 pipeline = AEVSPipeline(PathConfig(input_file=str(input_path), schema_file=str(ROOT / "architecture_native_schema.csv"),
                                    output_dir=str(output / "native")), PipelineConfig(limit=1))
@@ -42,9 +50,23 @@ def save(name, data):
     (output / name).write_text(json.dumps(data, indent=2, ensure_ascii=False))
 
 
+# Keep the packet identity alongside the first receipt, including on a partial run.
+# Only the public prose and shared schema are passed to the SDK.
+packet_identity = {
+    "document_id": document,
+    "split": config["split"],
+    "topology_group": frozen[1]["primary"]["topology_group"],
+    "span_sha256": config["span_sha256"],
+    "scorer_artifacts_sha256": config["scorer_sha256"],
+    "schema_prompt_sha256": hashlib.sha256(schema.encode("utf-8")).hexdigest(),
+    "model": MODEL,
+}
+save("packet_identity.json", packet_identity)
+
+
 def completion(arm, stage, messages, limit):
     if (len(records) >= len(order) or order[len(records)] != stage
-            or len(json.dumps(messages).encode()) > 16000 or not 0 < limit <= 3000
+            or len(json.dumps(messages).encode()) > config["message_byte_limit"] or not 0 < limit <= 3000
             or len(messages) != 1 or messages[0]["content"].count(prose) != 1
             or messages[0]["content"].count(schema) != 1):
         raise ValueError("Request order, size, source or schema check failed")
@@ -54,7 +76,7 @@ def completion(arm, stage, messages, limit):
         lambda: client.chat.completions.create(model=MODEL, messages=messages, temperature=0.3,
                     response_format={"type":"json_object"}, max_tokens=limit))
     reply = response.choices[0]
-    record = {**identity, "model":response.model, "endpoint":ENDPOINT, "request_id":response._request_id,
+    record = {**identity, "document_id":document, "split":config["split"], "model":response.model, "endpoint":ENDPOINT, "request_id":response._request_id,
               "seconds":time.monotonic()-start, "usage":response.usage.model_dump(),
               "finish":reply.finish_reason, "content":reply.message.content}
     append_event(output / "calls.jsonl", record)
@@ -84,11 +106,18 @@ class NativeTransport:
 
 print('::orx:: {"phase":"setup","step":1,"of":1,"unit":"environment"}')
 direct_start = time.monotonic()
-raw = json.loads(completion("direct", "direct", [{"role":"user","content":direct_prompt(prose, schema)}], 3000))
-for row in raw["triplets"]:
-    if not isinstance(row.get("mentions"), list):
-        raise ValueError("Direct response missing required mentions array")
-direct = direct_output(raw, spans)
+try:
+    raw = json.loads(completion("direct", "direct", [{"role":"user","content":direct_prompt(prose, schema)}], 3000))
+    for row in raw["triplets"]:
+        if not isinstance(row.get("mentions"), list):
+            raise ValueError("Direct response missing required mentions array")
+    direct = direct_output(raw, spans)
+except (ValueError, TypeError, KeyError) as exc:
+    if len(records) != 1:
+        raise
+    # The first direct response is on disk. Score its invalid output and run the paired arm.
+    direct = None
+    save("direct_diagnostics.json", {"invalid_reason": str(exc)})
 save("direct_facts.json", direct)
 direct_seconds = time.monotonic() - direct_start
 print('::orx:: {"phase":"direct","step":1,"of":1,"unit":"packet","m":{"api_calls":1}}')
@@ -116,14 +145,14 @@ save("aevs_facts.json", native)
 save("native_diagnostics.json", diagnostics)
 print('::orx:: {"phase":"aevs","step":1,"of":1,"unit":"packet"}')
 
-# Only the local scorer reads gold and aliases, after both responses are durable.
-from mbaka_dev_score import score_outputs
-scores = score_outputs({"direct":direct, "aevs":native}, {s["id"] for s in spans}, APPROVED_SPANS, output)
+# Frozen reference contents are used only by the local scorer.
+scores = score_outputs({"direct":direct, "aevs":native}, {s["id"] for s in spans}, document, frozen, output)
 for arm, wall in (("direct", direct_seconds), ("aevs", native_seconds)):
     selected = [r for r in records if r["arm"] == arm]
+    scores[arm]["packet"] = packet_identity
     scores[arm]["usage"] = {"calls":len(selected), "seconds":wall,
                             "prompt_tokens":sum(r["usage"]["prompt_tokens"] for r in selected),
                             "completion_tokens":sum(r["usage"]["completion_tokens"] for r in selected)}
 save("paired_scores.json", scores)
-print("Mbaka scores", json.dumps(scores))
+print("Mbaka scores" if document == "mbaka-github-v1" else f"{document} scores", json.dumps(scores))
 print('::orx:: {"phase":"score","step":1,"of":1,"unit":"system"}')

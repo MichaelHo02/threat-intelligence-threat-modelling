@@ -1,0 +1,113 @@
+{
+  "document_id": "assured-v2",
+  "split": "heldout",
+  "topology_group": "assured-embedded-update",
+  "span_sha256": "8129b8c3dcf7b70dac86c5713b793c6d8d4392ea37b7d1e029359f21ba415d4b",
+  "status": "Runtime reference reconciled before inference. Pending held-out bundle enrollment.",
+  "annotation_review": {
+    "initial_revision": "2da0cd0",
+    "second_read": "Cobalt independently read the frozen prose and Figure 2 before opening the fact list. The reviewer had seen the aggregate counts on the board. Both reads identified the same five components and five directed transfers. There were no model outputs.",
+    "board_review": 538,
+    "asset_rule": "Count operational components and roles in the author topology. Treat artifacts, envelopes, metadata and keys as payloads or security material associated with those components.",
+    "identity_rule": "The software distributor and the TUF repository are distinct roles. Preserve the repository as the logical endpoint in the prose and leave separate physical distributor traffic unresolved."
+  },
+  "reference": {
+    "author_version": "https://arxiv.org/abs/1807.05002v2",
+    "pdf_sha256": "b451abc9520a1cea5df7e4f022a9d23c4375c15a2bb8298d4caf961e79425f54",
+    "diagram": "Figure 2, PDF page 6",
+    "scope": "Operational update distribution and attestation at the stakeholder and repository level. All 98 input spans were available to recover facts in this scope. Antecedent protocols, manufacturing and enrollment, and the internal HYDRA and Cortex-M23 implementation variants do not form part of this runtime topology."
+  },
+  "facts": [
+    {
+      "kind": "asset", "subject": "oem", "object": null,
+      "evidence_ids": ["assured-v2:p4:b13", "assured-v2:p6:b4"],
+      "recoverability": "recoverable"
+    },
+    {
+      "kind": "asset", "subject": "software distributor", "object": null,
+      "evidence_ids": ["assured-v2:p4:b13", "assured-v2:p6:b4"],
+      "recoverability": "recoverable"
+    },
+    {
+      "kind": "asset", "subject": "controller", "object": null,
+      "evidence_ids": ["assured-v2:p4:b13", "assured-v2:p6:b4"],
+      "recoverability": "recoverable"
+    },
+    {
+      "kind": "asset", "subject": "device", "object": null,
+      "evidence_ids": ["assured-v2:p4:b13", "assured-v2:p6:b5"],
+      "recoverability": "recoverable"
+    },
+    {
+      "kind": "asset", "subject": "tuf repository", "object": null,
+      "evidence_ids": ["assured-v2:p6:b4"],
+      "recoverability": "recoverable",
+      "reference": "Figure 2 shows the update repository in the distributor detail. The prose names TUF Repository as the logical update store."
+    },
+    {
+      "kind": "flow", "subject": "oem", "object": "tuf repository",
+      "evidence_ids": ["assured-v2:p6:b4"],
+      "recoverability": "recoverable",
+      "reference": "Figure 2 step 2. The prose identifies the logical destination of the upload."
+    },
+    {
+      "kind": "flow", "subject": "controller", "object": "tuf repository",
+      "evidence_ids": ["assured-v2:p6:b4"],
+      "recoverability": "recoverable",
+      "reference": "The Controller dispatches an update poll to the repository in the paragraph describing Figure 2 step 3."
+    },
+    {
+      "kind": "flow", "subject": "tuf repository", "object": "controller",
+      "evidence_ids": ["assured-v2:p6:b4"],
+      "recoverability": "recoverable",
+      "reference": "Figure 2 step 3. Metadata and envelopes come from the logical repository, distinct from the poll direction."
+    },
+    {
+      "kind": "flow", "subject": "controller", "object": "device",
+      "evidence_ids": ["assured-v2:p6:b4", "assured-v2:p6:b5", "assured-v2:p10:b5"],
+      "recoverability": "recoverable",
+      "reference": "Figure 2 step 5. Controller sends the envelope over the authenticated channel."
+    },
+    {
+      "kind": "flow", "subject": "device", "object": "controller",
+      "evidence_ids": ["assured-v2:p6:b5", "assured-v2:p10:b5"],
+      "recoverability": "recoverable",
+      "reference": "Figure 2 step 7 and section 6 objective O3. Device replies with evidence of its current state."
+    },
+    {
+      "kind": "flow", "subject": "oem", "object": "software distributor",
+      "evidence_ids": ["assured-v2:p6:b4"],
+      "recoverability": "unknown",
+      "reference": "The figure labels the distributor as the recipient. The prose sends the upload to the logical repository. The physical and logical descriptions do not establish two distinct transfers."
+    },
+    {
+      "kind": "flow", "subject": "software distributor", "object": "controller",
+      "evidence_ids": ["assured-v2:p5:b5", "assured-v2:p6:b4"],
+      "recoverability": "unknown",
+      "reference": "The figure names the distributor at the sending end of the fetch. The prose names the logical repository and describes mirroring. There is no separate, recoverable distributor transfer beyond the repository response."
+    },
+    {
+      "kind": "flow", "subject": "controller", "object": "software distributor",
+      "evidence_ids": ["assured-v2:p5:b5", "assured-v2:p6:b4"],
+      "recoverability": "unknown",
+      "reference": "The prose identifies a poll of the logical repository. It does not identify the separately addressable distributor as the poll recipient."
+    },
+    {
+      "kind": "flow", "subject": "tuf repository", "object": "software distributor",
+      "evidence_ids": ["assured-v2:p6:b4"],
+      "recoverability": "unknown",
+      "reference": "The prose says the content is mirrored. It does not name a separate direct synchronization path or endpoint."
+    },
+    {
+      "kind": "boundary", "subject": "remote connectivity", "object": "local connectivity",
+      "evidence_ids": [],
+      "recoverability": "unknown",
+      "reference": "Figure 2 shows overlapping connectivity regions and different channel authentication. The figure does not identify a trust partition. There are no recoverable security-zone membership facts in the runtime topology."
+    }
+  ],
+  "coverage_notes": {
+    "sections_1_and_2": "Introduction and background give context and other protocol architectures. Interactions attributed to existing TUF, Uptane and attestation schemes are not ASSURED links.",
+    "sections_3_and_4": "Stakeholder list, adversary assumptions and runtime sequence identify the four roles, repository and five eligible directed transfers. Connectivity, trust in a particular component, and channel authentication do not on their own establish zones.",
+    "sections_5_to_7": "The implementation and objectives confirm the controller/device channel and give the explicit attestation reply. Out-of-band OEM key provisioning, controller/device enrollment, HYDRA process isolation and the Cortex-M23 secure/non-secure hardware partition describe stages or nested architectures outside Figure 2. Predictions of such source-supported facts may require an out-of-scope or valid-addition verdict in blinded review."
+  }
+}

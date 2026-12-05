@@ -1,0 +1,676 @@
+{
+  "document_id": "microsecend-piggymetrics",
+  "topology_group": "piggymetrics-finance-services",
+  "span_sha256": "cb1dd4b15e0147a68aaadc17456a405e85c682919b802fa771b94eb1ae8755d0",
+  "reference": {
+    "diagram_url": "https://raw.githubusercontent.com/tuhh-softsec/microSecEnD/63653e09177b6d757eada4521f8bace8a8c20766/dataset/sqshq_piggymetrics/sqshq_piggymetrics.txt",
+    "diagram_sha256": "32bd03a806e1f10874207b292afdad7bf9ccbc65dfe5e167f482ab2f4fc0cc80",
+    "line_numbering": "One-based physical lines of the author diagram source."
+  },
+  "scope": "The diagram contains 14 service nodes including databases and three separately listed external entities. Lines 92 and 100 describe an authorization perimeter and OAuth scopes, without a scored trust partition or service-zone assignment.",
+  "external_entities": [
+    {
+      "name": "mail_server",
+      "reference_line": 36
+    },
+    {
+      "name": "external_website",
+      "reference_line": 43
+    },
+    {
+      "name": "user",
+      "reference_line": 57
+    }
+  ],
+  "facts": [
+    {
+      "kind": "asset",
+      "subject": "config",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l059",
+        "microsecend-piggymetrics:readme:l062"
+      ],
+      "recoverability": "recoverable",
+      "reference_line": 11,
+      "basis": "Named service or project in prose."
+    },
+    {
+      "kind": "asset",
+      "subject": "registry",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l135"
+      ],
+      "recoverability": "recoverable",
+      "reference_line": 12,
+      "basis": "Named service or project in prose."
+    },
+    {
+      "kind": "flow",
+      "subject": "config",
+      "object": "registry",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l135",
+        "microsecend-piggymetrics:readme:l139",
+        "microsecend-piggymetrics:readme:l146",
+        "microsecend-piggymetrics:readme:l270"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 13,
+      "basis": "Registration mechanism described generically; exact sender unresolved in prose."
+    },
+    {
+      "kind": "asset",
+      "subject": "monitoring",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l185",
+        "microsecend-piggymetrics:readme:l187"
+      ],
+      "recoverability": "recoverable",
+      "reference_line": 14,
+      "basis": "Named service or project in prose."
+    },
+    {
+      "kind": "flow",
+      "subject": "config",
+      "object": "monitoring",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l062",
+        "microsecend-piggymetrics:readme:l268"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 15,
+      "basis": "Shared configuration and startup dependency; exact response recipient unspecified for this pair."
+    },
+    {
+      "kind": "asset",
+      "subject": "turbine_stream_service",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l187",
+        "microsecend-piggymetrics:readme:l243"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 16,
+      "basis": "Generic Turbine is not an unambiguous mention of the distinct stream service."
+    },
+    {
+      "kind": "flow",
+      "subject": "turbine_stream_service",
+      "object": "registry",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l135",
+        "microsecend-piggymetrics:readme:l139",
+        "microsecend-piggymetrics:readme:l146",
+        "microsecend-piggymetrics:readme:l270"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 17,
+      "basis": "Registration mechanism described generically; exact sender unresolved in prose."
+    },
+    {
+      "kind": "flow",
+      "subject": "config",
+      "object": "turbine_stream_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l062",
+        "microsecend-piggymetrics:readme:l268"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 18,
+      "basis": "Shared configuration and startup dependency; exact response recipient unspecified for this pair."
+    },
+    {
+      "kind": "flow",
+      "subject": "turbine_stream_service",
+      "object": "monitoring",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l187",
+        "microsecend-piggymetrics:readme:l243"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 19,
+      "basis": "Generic Turbine and brokered metrics; per-service producer or distinct stream-service role unresolved."
+    },
+    {
+      "kind": "asset",
+      "subject": "rabbitmq",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l243"
+      ],
+      "recoverability": "recoverable",
+      "reference_line": 20,
+      "basis": "Named service or project in prose."
+    },
+    {
+      "kind": "flow",
+      "subject": "rabbitmq",
+      "object": "turbine_stream_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l187",
+        "microsecend-piggymetrics:readme:l243"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 21,
+      "basis": "Generic Turbine and brokered metrics; per-service producer or distinct stream-service role unresolved."
+    },
+    {
+      "kind": "asset",
+      "subject": "auth_service",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l091",
+        "microsecend-piggymetrics:readme:l092"
+      ],
+      "recoverability": "recoverable",
+      "reference_line": 22,
+      "basis": "Named service or project in prose."
+    },
+    {
+      "kind": "flow",
+      "subject": "auth_service",
+      "object": "registry",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l135",
+        "microsecend-piggymetrics:readme:l139",
+        "microsecend-piggymetrics:readme:l146",
+        "microsecend-piggymetrics:readme:l270"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 23,
+      "basis": "Registration mechanism described generically; exact sender unresolved in prose."
+    },
+    {
+      "kind": "flow",
+      "subject": "config",
+      "object": "auth_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l062",
+        "microsecend-piggymetrics:readme:l268"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 24,
+      "basis": "Shared configuration and startup dependency; exact response recipient unspecified for this pair."
+    },
+    {
+      "kind": "asset",
+      "subject": "account_service",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l020",
+        "microsecend-piggymetrics:readme:l021"
+      ],
+      "recoverability": "recoverable",
+      "reference_line": 25,
+      "basis": "Named service or project in prose."
+    },
+    {
+      "kind": "flow",
+      "subject": "account_service",
+      "object": "registry",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l135",
+        "microsecend-piggymetrics:readme:l139",
+        "microsecend-piggymetrics:readme:l146",
+        "microsecend-piggymetrics:readme:l270"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 26,
+      "basis": "Registration mechanism described generically; exact sender unresolved in prose."
+    },
+    {
+      "kind": "flow",
+      "subject": "auth_service",
+      "object": "account_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l092",
+        "microsecend-piggymetrics:readme:l094",
+        "microsecend-piggymetrics:readme:l100"
+      ],
+      "recoverability": "recoverable",
+      "reference_line": 27,
+      "basis": "Sensitivity reading of lines 92, 94 and 100 treats each named backend client as the token recipient."
+    },
+    {
+      "kind": "flow",
+      "subject": "account_service",
+      "object": "auth_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l092",
+        "microsecend-piggymetrics:readme:l094",
+        "microsecend-piggymetrics:readme:l100"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 28,
+      "basis": "Backend authorization described; exact client request path remains uncertain."
+    },
+    {
+      "kind": "flow",
+      "subject": "config",
+      "object": "account_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l062",
+        "microsecend-piggymetrics:readme:l268"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 29,
+      "basis": "Shared configuration and startup dependency; exact response recipient unspecified for this pair."
+    },
+    {
+      "kind": "flow",
+      "subject": "account_service",
+      "object": "rabbitmq",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l187",
+        "microsecend-piggymetrics:readme:l243"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 30,
+      "basis": "Generic Turbine and brokered metrics; per-service producer or distinct stream-service role unresolved."
+    },
+    {
+      "kind": "asset",
+      "subject": "notification_service",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l043",
+        "microsecend-piggymetrics:readme:l044"
+      ],
+      "recoverability": "recoverable",
+      "reference_line": 31,
+      "basis": "Named service or project in prose."
+    },
+    {
+      "kind": "flow",
+      "subject": "notification_service",
+      "object": "registry",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l135",
+        "microsecend-piggymetrics:readme:l139",
+        "microsecend-piggymetrics:readme:l146",
+        "microsecend-piggymetrics:readme:l270"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 32,
+      "basis": "Registration mechanism described generically; exact sender unresolved in prose."
+    },
+    {
+      "kind": "flow",
+      "subject": "auth_service",
+      "object": "notification_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l092",
+        "microsecend-piggymetrics:readme:l094",
+        "microsecend-piggymetrics:readme:l100"
+      ],
+      "recoverability": "recoverable",
+      "reference_line": 33,
+      "basis": "Sensitivity reading of lines 92, 94 and 100 treats each named backend client as the token recipient."
+    },
+    {
+      "kind": "flow",
+      "subject": "config",
+      "object": "notification_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l062"
+      ],
+      "recoverability": "recoverable",
+      "reference_line": 34,
+      "basis": "Named configuration response."
+    },
+    {
+      "kind": "flow",
+      "subject": "notification_service",
+      "object": "rabbitmq",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l187",
+        "microsecend-piggymetrics:readme:l243"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 35,
+      "basis": "Generic Turbine and brokered metrics; per-service producer or distinct stream-service role unresolved."
+    },
+    {
+      "kind": "flow",
+      "subject": "notification_service",
+      "object": "mail_server",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l044"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 37,
+      "basis": "Subscribers are named, SMTP relay is unnamed."
+    },
+    {
+      "kind": "asset",
+      "subject": "statistics_service",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l032",
+        "microsecend-piggymetrics:readme:l033"
+      ],
+      "recoverability": "recoverable",
+      "reference_line": 38,
+      "basis": "Named service or project in prose."
+    },
+    {
+      "kind": "flow",
+      "subject": "statistics_service",
+      "object": "registry",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l135",
+        "microsecend-piggymetrics:readme:l139",
+        "microsecend-piggymetrics:readme:l146",
+        "microsecend-piggymetrics:readme:l270"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 39,
+      "basis": "Registration mechanism described generically; exact sender unresolved in prose."
+    },
+    {
+      "kind": "flow",
+      "subject": "auth_service",
+      "object": "statistics_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l092",
+        "microsecend-piggymetrics:readme:l094",
+        "microsecend-piggymetrics:readme:l100"
+      ],
+      "recoverability": "recoverable",
+      "reference_line": 40,
+      "basis": "Sensitivity reading of lines 92, 94 and 100 treats each named backend client as the token recipient."
+    },
+    {
+      "kind": "flow",
+      "subject": "config",
+      "object": "statistics_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l062",
+        "microsecend-piggymetrics:readme:l268"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 41,
+      "basis": "Shared configuration and startup dependency; exact response recipient unspecified for this pair."
+    },
+    {
+      "kind": "flow",
+      "subject": "statistics_service",
+      "object": "rabbitmq",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l187",
+        "microsecend-piggymetrics:readme:l243"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 42,
+      "basis": "Generic Turbine and brokered metrics; per-service producer or distinct stream-service role unresolved."
+    },
+    {
+      "kind": "flow",
+      "subject": "external_website",
+      "object": "statistics_service",
+      "evidence_ids": [],
+      "recoverability": "unrecoverable",
+      "reference_line": 44,
+      "basis": "No named exchange-rate API sender or transfer."
+    },
+    {
+      "kind": "flow",
+      "subject": "account_service",
+      "object": "statistics_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l054",
+        "microsecend-piggymetrics:readme:l169",
+        "microsecend-piggymetrics:readme:l183",
+        "microsecend-piggymetrics:readme:l191"
+      ],
+      "recoverability": "recoverable",
+      "reference_line": 45,
+      "basis": "Explicit deployed call; method and body not specified by prose."
+    },
+    {
+      "kind": "flow",
+      "subject": "notification_service",
+      "object": "account_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l044"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 46,
+      "basis": "Worker gathers information but the source service and direction of the request are unspecified."
+    },
+    {
+      "kind": "asset",
+      "subject": "auth_mongodb",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l052",
+        "microsecend-piggymetrics:readme:l053",
+        "microsecend-piggymetrics:readme:l243"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 47,
+      "basis": "Four MongoDB instances named as a group; individual DFD identities need adjudication."
+    },
+    {
+      "kind": "asset",
+      "subject": "account_mongodb",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l052",
+        "microsecend-piggymetrics:readme:l053",
+        "microsecend-piggymetrics:readme:l243"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 48,
+      "basis": "Four MongoDB instances named as a group; individual DFD identities need adjudication."
+    },
+    {
+      "kind": "asset",
+      "subject": "statistics_mongodb",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l052",
+        "microsecend-piggymetrics:readme:l053",
+        "microsecend-piggymetrics:readme:l243"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 49,
+      "basis": "Four MongoDB instances named as a group; individual DFD identities need adjudication."
+    },
+    {
+      "kind": "asset",
+      "subject": "notification_mongodb",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l052",
+        "microsecend-piggymetrics:readme:l053",
+        "microsecend-piggymetrics:readme:l243"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 50,
+      "basis": "Four MongoDB instances named as a group; individual DFD identities need adjudication."
+    },
+    {
+      "kind": "flow",
+      "subject": "account_mongodb",
+      "object": "account_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l052",
+        "microsecend-piggymetrics:readme:l053",
+        "microsecend-piggymetrics:readme:l243"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 51,
+      "basis": "Database-per-service design and deployment count do not specify this database response direction."
+    },
+    {
+      "kind": "flow",
+      "subject": "notification_mongodb",
+      "object": "notification_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l052",
+        "microsecend-piggymetrics:readme:l053",
+        "microsecend-piggymetrics:readme:l243"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 52,
+      "basis": "Database-per-service design and deployment count do not specify this database response direction."
+    },
+    {
+      "kind": "flow",
+      "subject": "statistics_mongodb",
+      "object": "statistics_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l052",
+        "microsecend-piggymetrics:readme:l053",
+        "microsecend-piggymetrics:readme:l243"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 53,
+      "basis": "Database-per-service design and deployment count do not specify this database response direction."
+    },
+    {
+      "kind": "flow",
+      "subject": "auth_mongodb",
+      "object": "auth_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l052",
+        "microsecend-piggymetrics:readme:l053",
+        "microsecend-piggymetrics:readme:l243"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 54,
+      "basis": "Database-per-service design and deployment count do not specify this database response direction."
+    },
+    {
+      "kind": "asset",
+      "subject": "gateway",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l110",
+        "microsecend-piggymetrics:readme:l117"
+      ],
+      "recoverability": "recoverable",
+      "reference_line": 55,
+      "basis": "Named service or project in prose."
+    },
+    {
+      "kind": "flow",
+      "subject": "registry",
+      "object": "gateway",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l129",
+        "microsecend-piggymetrics:readme:l135",
+        "microsecend-piggymetrics:readme:l157",
+        "microsecend-piggymetrics:readme:l270"
+      ],
+      "recoverability": "recoverable",
+      "reference_line": 56,
+      "basis": "Sensitivity reading of lines 129, 135 and 157 treats the registry as logical sender of the instance list. Line 270 identifies a local cache."
+    },
+    {
+      "kind": "flow",
+      "subject": "user",
+      "object": "gateway",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l094",
+        "microsecend-piggymetrics:readme:l100",
+        "microsecend-piggymetrics:readme:l111",
+        "microsecend-piggymetrics:readme:l115",
+        "microsecend-piggymetrics:readme:l117"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 58,
+      "basis": "Browser and user roles appear; the external actor and direction of this particular DFD edge are unresolved."
+    },
+    {
+      "kind": "flow",
+      "subject": "gateway",
+      "object": "user",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l094",
+        "microsecend-piggymetrics:readme:l100",
+        "microsecend-piggymetrics:readme:l111",
+        "microsecend-piggymetrics:readme:l115",
+        "microsecend-piggymetrics:readme:l117"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 59,
+      "basis": "Browser and user roles appear; the external actor and direction of this particular DFD edge are unresolved."
+    },
+    {
+      "kind": "flow",
+      "subject": "config",
+      "object": "gateway",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l062",
+        "microsecend-piggymetrics:readme:l268"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 60,
+      "basis": "Shared configuration and startup dependency; exact response recipient unspecified for this pair."
+    },
+    {
+      "kind": "flow",
+      "subject": "gateway",
+      "object": "account_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l016",
+        "microsecend-piggymetrics:readme:l111",
+        "microsecend-piggymetrics:readme:l115",
+        "microsecend-piggymetrics:readme:l117",
+        "microsecend-piggymetrics:readme:l129"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 61,
+      "basis": "Backend routing described generically; only Notification is explicitly routed."
+    },
+    {
+      "kind": "flow",
+      "subject": "gateway",
+      "object": "statistics_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l016",
+        "microsecend-piggymetrics:readme:l111",
+        "microsecend-piggymetrics:readme:l115",
+        "microsecend-piggymetrics:readme:l117",
+        "microsecend-piggymetrics:readme:l129"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 62,
+      "basis": "Backend routing described generically; only Notification is explicitly routed."
+    },
+    {
+      "kind": "flow",
+      "subject": "gateway",
+      "object": "notification_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l117",
+        "microsecend-piggymetrics:readme:l129"
+      ],
+      "recoverability": "recoverable",
+      "reference_line": 63,
+      "basis": "Gateway routes requests with the notification prefix to Notification."
+    },
+    {
+      "kind": "flow",
+      "subject": "gateway",
+      "object": "auth_service",
+      "evidence_ids": [
+        "microsecend-piggymetrics:readme:l092",
+        "microsecend-piggymetrics:readme:l094",
+        "microsecend-piggymetrics:readme:l115",
+        "microsecend-piggymetrics:readme:l117"
+      ],
+      "recoverability": "unknown",
+      "reference_line": 64,
+      "basis": "Identity of immediate OAuth counterparty is unspecified."
+    }
+  ],
+  "split": "heldout",
+  "review": "Both readers agreed on three flows and reported seeing the aggregate board summaries. Four directions remained disputed before inference. Alternative scoring uses the same predictions. The 14 DFD service nodes include four database nodes. External entities are recorded separately.",
+  "view": "Three token grants and one discovery response additionally included"
+}

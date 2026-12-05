@@ -1,0 +1,77 @@
+{
+  "document_id": "microsecend-ewolff",
+  "topology_group": "ewolff-order-catalog-customer",
+  "status": "Source and pre-inference reference reconciled. Ready for bundle review.",
+  "source": {
+    "repo": "ewolff/microservice",
+    "revision": "99d9d07d1b68285d2ceefd8a811f31788ee43d75",
+    "path": "README.md",
+    "sha256": "217321bc4ad291455df73506a9421166a1af9f50c9d15bfd4f9e7fba23cc368c",
+    "lines": 74,
+    "alternate_revision_with_identical_prose": "d1ccf504df5617288479902ad9eb2111df73ed65",
+    "readme_url": "https://raw.githubusercontent.com/ewolff/microservice/99d9d07d1b68285d2ceefd8a811f31788ee43d75/README.md",
+    "license": "Apache-2.0",
+    "license_url": "https://raw.githubusercontent.com/ewolff/microservice/99d9d07d1b68285d2ceefd8a811f31788ee43d75/LICENSE",
+    "license_sha256": "6dc0e068dcf3a5bc8e054205b85b7720e1d49265bbc64bf515d2cf79197df69a"
+  },
+  "reconstruction": {
+    "line_count": 74,
+    "excluded_line_ranges": [
+      [
+        2,
+        2
+      ],
+      [
+        4,
+        9
+      ],
+      [
+        24,
+        24
+      ],
+      [
+        44,
+        44
+      ],
+      [
+        51,
+        56
+      ],
+      [
+        60,
+        60
+      ]
+    ],
+    "rule": "Decode the pinned README as UTF-8 and enumerate splitlines() starting at 1. Skip blank lines and the listed translation navigation and underline ranges. On each retained line remove Markdown link destinations by replacing the regex \\]\\([^)]+\\) with the empty string, remove each opening square bracket, strip surrounding whitespace and drop a leading \"- \". Preserve spelling, case and original line numbers.",
+    "span_id_rule": "microsecend-ewolff:readme:l followed by the two-digit original line number.",
+    "section_start_lines": {
+      "title_and_introduction": 1,
+      "technologies": 23,
+      "how_to_run": 43,
+      "remarks_on_the_code": 59
+    },
+    "serialization": "Object keys document_id then spans; each span has id then text. UTF-8 JSON, two-space indentation, literal Unicode, final LF."
+  },
+  "span_count": 40,
+  "span_sha256": "169789deffc42d45d503e5922a9623333fec27cc388686acc673ba85883d3d67",
+  "packet_file_sha256": "49c3ff1eb6a3d52d7d5d9fe5de974f5ed40bf9e31b95fd0723e4225e103a9e77",
+  "packet_file_bytes": 5485,
+  "annotation": {
+    "reference": "research/pilot/scorer_gold/microsecend-ewolff-heldout-primary.json",
+    "prediction_aliases": "research/pilot/scorer_gold/mbaka-github-v1-dev-aliases.json",
+    "scorer_sha256": {
+      "primary": "f056f1ec5381de46e46214664feeb16b95c05c28753053b8efa0660e043ea34f",
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+    },
+    "recoverable_counts": {
+      "asset": 6,
+      "flow": 5,
+      "boundary": 0,
+      "membership": 0
+    },
+    "unknown_flows": 2,
+    "diagram_only_flows": 6,
+    "second_review_board_post": 543
+  },
+  "topology_review": "Different upstream application and authored reference from TeaStore and ASSURED. TeaStore has a five-service Registry fan-in and image request/reply; ewolff has three gateway request routes plus two Order-client requests. Both retail applications use service discovery. Preserve per-system results and disclose the shared architectural pattern."
+}

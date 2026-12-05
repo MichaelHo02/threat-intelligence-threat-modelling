@@ -1,0 +1,291 @@
+{
+  "document_id": "ardoco-teastore-2020",
+  "split": "heldout",
+  "topology_group": "teastore-retail-microservices",
+  "span_sha256": "4e6a38d102ce657eb651655aa1d46528e23a63631ebc5e00384b1601c62cadf2",
+  "status": "Reconciled conservative annotation for the author service topology. Prepared before inference; held-out bundle enrollment pending.",
+  "source_revision": "e60ddb2676358048131178c925e86a5b33ec38f2",
+  "independent_annotation_revision": "d1324ced8e20482437400b2eca1a1cb0da738908",
+  "references": {
+    "author_paper_doi": "10.1109/MASCOTS.2018.00030",
+    "figures": "Fig. 1 and sections III-A/III-B of the author paper define the service topology and transfers. Fig. 2 documents the product-page call sequence.",
+    "overview_image": "teastore/text_2020/Overview.jpg",
+    "overview_image_sha256": "93679b72a0960dbaf8091013da40c63ce1d9279a4cdeb6f9f45e60c70309fcc4"
+  },
+  "scope": "Six service-level assets from the author topology. Internal storage, caches, workload actors and algorithm implementations are outside this source reference. No trust boundary or security-zone membership is established.",
+  "reconciliation": {
+    "reference_selection": "Use the authors’ service topology as the reference. The ArDoCo PCM has six assemblies and no instantiated Image Provider. Registry mediates its performance-model order calls, so the PCM connector directions cannot be combined with the author reference.",
+    "primary": "Five distinct service-to-Registry endpoints are entailed by the five service classes and the general rule in lines 38–39. Registration and heartbeat collapse to each endpoint pair. Both image-transfer directions are independently supported.",
+    "uncertain_recipients": "Line 4 follows an authentication sentence and does not name the destination for product data or recommendations. The author sequence establishes the destination on the reference side. Both cases stay unknown for the prose-only score.",
+    "concentration": "Five of the seven eligible flows share registry-registration evidence. Preserve all five directed endpoint pairs and report their contribution separately in any cross-system summary."
+  },
+  "facts": [
+    {
+      "kind": "asset",
+      "subject": "WebUI",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l02"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service node WebUI."
+    },
+    {
+      "kind": "asset",
+      "subject": "Image Provider",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l02"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service node Image Provider."
+    },
+    {
+      "kind": "asset",
+      "subject": "Auth",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l03"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service node Auth."
+    },
+    {
+      "kind": "asset",
+      "subject": "Persistence",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l04"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service node Persistence."
+    },
+    {
+      "kind": "asset",
+      "subject": "Recommender",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l04"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service node Recommender."
+    },
+    {
+      "kind": "asset",
+      "subject": "Registry",
+      "object": null,
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l01"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service node Registry."
+    },
+    {
+      "kind": "flow",
+      "subject": "WebUI",
+      "object": "Registry",
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l01",
+        "ardoco-teastore-2020:architecture:l02",
+        "ardoco-teastore-2020:architecture:l38",
+        "ardoco-teastore-2020:architecture:l39"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service-to-Registry arrow and III-A heartbeat description. Registration and keep-alive share this endpoint pair."
+    },
+    {
+      "kind": "flow",
+      "subject": "Image Provider",
+      "object": "Registry",
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l01",
+        "ardoco-teastore-2020:architecture:l02",
+        "ardoco-teastore-2020:architecture:l38",
+        "ardoco-teastore-2020:architecture:l39"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service-to-Registry arrow and III-A heartbeat description. Registration and keep-alive share this endpoint pair."
+    },
+    {
+      "kind": "flow",
+      "subject": "Auth",
+      "object": "Registry",
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l01",
+        "ardoco-teastore-2020:architecture:l03",
+        "ardoco-teastore-2020:architecture:l38",
+        "ardoco-teastore-2020:architecture:l39"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service-to-Registry arrow and III-A heartbeat description. Registration and keep-alive share this endpoint pair."
+    },
+    {
+      "kind": "flow",
+      "subject": "Persistence",
+      "object": "Registry",
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l01",
+        "ardoco-teastore-2020:architecture:l04",
+        "ardoco-teastore-2020:architecture:l38",
+        "ardoco-teastore-2020:architecture:l39"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service-to-Registry arrow and III-A heartbeat description. Registration and keep-alive share this endpoint pair."
+    },
+    {
+      "kind": "flow",
+      "subject": "Recommender",
+      "object": "Registry",
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l01",
+        "ardoco-teastore-2020:architecture:l04",
+        "ardoco-teastore-2020:architecture:l38",
+        "ardoco-teastore-2020:architecture:l39"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Fig. 1 service-to-Registry arrow and III-A heartbeat description. Registration and keep-alive share this endpoint pair."
+    },
+    {
+      "kind": "flow",
+      "subject": "Image Provider",
+      "object": "WebUI",
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l02",
+        "ardoco-teastore-2020:architecture:l10"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Author section III-B.2 explicitly describes images returned to WebUI."
+    },
+    {
+      "kind": "flow",
+      "subject": "WebUI",
+      "object": "Image Provider",
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l02",
+        "ardoco-teastore-2020:architecture:l10",
+        "ardoco-teastore-2020:architecture:l11",
+        "ardoco-teastore-2020:architecture:l13"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Author section III-A and Fig. 1 identify WebUI as the querying service. Input lines 2, 11 and 13 support the image request and its identifying data."
+    },
+    {
+      "kind": "flow",
+      "subject": "Persistence",
+      "object": "WebUI",
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l02",
+        "ardoco-teastore-2020:architecture:l04",
+        "ardoco-teastore-2020:architecture:l05"
+      ],
+      "recoverability": "unknown",
+      "reference": "Author section III-A and Fig. 2 identify WebUI as the recipient. Input line 4 names the source of the data but uses a passive construction. Lines 2 and 5 give frontend context without establishing the destination of this transfer."
+    },
+    {
+      "kind": "flow",
+      "subject": "Recommender",
+      "object": "WebUI",
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l02",
+        "ardoco-teastore-2020:architecture:l04",
+        "ardoco-teastore-2020:architecture:l05"
+      ],
+      "recoverability": "unknown",
+      "reference": "Author section III-A and Fig. 2 identify WebUI as the recipient. Input line 4 names the source of the data but uses a passive construction. Lines 2 and 5 give frontend context without establishing the destination of this transfer."
+    },
+    {
+      "kind": "flow",
+      "subject": "Registry",
+      "object": "WebUI",
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l08",
+        "ardoco-teastore-2020:architecture:l09",
+        "ardoco-teastore-2020:architecture:l37"
+      ],
+      "recoverability": "unknown",
+      "reference": "Status page and registry expose matching information, but the prose does not identify the path to the page."
+    },
+    {
+      "kind": "flow",
+      "subject": "WebUI",
+      "object": "Auth",
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l03",
+        "ardoco-teastore-2020:architecture:l18",
+        "ardoco-teastore-2020:architecture:l21"
+      ],
+      "recoverability": "unknown",
+      "reference": "Fig. 2 identifies the caller, while the input leaves the sender of the SessionBlob unnamed."
+    },
+    {
+      "kind": "flow",
+      "subject": "Auth",
+      "object": "WebUI",
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l03",
+        "ardoco-teastore-2020:architecture:l18",
+        "ardoco-teastore-2020:architecture:l21"
+      ],
+      "recoverability": "unknown",
+      "reference": "Fig. 2 returns login status; the prose does not identify the recipient."
+    },
+    {
+      "kind": "flow",
+      "subject": "WebUI",
+      "object": "Recommender",
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l04",
+        "ardoco-teastore-2020:architecture:l29"
+      ],
+      "recoverability": "unknown",
+      "reference": "Fig. 2 identifies request data. The prose lists recommendation inputs without naming their sender."
+    },
+    {
+      "kind": "flow",
+      "subject": "WebUI",
+      "object": "Persistence",
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l04",
+        "ardoco-teastore-2020:architecture:l22",
+        "ardoco-teastore-2020:architecture:l24"
+      ],
+      "recoverability": "unknown",
+      "reference": "Fig. 2 product query. Prose describes retrieval and available endpoints but leaves request content unspecified."
+    },
+    {
+      "kind": "flow",
+      "subject": "Persistence",
+      "object": "Recommender",
+      "evidence_ids": [
+        "ardoco-teastore-2020:architecture:l22",
+        "ardoco-teastore-2020:architecture:l28"
+      ],
+      "recoverability": "unknown",
+      "reference": "III-A identifies an initial order-history transfer, while sentence 28 leaves the source of orders unnamed."
+    },
+    {
+      "kind": "flow",
+      "subject": "Auth",
+      "object": "Persistence",
+      "evidence_ids": [],
+      "recoverability": "unrecoverable",
+      "reference": "Author Fig. 1 and section III-A identify the dependency and the engineered transfer context. The input does not identify this caller-to-Persistence transfer."
+    },
+    {
+      "kind": "flow",
+      "subject": "Image Provider",
+      "object": "Persistence",
+      "evidence_ids": [],
+      "recoverability": "unrecoverable",
+      "reference": "Author Fig. 1 and section III-A identify the dependency and the engineered transfer context. The input does not identify this caller-to-Persistence transfer."
+    },
+    {
+      "kind": "flow",
+      "subject": "Recommender",
+      "object": "Persistence",
+      "evidence_ids": [],
+      "recoverability": "unrecoverable",
+      "reference": "Author Fig. 1 and section III-A identify the dependency and the engineered transfer context. The input does not identify this caller-to-Persistence transfer."
+    }
+  ]
+}

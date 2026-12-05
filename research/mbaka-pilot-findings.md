@@ -19,8 +19,34 @@ The first real API response failed validation on the unary asset format. A share
 
 Review the gold scope, cross-method schema comparability, and how the single-system result is interpreted.
 
-## Code in this PR
+## Held-out outcomes
 
-The first code commit imports the primary pilot implementation from experiment commit `1fb49a7`. The next commit changes only schema row order, matching the recorded flow-first experiment at `048c88a`.
+The frozen primary cohort contains ASSURED, TeaStore and ewolff, with 17 eligible assets and 17 directed flows. It has no recoverable trust boundaries or zone memberships.
 
-Run `python3 -u research/run_mbaka_pilot.py` from a clean checkout with `OPENAI_API_KEY` configured. The runner writes both predictions, API receipts, and scores to `aevs_native_outputs/`. The runner creates that directory and expects it to be absent at startup. It makes billable API requests. The scorer-only gold is read after inference.
+| System | Direct relationship TP / FP / FN | AEVS relationship TP / FP / FN |
+| --- | --- | --- |
+| ASSURED | 0 / 2 / 5 | 0 / 0 / 5 |
+| TeaStore | 2 / 6 / 5 | 0 / 0 / 7 |
+| ewolff | 0 / 2 / 5 | 0 / 0 / 5 |
+| Pooled | 2 / 10 / 15 | 0 / 0 / 17 |
+
+Strict directed micro-F1 was 13.79% for direct and 0.00% for AEVS. All 3 AEVS packets were invalid after anchor truncation, so the scores do not establish comparative extraction quality with valid outputs. Direct asset precision/recall was 12.50%/23.53%. Of 38 distinct direct extras, source review found 30 supported, 5 unknown, 3 unsupported and 0 contradicted. Direct relationship F1 ranged from 0% to 18.18% when leaving one system out.
+
+At the higher AEVS token limit, all 6 calls finished but all 3 packets still failed schema validation. A separate offline check retained 90/113 well-typed rows and found one exact gold flow (2.41% micro-F1). This diagnostic leaves the strict scores intact.
+
+PiggyMetrics is a separate expansion. Primary directed counts were 0/6/3 for direct and 0/0/3 for invalid AEVS. The unblinded review of 32 direct extras found 17 identity matches, 7 supported additions, 4 unknown, 3 unsupported and 1 contradicted. The expansion is excluded from the primary cohort.
+
+| Evidence | Experiment commit | Run ID |
+| --- | --- | --- |
+| Primary held-out cohort | `43282e4` | `87f1032e-fc36-4b64-a03d-37adec373700` |
+| Source adjudication | `d3012ae` | `8f8c9469-d977-46f6-a28d-7f4a983f2b4e` |
+| Token-cap sensitivity | `0dc43bd` | `8d9cf928-67af-43fc-aff0-dc953a017961` |
+| PiggyMetrics expansion | `ce25a52` | `92d4084e-212a-41ad-a9f9-c28818d4570b` |
+
+## Continue the benchmark
+
+Use `python3 -u research/run_mbaka_pilot.py --cohort heldout` with `OPENAI_API_KEY` set and `ARCHITECTURE_PRIVATE_INPUT_DIR` pointing to the frozen prose JSON directory. Use `--cohort expansion-1` for PiggyMetrics or `--cohort dev` for Mbaka. Start in a clean directory with no `aevs_native_outputs/`. The runner makes billable calls and writes per-system outputs and receipts there.
+
+The registry, frozen gold and source reconstruction manifests are under `research/pilot/`. Supply the frozen prose packets through the team's private channel or regenerate from pinned public sources using the manifests. The loader verifies both packet bytes and ordered span digests. The ASSURED manifest points to the pinned reconstruction module and lists its final exclusions. Verbatim held-out prose and raw API responses stay outside this PR. The PR launcher defaults to the original schema ordering. The exploratory flow-first Mbaka run remains available at its experiment commit.
+
+Contextual verification was conditional on a valid AEVS baseline with attributable relation errors. It was not launched in this round.

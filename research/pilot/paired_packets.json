@@ -1,0 +1,62 @@
+{
+  "mbaka-github-v1": {
+    "span_sha256": "610be80a108a7958ddb45d7e89e17b713d0dd933b0f134b280ee3468fc9e376d",
+    "split": "dev",
+    "message_byte_limit": 16000,
+    "scorer_sha256": {
+      "primary": "56b6178d4c470750239276f62192b9d7f2a97e635ab26153a601cb93d2c210a5",
+      "alternate": "934c845190c7af977db054f2a245ba74483b42be08557e0e0d874ae242ac101a",
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+    }
+  },
+  "assured-v2": {
+    "span_sha256": "8129b8c3dcf7b70dac86c5713b793c6d8d4392ea37b7d1e029359f21ba415d4b",
+    "packet_file_sha256": "bfd6189725ccde1f1145a5b94b231ea9e6d41b36e8c032de1c698b8fcdf42f31",
+    "topology_group": "assured-embedded-update",
+    "split": "heldout",
+    "message_byte_limit": 80000,
+    "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+    "scorer_sha256": {
+      "primary": "c0f7ef9c3363b2372ba69ea616e8b77357ad5a94ff12215eac43e2565563c5c7",
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+    }
+  },
+  "ardoco-teastore-2020": {
+    "span_sha256": "4e6a38d102ce657eb651655aa1d46528e23a63631ebc5e00384b1601c62cadf2",
+    "packet_file_sha256": "f8e94d4f848e093973e1ccdf48286e0314dacb46bc4f7ed8c0c425918450bbc0",
+    "topology_group": "teastore-retail-microservices",
+    "split": "heldout",
+    "message_byte_limit": 80000,
+    "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+    "scorer_sha256": {
+      "primary": "7c7bc530655c97b141c7fe48f1ca8fda28ad1ed5b2c23b862633526237193471",
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+    }
+  },
+  "microsecend-ewolff": {
+    "span_sha256": "169789deffc42d45d503e5922a9623333fec27cc388686acc673ba85883d3d67",
+    "packet_file_sha256": "49c3ff1eb6a3d52d7d5d9fe5de974f5ed40bf9e31b95fd0723e4225e103a9e77",
+    "topology_group": "ewolff-order-catalog-customer",
+    "split": "heldout",
+    "message_byte_limit": 80000,
+    "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+    "scorer_sha256": {
+      "primary": "f056f1ec5381de46e46214664feeb16b95c05c28753053b8efa0660e043ea34f",
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+    }
+  },
+  "microsecend-piggymetrics": {
+    "span_sha256": "cb1dd4b15e0147a68aaadc17456a405e85c682919b802fa771b94eb1ae8755d0",
+    "packet_file_sha256": "665125ad31095e245f448a0d3154cab4f7290389b54f153be959b3f4069a6059",
+    "topology_group": "piggymetrics-finance-services",
+    "split": "heldout",
+    "cohort": "expansion-1",
+    "message_byte_limit": 80000,
+    "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+    "scorer_sha256": {
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4",
+      "primary": "f665918cd61b1500b2ae7380aab5005aa729f21d3bdc2a1d6d104ff77ee2e70a",
+      "alternate": "b8725ed20743af88e860c29f6cb93a222682f38080df62cf36146a17375ae398"
+    }
+  }
+}

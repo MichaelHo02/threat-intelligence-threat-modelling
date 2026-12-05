@@ -1,0 +1,129 @@
+{
+  "repository": "https://github.com/ArDoCo/Benchmark",
+  "revision": "e60ddb2676358048131178c925e86a5b33ec38f2",
+  "scope": "Screening candidates for independently annotated, held-out prose-to-architecture evaluation. The input is every line of the released architecture text. PCM assembly connectors, repository signatures, service behavior, trace links and unmentioned model elements are reference-side only. A connector establishes an interface dependency. A scored flow also requires a source-supported transfer in the stated direction.",
+  "span_id_rule": "Use <document_id>:architecture:l<line>, with the one-based source line padded to two digits.",
+  "systems": [
+    {
+      "document_id": "ardoco-teastore-2020",
+      "topology_group": "teastore-retail-microservices",
+      "text_file": "teastore/text_2020/teastore.txt",
+      "text_sha256": "330fad097a3f64d2641ea2bc6db54b63b9d050c806d4c7c38feaa853ac9c5fcd",
+      "provenance_file": "teastore/text_2020/README.md",
+      "text_reuse": "ArDoCo identifies its adapted Services wiki text as Apache-2.0.",
+      "reference_files": {
+        "teastore/model_2020/pcm/teastore.system": "5632cecf6883b9b4c02beb42314c1b7c810d1a6b1910e02aa5955384bcdc9c8c",
+        "teastore/model_2020/pcm/teastore.repository": "a9dca17401189c499639be761c7084a13cab2d68d5ef7500521e243b8abe8f10",
+        "teastore/goldstandards/goldstandard_sad_2020-sam_2020.csv": "981a29f87dedf98b7d65e59a79acdbae35082c934dd3cf2b85383c75ef567cc0",
+        "teastore/goldstandards/goldstandard_sad_2020-sam_2020_UME.csv": "e50f905c991620bf96caa09a9cc55b3a1d1368eda5ac66e4cee67df457d875f9"
+      },
+      "inventory": {
+        "prose_lines": 43,
+        "trace_links": 27,
+        "trace_linked_components": 6,
+        "unmentioned_components": 5,
+        "assembly_contexts": 6,
+        "assembly_dependencies": 6,
+        "provided_role_delegations": 2
+      },
+      "recoverable_candidate_counts": {"asset": 6, "boundary": 0, "membership": 0, "flow": 0},
+      "assembly_dependencies_without_joint_flow_support": 6,
+      "author_reference": {
+        "doi": "10.1109/MASCOTS.2018.00030",
+        "diagram": "teastore/text_2020/Overview.jpg",
+        "diagram_sha256": "93679b72a0960dbaf8091013da40c63ce1d9279a4cdeb6f9f45e60c70309fcc4"
+      },
+      "annotation": {
+        "span_sha256": "4e6a38d102ce657eb651655aa1d46528e23a63631ebc5e00384b1601c62cadf2",
+        "packet_file_sha256": "f8e94d4f848e093973e1ccdf48286e0314dacb46bc4f7ed8c0c425918450bbc0",
+        "span_count": 43,
+        "reference_identity_correspondence": {"Auth service": "Auth", "Authentication": "Auth", "Image Provider service": "Image Provider", "Image-Provider": "Image Provider", "ImageProvider": "Image Provider", "Persistence Provider": "Persistence", "Persistence service": "Persistence", "PersistenceProvider": "Persistence", "Recommender service": "Recommender", "Registry instance": "Registry", "WebUI service": "WebUI", "WebUi": "WebUI", "persistence provider": "Persistence", "registry": "Registry"},
+        "prediction_aliases": "research/pilot/scorer_gold/mbaka-github-v1-dev-aliases.json",
+        "reference": "research/pilot/scorer_gold/ardoco-teastore-2020-heldout-primary.json",
+        "scorer_sha256": {
+          "primary": "7c7bc530655c97b141c7fe48f1ca8fda28ad1ed5b2c23b862633526237193471",
+          "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+        },
+        "recoverable_counts": {
+          "asset": 6,
+          "boundary": 0,
+          "membership": 0,
+          "flow": 7
+        },
+        "unknown_flows": 8,
+        "diagram_only_flows": 3
+      },
+      "decision": "Exclude the PCM pairing from directed scoring. The authors’ service-level model supplies an independent reference with seven jointly supported transfers, recorded in the annotation above. Five linked assets are instantiated in this system assembly, with ImageProvider present only in the component repository. The image delivery in lines 2, 7 and 10 has no matching system connector. Lines 37–40 describe service discovery, registration and heartbeats. The Registry connectors model order and recommendation operations, with no matching registration or heartbeat method. The PCM order routing and WebUI-to-Registry calls cannot supply missing prose endpoints."
+    },
+    {
+      "document_id": "ardoco-mediastore-2016",
+      "topology_group": "mediastore-audio-content-service",
+      "text_file": "mediastore/text_2016/mediastore.txt",
+      "text_sha256": "145644910abba683948df82a66c5bf809d00f3bff2a1275977ec5808a3cb31d3",
+      "provenance_file": "mediastore/text_2016/README.md",
+      "text_reuse": "ArDoCo limits its repository license to models and gold standards. The excerpt README attributes the text to The Palladio Approach. The publisher lists the 2016 book and a reprint permissions process. A license for redistributing these 37 sentences was not located. The public handoff contains reconstruction metadata and original annotations. Enrollment for external inference remains pending a separate use decision.",
+      "reuse_sources": [
+        "https://github.com/ArDoCo/Benchmark/blob/e60ddb2676358048131178c925e86a5b33ec38f2/README.md",
+        "https://github.com/ArDoCo/Benchmark/blob/e60ddb2676358048131178c925e86a5b33ec38f2/mediastore/text_2016/README.md",
+        "https://mitpress.mit.edu/9780262034760/modeling-and-simulating-software-architectures/",
+        "https://mitpress.mit.edu/rights-permissions/"
+      ],
+      "alternative_source": {
+        "author": "Axel Busch",
+        "document": "Quality-driven Reuse of Model-based Software Architecture Elements",
+        "publication": "https://publikationen.bibliothek.kit.edu/1000096543",
+        "author_copy": "https://publikationen.bibliothek.kit.edu/1000096543/36113429",
+        "license_on_document": "CC BY-SA 4.0",
+        "reference": "Section 2.2 and Figure 2.3 describe a Media Store variant with 11 components. The 2016 assembly contains 10.",
+        "decision": "Replacement candidate in the same topology family. Its own full-document input, figures and independent annotations would need review before enrollment."
+      },
+      "reference_files": {
+        "mediastore/model_2016/pcm/ms_base.system": "05457f04787c37c10624bb6e50399be7adc21a17057adff324255489b4b5ee80",
+        "mediastore/model_2016/pcm/ms.repository": "16a7c6f85fbc20b672789fda8dcb61c3d22e4759d5aa1d50350b5b437151b259",
+        "mediastore/goldstandards/goldstandard_sad_2016-sam_2016.csv": "e2c007e7e00aa81d767125817f2f3f6f68d0ef43db89aac79766b17261de0512",
+        "mediastore/goldstandards/goldstandard_sad_2016-sam_2016_UME.csv": "3df2b0d63fe92998cdf81225bc2e0e9bb7108007990bf5aef24d473463ff3917",
+        "mediastore/model_2016/pcm/ms_base_usage_all.usagemodel": "100eab72cd83d55f6bde177ee05b536e3f0bddfdb65cf1afe5318709cfa742c6"
+      },
+      "inventory": {
+        "prose_lines": 37,
+        "trace_links": 31,
+        "trace_linked_components": 10,
+        "unmentioned_components": 4,
+        "assembly_contexts": 10,
+        "assembly_dependencies": 11,
+        "provided_role_delegations": 1
+      },
+      "recoverable_candidate_counts": {"asset": 10, "boundary": 0, "membership": 0, "flow": 6},
+      "annotation": {
+        "span_sha256": "b23aea2e054bdb8620b54d83c7693c358da007e2107fead3538eb1d2289f9bf4",
+        "packet_file_sha256": "3eea35045af70d7427b650591cd202130863fa592645a7b698d1a7d0614b671c",
+        "span_count": 37,
+        "reference": "research/pilot/scorer_gold/ardoco-mediastore-2016-heldout-primary.json",
+        "decision": "Reconciled assembly inventory. Reuse scope and enrollment remain pending.",
+        "recoverable_counts": {
+          "asset": 10,
+          "boundary": 0,
+          "membership": 0,
+          "flow": 4
+        },
+        "unknown_flows": 3,
+        "reference_identity_correspondence": {"AudioAccess": "MediaAccess", "DB": "Database", "FileStorage": "DataStorage", "Reencoding": "ReEncoder"},
+        "prediction_aliases": "research/pilot/scorer_gold/mbaka-github-v1-dev-aliases.json",
+        "scorer_sha256": {
+          "primary": "abcde07e70d049cb33c32033110a0463a1f71f8c30b22918055778ae032b1589",
+          "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+        }
+      },
+      "assembly_dependencies_without_joint_flow_support": 6,
+      "decision": "Advance to independent annotation for the architecture slice. The counts are conservative candidates and exclude unmatched descriptions and caller/provider edges with no jointly supported direction and payload. Prose describes a persistence tier, without establishing a trust boundary or security-zone membership. The original prose reuse scope and independent full reference remain pending before enrollment.",
+      "candidate_flows": [
+        {"subject": "MediaAccess", "object": "DB", "prose_lines": [25, 27, 34], "pcm_connector_id": "_bdWusLg3EeSNPorBlo7x9g", "model_support": "The connector routes the query call to DB. The original trace links tie AudioAccess at line 25 to MediaAccess. No DB return is scored from the void interface."},
+        {"subject": "UserDBAdapter", "object": "DB", "prose_lines": [12, 29, 30, 31], "pcm_connector_id": "_btcZILg3EeSNPorBlo7x9g", "model_support": "The connector and addUser/getUserData service behavior call query on DB. No return is scored from the void interface."},
+        {"subject": "MediaAccess", "object": "FileStorage", "prose_lines": [26, 33, 36], "pcm_connector_id": "_3zCRMLg_EeSNPorBlo7x9g", "model_support": "storeFile takes FileContent. The upload service behavior passes the file argument."},
+        {"subject": "FileStorage", "object": "MediaAccess", "prose_lines": [33, 34, 35], "pcm_connector_id": "_3zCRMLg_EeSNPorBlo7x9g", "model_support": "getFiles returns FileContent. The MediaAccess download behavior consumes the return."},
+        {"subject": "Reencoding", "object": "TagWatermarking", "prose_lines": [14, 15, 16, 20], "pcm_connector_id": "_JR9IcL3NEeSvHZ5kF_aE4g", "model_support": "TagWatermarking calls Reencoding.download and uses the returned data's byte size. Prose describes the re-encoded audio going to watermarking."},
+        {"subject": "TagWatermarking", "object": "MediaManagement", "prose_lines": [16, 17], "pcm_connector_id": "_OW2lsL3NEeSvHZ5kF_aE4g", "model_support": "MediaManagement calls TagWatermarking.download and consumes its return. Prose identifies the returned watermarked audio."}
+      ]
+    }
+  ]
+}

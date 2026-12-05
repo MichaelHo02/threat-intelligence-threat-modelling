@@ -1,5 +1,9 @@
 """Build an inference payload from independently approved public prose spans."""
 
+import hashlib
+import json
+from pathlib import Path
+
 from architecture_split_freeze import fingerprint
 
 
@@ -25,3 +29,12 @@ def approved_public_input(spans, *, approved_sha256):
     if fingerprint(spans) != approved_sha256:
         raise ValueError("Packet differs from the approved public prose")
     return {"evidence": [span.copy() for span in spans]}
+
+def load_public_packet(document, *, folder, span_sha256, packet_file_sha256=None):
+    data = (Path(folder) / f"{document}.json").read_bytes()
+    if packet_file_sha256 is not None and hashlib.sha256(data).hexdigest() != packet_file_sha256:
+        raise ValueError("Local packet file differs from the frozen source manifest")
+    packet = json.loads(data)
+    if not isinstance(packet, dict) or set(packet) != {"document_id", "spans"} or packet["document_id"] != document:
+        raise ValueError("Unexpected input packet")
+    return approved_public_input(packet["spans"], approved_sha256=span_sha256)["evidence"]
