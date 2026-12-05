@@ -35,6 +35,38 @@ def request(path, payload=None):
         conn.close()
 
 
+def adapt_claim_shape(model_output):
+    """Copy field-shaped triples to the scorer schema without editing values."""
+    rows = model_output.get("claims")
+    if not isinstance(rows, list):
+        raise ValueError("Model output claims must be a list")
+    claims = []
+    field_rows = 0
+    malformed = 0
+    for row in rows:
+        if not isinstance(row, dict):
+            malformed += 1
+            continue
+        if "fact" in row:
+            fact = row["fact"]
+        elif all(key in row for key in ("subject", "relation", "object")):
+            fact = [row["subject"], row["relation"], row["object"]]
+            field_rows += 1
+        else:
+            malformed += 1
+            continue
+        if not isinstance(fact, list) or len(fact) != 3 or not all(
+            isinstance(value, str) and value.strip() for value in fact
+        ):
+            malformed += 1
+            continue
+        claims.append({"fact": fact, "citation": row.get("citation")})
+    return {"claims": claims}, {
+        "input_rows": len(rows), "adapted_rows": len(claims),
+        "field_shape_rows": field_rows, "malformed_rows": malformed,
+    }
+
+
 def run():
     try:
         request("/api/tags")
@@ -82,10 +114,19 @@ def run_packets():
         elapsed = time.monotonic() - start
         (directory / "raw.json").write_bytes(body)
         response = json.loads(body)
+        model_output = json.loads(response["response"])
+        (directory / "model_claims.json").write_text(
+            json.dumps(model_output, indent=2), encoding="utf-8")
+        normalized, shape_stats = adapt_claim_shape(model_output)
+        (directory / "normalization.json").write_text(
+            json.dumps(shape_stats, indent=2), encoding="utf-8")
+        if shape_stats["malformed_rows"]:
+            raise ValueError(f"Could not adapt {shape_stats['malformed_rows']} claim rows")
         claims = directory / "claims.json"
-        claims.write_text(response["response"], encoding="utf-8")
+        claims.write_text(json.dumps(normalized, indent=2), encoding="utf-8")
         score = score_response(PILOT / "packets" / (name + ".json"),
                                PILOT / "independent_reference_labels.json", claims)
+        score["normalization"] = shape_stats
         score["seconds"] = elapsed
         (directory / "score.json").write_text(json.dumps(score, indent=2))
         print(name, json.dumps(score))
