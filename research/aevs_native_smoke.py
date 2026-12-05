@@ -188,42 +188,34 @@ def worker():
 
 
 def main():
-    """Score annotation agreement after inference, with no access to an API."""
-    run = "3263dcc8-10f2-48d8-a7e2-f92f2828cfa7"
-    results = SOURCE.parents[2] / run / "repo/aevs_native_outputs"
-    totals = {arm: Counter() for arm in ("direct", "aevs", "verified")}
+    from architecture_native_facts import typed_fact
     systems = {}
+    totals = Counter()
     for doc, cfg in json.loads((ROOT / "pilot/paired_packets.json").read_text()).items():
         if cfg["split"] != "heldout":
             continue
-        spans, direct, native, _ = load_case(doc, cfg)
-        known = {span["id"] for span in spans}
+        _, _, native, scores = load_case(doc, cfg)
         aliases, refs = frozen_references(doc, cfg)
-        gold = {key(row, {}): set(row["evidence_ids"]) for row in refs["primary"]["facts"]
-                if row["recoverability"] == "recoverable" and row["kind"] in RELATIONSHIPS}
-        if any(not evidence or evidence - known for evidence in gold.values()):
-            raise ValueError("Eligible relationship has missing or unresolved reference evidence")
-        verified = json.loads((results / doc / "verified_facts.json").read_text())
-        scores = json.loads((results / doc / "paired_scores.json").read_text())
-        systems[doc] = {}
-        for arm, output in {"direct": direct, "aevs": native, "verified": verified}.items():
-            matched = {}
-            for row in output["facts"]:
-                fact = key(row, aliases)
-                if fact in gold:
-                    matched.setdefault(fact, []).append(set(row["evidence_ids"]))
-            metrics = {"eligible": len(gold), "exact": len(matched), "any_span": 0, "all_spans": 0}
-            for fact, citations in matched.items():
-                metrics["any_span"] += any(ids & gold[fact] for ids in citations)
-                metrics["all_spans"] += any(gold[fact] <= ids for ids in citations)
-            rel = scores[arm]["primary"]["relationships"]
-            if (metrics["exact"], len(gold)) != (rel["tp"], rel["tp"] + rel["fn"]):
-                raise ValueError("Evidence evaluation did not reproduce frozen relationship counts")
-            systems[doc][arm] = metrics
-            totals[arm].update(metrics)
-    print(json.dumps({"systems": systems, "pooled": totals, "source_run": run, "api_calls": 0}, indent=2))
-    print("::orx::", json.dumps({"phase":"bundle","step":len(systems),"of":len(systems),
-                                 "unit":"systems","m":{"systems_finished":len(systems)}}))
+        gold = {key(r, {}) for r in refs["primary"]["facts"]
+                if r["recoverability"] == "recoverable" and r["kind"] in RELATIONSHIPS}
+        receipt, = [json.loads(line) for line in (SOURCE / doc / "calls.jsonl").read_text().splitlines()]
+        if (receipt["model"], receipt["stage"], receipt["finish"], receipt["document_id"]) != (MODEL, "extract", "stop", doc):
+            raise ValueError("Unexpected extraction receipt")
+        raw = [typed_fact(row, []) for row in json.loads(receipt["content"])["triplets"]]
+        before, after = [{key(row, aliases) for row in facts if row["kind"] in RELATIONSHIPS}
+                         for facts in (raw, native["facts"])]
+        raw_hits, final_hits = gold & before, gold & after
+        score = scores["aevs"]["primary"]["relationships"]
+        if (len(final_hits), len(after-gold), len(gold-final_hits)) != (score["tp"], score["fp"], score["fn"]):
+            raise ValueError("Final directed keys do not reproduce the frozen score")
+        counts = dict(eligible=len(gold), raw_distinct_directed=len(before), final_distinct_directed=len(after),
+                      present_both=len(raw_hits & final_hits), lost=len(raw_hits-final_hits),
+                      gained=len(final_hits-raw_hits), absent_both=len(gold-(before|after)))
+        systems[doc] = counts
+        totals.update(counts)
+    print(json.dumps({"source_run":PARENT, "systems":systems, "totals":totals, "new_calls":0}, indent=2))
+    print("::orx::", json.dumps({"phase":"bundle","step":len(systems),"of":len(systems),"unit":"systems",
+                                 "m":{"systems_finished":len(systems)}}))
 
 
 if __name__ == "__main__":
