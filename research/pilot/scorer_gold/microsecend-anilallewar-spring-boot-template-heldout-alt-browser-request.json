@@ -1,0 +1,463 @@
+{
+  "document_id": "microsecend-anilallewar-spring-boot-template",
+  "split": "heldout",
+  "topology_group": "anilallewar-spring-boot-task-comments",
+  "review": {
+    "status": "Independently reviewed before inference",
+    "board_posts": [
+      946,
+      951,
+      955
+    ],
+    "exposure": "Reviewers saw preliminary labels or aggregate counts and no model outputs.",
+    "agreement": "12 assets and 13 directed transfers. Eight transfers share the Config Server pattern, including seven clients with repeated wording.",
+    "disagreement": "The UI URL and gateway redirect establish a return to the browser. They leave the immediate recipient of the browser request implicit. Cobalt labels that direction unknown. Quartz includes it in a pre-inference sensitivity."
+  },
+  "scope": "Nine service READMEs linked by the root README plus the root itself. Evidence IDs name immutable source lines. Recoverability requires a named transfer and compatible DFD direction. Operational configuration or code content stays reference-side. No trust boundary or membership is stated in the reviewed prose.",
+  "reference": {
+    "url": "https://raw.githubusercontent.com/tuhh-softsec/microSecEnD/63653e09177b6d757eada4521f8bace8a8c20766/dataset/anilallewar_microservices-basics-spring-boot/anilallewar_microservices-basics-spring-boot.txt",
+    "sha256": "8edd5f94bd1c23c2191b66f258e9104a24d7e67d542adea4e6c902a3078876b6"
+  },
+  "facts": [
+    {
+      "kind": "asset",
+      "subject": "github_repository",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:auth-server:l011",
+        "microsecend-anilallewar-spring-boot-template:auth-server:l012"
+      ],
+      "recoverability": "recoverable",
+      "reference": "External GitHub configuration repository."
+    },
+    {
+      "kind": "asset",
+      "subject": "configserver",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:root:l034"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Config Server."
+    },
+    {
+      "kind": "asset",
+      "subject": "webservice_registry",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:root:l035"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Eureka service registry."
+    },
+    {
+      "kind": "asset",
+      "subject": "zipkin_tracing",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:root:l042",
+        "microsecend-anilallewar-spring-boot-template:zipkin-server:l003"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Zipkin tracing service."
+    },
+    {
+      "kind": "asset",
+      "subject": "auth_server",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:root:l036"
+      ],
+      "recoverability": "recoverable",
+      "reference": "OAuth authorization service."
+    },
+    {
+      "kind": "asset",
+      "subject": "mysqldb",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:auth-server:l013"
+      ],
+      "recoverability": "recoverable",
+      "reference": "MySQL stores the authentication schema."
+    },
+    {
+      "kind": "asset",
+      "subject": "web_portal",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:root:l041"
+      ],
+      "recoverability": "recoverable",
+      "reference": "User-facing web portal."
+    },
+    {
+      "kind": "asset",
+      "subject": "user_webservice",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:root:l037",
+        "microsecend-anilallewar-spring-boot-template:user-webservice:l003"
+      ],
+      "recoverability": "recoverable",
+      "reference": "User service, separate from the external actor."
+    },
+    {
+      "kind": "asset",
+      "subject": "comments_webservice",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:root:l039",
+        "microsecend-anilallewar-spring-boot-template:comments-webservice:l003"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Comments service."
+    },
+    {
+      "kind": "asset",
+      "subject": "task_webservice",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:root:l038",
+        "microsecend-anilallewar-spring-boot-template:task-webservice:l003"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Task service."
+    },
+    {
+      "kind": "asset",
+      "subject": "api_gateway",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:root:l040",
+        "microsecend-anilallewar-spring-boot-template:api-gateway:l003"
+      ],
+      "recoverability": "recoverable",
+      "reference": "API gateway."
+    },
+    {
+      "kind": "asset",
+      "subject": "user",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:root:l094",
+        "microsecend-anilallewar-spring-boot-template:root:l100"
+      ],
+      "recoverability": "recoverable",
+      "reference": "External user operating the web UI."
+    },
+    {
+      "kind": "flow",
+      "subject": "github_repository",
+      "object": "configserver",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:config-server:l003",
+        "microsecend-anilallewar-spring-boot-template:auth-server:l011",
+        "microsecend-anilallewar-spring-boot-template:auth-server:l012"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Config Server loads external configuration. In the documented Auth setup the source is its GitHub configuration repository."
+    },
+    {
+      "kind": "flow",
+      "subject": "configserver",
+      "object": "webservice_registry",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:config-server:l003",
+        "microsecend-anilallewar-spring-boot-template:webservice-registry:l010"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Config Server supplies external configuration. The named client's README states where it pulls that configuration."
+    },
+    {
+      "kind": "flow",
+      "subject": "configserver",
+      "object": "zipkin_tracing",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:config-server:l003",
+        "microsecend-anilallewar-spring-boot-template:zipkin-server:l010"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Config Server supplies external configuration. The named client's README states where it pulls that configuration."
+    },
+    {
+      "kind": "flow",
+      "subject": "configserver",
+      "object": "auth_server",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:config-server:l003",
+        "microsecend-anilallewar-spring-boot-template:auth-server:l045"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Config Server supplies external configuration. The named client's README states where it pulls that configuration."
+    },
+    {
+      "kind": "flow",
+      "subject": "mysqldb",
+      "object": "auth_server",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:auth-server:l013"
+      ],
+      "recoverability": "unknown",
+      "reference": "The schema is stored in MySQL. The prose leaves the deployed response payload and direction unspecified."
+    },
+    {
+      "kind": "flow",
+      "subject": "auth_server",
+      "object": "webservice_registry",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:auth-server:l046",
+        "microsecend-anilallewar-spring-boot-template:webservice-registry:l005"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Auth is explicitly registered with Eureka, which receives client metadata."
+    },
+    {
+      "kind": "flow",
+      "subject": "web_portal",
+      "object": "webservice_registry",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:web-portal:l014"
+      ],
+      "recoverability": "unknown",
+      "reference": "This prerequisite refers to Auth registration, leaving the Web Portal sender unspecified."
+    },
+    {
+      "kind": "flow",
+      "subject": "configserver",
+      "object": "web_portal",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:config-server:l003",
+        "microsecend-anilallewar-spring-boot-template:web-portal:l013"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Config Server supplies external configuration. The named client's README states where it pulls that configuration."
+    },
+    {
+      "kind": "flow",
+      "subject": "user_webservice",
+      "object": "zipkin_tracing",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:zipkin-server:l005"
+      ],
+      "recoverability": "unknown",
+      "reference": "Trace delivery is conditional on enabling instrumentation. The prose leaves this service's participation unspecified."
+    },
+    {
+      "kind": "flow",
+      "subject": "configserver",
+      "object": "user_webservice",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:config-server:l003",
+        "microsecend-anilallewar-spring-boot-template:user-webservice:l016"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Config Server supplies external configuration. The named client's README states where it pulls that configuration."
+    },
+    {
+      "kind": "flow",
+      "subject": "user_webservice",
+      "object": "webservice_registry",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:user-webservice:l009"
+      ],
+      "recoverability": "unknown",
+      "reference": "This prerequisite refers to Auth registration, leaving the User service sender unspecified."
+    },
+    {
+      "kind": "flow",
+      "subject": "auth_server",
+      "object": "user_webservice",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:api-gateway:l007",
+        "microsecend-anilallewar-spring-boot-template:auth-server:l006"
+      ],
+      "recoverability": "unknown",
+      "reference": "The described token relay goes through the gateway. The prose leaves direct Auth-to-User transfer unspecified."
+    },
+    {
+      "kind": "flow",
+      "subject": "comments_webservice",
+      "object": "zipkin_tracing",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:zipkin-server:l005"
+      ],
+      "recoverability": "unknown",
+      "reference": "Trace delivery is conditional on enabling instrumentation. The prose leaves this service's participation unspecified."
+    },
+    {
+      "kind": "flow",
+      "subject": "configserver",
+      "object": "comments_webservice",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:config-server:l003",
+        "microsecend-anilallewar-spring-boot-template:comments-webservice:l010"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Config Server supplies external configuration. The named client's README states where it pulls that configuration."
+    },
+    {
+      "kind": "flow",
+      "subject": "comments_webservice",
+      "object": "webservice_registry",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:comments-webservice:l011"
+      ],
+      "recoverability": "unknown",
+      "reference": "This prerequisite refers to Auth registration, leaving the Comments sender unspecified."
+    },
+    {
+      "kind": "flow",
+      "subject": "task_webservice",
+      "object": "zipkin_tracing",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:zipkin-server:l005"
+      ],
+      "recoverability": "unknown",
+      "reference": "Trace delivery is conditional on enabling instrumentation. The prose leaves this service's participation unspecified."
+    },
+    {
+      "kind": "flow",
+      "subject": "configserver",
+      "object": "task_webservice",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:config-server:l003",
+        "microsecend-anilallewar-spring-boot-template:task-webservice:l010"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Config Server supplies external configuration. The named client's README states where it pulls that configuration."
+    },
+    {
+      "kind": "flow",
+      "subject": "auth_server",
+      "object": "task_webservice",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:api-gateway:l007",
+        "microsecend-anilallewar-spring-boot-template:auth-server:l006"
+      ],
+      "recoverability": "unknown",
+      "reference": "The described token relay goes through the gateway. The prose leaves direct Auth-to-Task transfer unspecified."
+    },
+    {
+      "kind": "flow",
+      "subject": "task_webservice",
+      "object": "webservice_registry",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:task-webservice:l011"
+      ],
+      "recoverability": "unknown",
+      "reference": "This prerequisite refers to Auth registration, leaving the Task sender unspecified."
+    },
+    {
+      "kind": "flow",
+      "subject": "task_webservice",
+      "object": "web_portal",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:web-portal:l003",
+        "microsecend-anilallewar-spring-boot-template:task-webservice:l003",
+        "microsecend-anilallewar-spring-boot-template:api-gateway:l005"
+      ],
+      "recoverability": "unknown",
+      "reference": "A user-facing UI and Task endpoints are described. The immediate sender-to-receiver path is unclear."
+    },
+    {
+      "kind": "flow",
+      "subject": "task_webservice",
+      "object": "comments_webservice",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:comments-webservice:l003",
+        "microsecend-anilallewar-spring-boot-template:comments-webservice:l005",
+        "microsecend-anilallewar-spring-boot-template:task-webservice:l005"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Task sends a request with the user token to the Comments REST service to retrieve comments for a task."
+    },
+    {
+      "kind": "flow",
+      "subject": "api_gateway",
+      "object": "user",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:root:l094",
+        "microsecend-anilallewar-spring-boot-template:root:l096"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Gateway redirects the user agent to the OAuth login page."
+    },
+    {
+      "kind": "flow",
+      "subject": "user",
+      "object": "api_gateway",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:root:l094",
+        "microsecend-anilallewar-spring-boot-template:root:l096"
+      ],
+      "recoverability": "recoverable",
+      "reference": "The UI access and ensuing gateway redirect support a browser-to-gateway reading if the gateway is taken to be the immediate request recipient."
+    },
+    {
+      "kind": "flow",
+      "subject": "configserver",
+      "object": "api_gateway",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:config-server:l003",
+        "microsecend-anilallewar-spring-boot-template:api-gateway:l012"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Config Server supplies external configuration. The named client's README states where it pulls that configuration."
+    },
+    {
+      "kind": "flow",
+      "subject": "webservice_registry",
+      "object": "api_gateway",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:api-gateway:l013",
+        "microsecend-anilallewar-spring-boot-template:webservice-registry:l003"
+      ],
+      "recoverability": "unknown",
+      "reference": "Discovery is general and the gateway prerequisite names Auth as the registrant. The specific registry response to Gateway is not established."
+    },
+    {
+      "kind": "flow",
+      "subject": "api_gateway",
+      "object": "zipkin_tracing",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:zipkin-server:l005"
+      ],
+      "recoverability": "unknown",
+      "reference": "Trace delivery is conditional on enabling instrumentation. The prose leaves this service's participation unspecified."
+    },
+    {
+      "kind": "flow",
+      "subject": "auth_server",
+      "object": "api_gateway",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:api-gateway:l007"
+      ],
+      "recoverability": "unknown",
+      "reference": "The gateway invokes Auth and relays a token after authentication. The text leaves the immediate token delivery path ambiguous."
+    },
+    {
+      "kind": "flow",
+      "subject": "api_gateway",
+      "object": "user_webservice",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:api-gateway:l005"
+      ],
+      "recoverability": "recoverable",
+      "reference": "Gateway proxies the User service route."
+    },
+    {
+      "kind": "flow",
+      "subject": "api_gateway",
+      "object": "task_webservice",
+      "evidence_ids": [
+        "microsecend-anilallewar-spring-boot-template:root:l040",
+        "microsecend-anilallewar-spring-boot-template:api-gateway:l005",
+        "microsecend-anilallewar-spring-boot-template:task-webservice:l003"
+      ],
+      "recoverability": "unknown",
+      "reference": "The overview gives a generic proxy role. Unlike User, the Task target is not named in the route prose."
+    }
+  ],
+  "span_sha256": "5677169a8f727833dea0b74237034297e876d9158d97a470b77df60f838d7e33"
+}

@@ -123,5 +123,19 @@
       "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
     },
     "cohort": "expansion-6"
+  },
+  "microsecend-anilallewar-spring-boot-template": {
+    "span_sha256": "5677169a8f727833dea0b74237034297e876d9158d97a470b77df60f838d7e33",
+    "packet_file_sha256": "6a0df260cb0660e433709b7f9bb2efde7879c931cb7cb47b5b3a8e52ea934d20",
+    "topology_group": "anilallewar-spring-boot-task-comments",
+    "split": "heldout",
+    "message_byte_limit": 80000,
+    "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+    "scorer_sha256": {
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4",
+      "primary": "48c8107c3908239112d417899c1595c4c5a4eaae1044b6ed1e725346b5dbd820",
+      "alt-browser-request": "cc53949d9ec504a2310e1a4f24c202bbd32bf11d8ea517120ad7ca8f58c2e12e"
+    },
+    "cohort": "expansion-7"
   }
 }
