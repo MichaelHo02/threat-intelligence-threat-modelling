@@ -28,7 +28,32 @@
       },
       "recoverable_candidate_counts": {"asset": 6, "boundary": 0, "membership": 0, "flow": 0},
       "assembly_dependencies_without_joint_flow_support": 6,
-      "decision": "Exclude this particular prose and PCM pairing from directed held-out scoring. Asset correspondence remains useful. Five linked assets are instantiated in this system assembly, with ImageProvider present only in the component repository. The image delivery in lines 2, 7 and 10 has no matching system connector. Lines 37–40 describe service discovery, registration and heartbeats. The Registry connectors model order and recommendation operations, with no matching registration or heartbeat method. The PCM order routing and WebUI-to-Registry calls cannot supply missing prose endpoints."
+      "author_reference": {
+        "doi": "10.1109/MASCOTS.2018.00030",
+        "diagram": "teastore/text_2020/Overview.jpg",
+        "diagram_sha256": "93679b72a0960dbaf8091013da40c63ce1d9279a4cdeb6f9f45e60c70309fcc4"
+      },
+      "annotation": {
+        "span_sha256": "4e6a38d102ce657eb651655aa1d46528e23a63631ebc5e00384b1601c62cadf2",
+        "packet_file_sha256": "f8e94d4f848e093973e1ccdf48286e0314dacb46bc4f7ed8c0c425918450bbc0",
+        "span_count": 43,
+        "reference_identity_correspondence": {"Auth service": "Auth", "Authentication": "Auth", "Image Provider service": "Image Provider", "Image-Provider": "Image Provider", "ImageProvider": "Image Provider", "Persistence Provider": "Persistence", "Persistence service": "Persistence", "PersistenceProvider": "Persistence", "Recommender service": "Recommender", "Registry instance": "Registry", "WebUI service": "WebUI", "WebUi": "WebUI", "persistence provider": "Persistence", "registry": "Registry"},
+        "prediction_aliases": "research/pilot/scorer_gold/mbaka-github-v1-dev-aliases.json",
+        "reference": "research/pilot/scorer_gold/ardoco-teastore-2020-heldout-primary.json",
+        "scorer_sha256": {
+          "primary": "7c7bc530655c97b141c7fe48f1ca8fda28ad1ed5b2c23b862633526237193471",
+          "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+        },
+        "recoverable_counts": {
+          "asset": 6,
+          "boundary": 0,
+          "membership": 0,
+          "flow": 7
+        },
+        "unknown_flows": 8,
+        "diagram_only_flows": 3
+      },
+      "decision": "Exclude the PCM pairing from directed scoring. The authors’ service-level model supplies an independent reference with seven jointly supported transfers, recorded in the annotation above. Five linked assets are instantiated in this system assembly, with ImageProvider present only in the component repository. The image delivery in lines 2, 7 and 10 has no matching system connector. Lines 37–40 describe service discovery, registration and heartbeats. The Registry connectors model order and recommendation operations, with no matching registration or heartbeat method. The PCM order routing and WebUI-to-Registry calls cannot supply missing prose endpoints."
     },
     {
       "document_id": "ardoco-mediastore-2016",
