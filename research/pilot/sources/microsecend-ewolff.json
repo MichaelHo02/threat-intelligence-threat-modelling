@@ -1,7 +1,7 @@
 {
   "document_id": "microsecend-ewolff",
   "topology_group": "ewolff-order-catalog-customer",
-  "status": "Source packet pinned for independent gold review. Bundle freeze pending.",
+  "status": "Source and pre-inference reference reconciled. Ready for bundle review.",
   "source": {
     "repo": "ewolff/microservice",
     "revision": "99d9d07d1b68285d2ceefd8a811f31788ee43d75",
@@ -55,5 +55,23 @@
   "span_count": 40,
   "span_sha256": "169789deffc42d45d503e5922a9623333fec27cc388686acc673ba85883d3d67",
   "packet_file_sha256": "49c3ff1eb6a3d52d7d5d9fe5de974f5ed40bf9e31b95fd0723e4225e103a9e77",
-  "packet_file_bytes": 5485
+  "packet_file_bytes": 5485,
+  "annotation": {
+    "reference": "research/pilot/scorer_gold/microsecend-ewolff-heldout-primary.json",
+    "prediction_aliases": "research/pilot/scorer_gold/mbaka-github-v1-dev-aliases.json",
+    "scorer_sha256": {
+      "primary": "f056f1ec5381de46e46214664feeb16b95c05c28753053b8efa0660e043ea34f",
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+    },
+    "recoverable_counts": {
+      "asset": 6,
+      "flow": 5,
+      "boundary": 0,
+      "membership": 0
+    },
+    "unknown_flows": 2,
+    "diagram_only_flows": 6,
+    "second_review_board_post": 543
+  },
+  "topology_review": "Different upstream application and authored reference from TeaStore and ASSURED. TeaStore has a five-service Registry fan-in and image request/reply; ewolff has three gateway request routes plus two Order-client requests. Both retail applications use service discovery. Preserve per-system results and disclose the shared architectural pattern."
 }

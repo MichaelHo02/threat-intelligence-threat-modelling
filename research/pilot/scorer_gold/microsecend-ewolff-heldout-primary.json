@@ -1,0 +1,224 @@
+{
+  "document_id": "microsecend-ewolff",
+  "split": "heldout",
+  "topology_group": "ewolff-order-catalog-customer",
+  "span_sha256": "169789deffc42d45d503e5922a9623333fec27cc388686acc673ba85883d3d67",
+  "reference": {
+    "repo": "tuhh-softsec/microSecEnD",
+    "revision": "63653e09177b6d757eada4521f8bace8a8c20766",
+    "files_sha256": {
+      "dataset/ewolff_microservice/ewolff_microservice.txt": "b021a6d7f7483ae18be3880b2f4990b2fc9400c3cdd2048b71e3e2d7b312328e",
+      "dataset/ewolff_microservice/ewolff_microservice.py": "842f230bb21ae179b5dfbbe5517c5ea1227574f64b7f4f052b6304ce76ee7aad",
+      "dataset/ewolff_microservice/ewolff_microservice.json": "09d5546f81d3e027c7e568119182ba53dead693e39d9763fb5cec4109e46e4e2",
+      "dataset/ewolff_microservice/ewolff_microservice_traceability.json": "7bea8718635a5217bdd523c10c7f6bb16af3382bcd24b6cd078212714afcaaf7"
+    }
+  },
+  "scope": "The six deployed services constitute the component inventory. The external DFD actor is retained in the flow audit. Prose describes an outside caller but does not resolve it to the human user.",
+  "review": {
+    "initial_review_commit": "e81be761a3f5cc653db21eb20baf596005877391",
+    "second_read_board_post": 543,
+    "disclosure": "Second reader saw the aggregate counts before the reading and recorded a source-based assessment before opening the first fact list. Neither used system predictions.",
+    "decision": "Two Order-client rows initially marked unknown enter primary after comparing lines 27\u201329, 71 and 74 with the authored REST edges. The three Zuul routes share the same source statement.",
+    "other_directions": "Source does not establish Order as producer of Turbine metrics. Outside caller identity is unknown. The six remaining diagram-only directions are excluded."
+  },
+  "facts": [
+    {
+      "kind": "asset",
+      "subject": "order",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-ewolff:readme:l19"
+      ],
+      "recoverability": "recoverable",
+      "reference": "service node order"
+    },
+    {
+      "kind": "asset",
+      "subject": "customer",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-ewolff:readme:l20"
+      ],
+      "recoverability": "recoverable",
+      "reference": "service node customer"
+    },
+    {
+      "kind": "asset",
+      "subject": "catalog",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-ewolff:readme:l21"
+      ],
+      "recoverability": "recoverable",
+      "reference": "service node catalog"
+    },
+    {
+      "kind": "asset",
+      "subject": "eureka",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-ewolff:readme:l64"
+      ],
+      "recoverability": "recoverable",
+      "reference": "service node eureka"
+    },
+    {
+      "kind": "asset",
+      "subject": "zuul",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-ewolff:readme:l65"
+      ],
+      "recoverability": "recoverable",
+      "reference": "service node zuul"
+    },
+    {
+      "kind": "asset",
+      "subject": "turbine",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-ewolff:readme:l66"
+      ],
+      "recoverability": "recoverable",
+      "reference": "service node turbine"
+    },
+    {
+      "kind": "flow",
+      "subject": "eureka",
+      "object": "zuul",
+      "evidence_ids": [],
+      "recoverability": "unrecoverable",
+      "reference": "eureka -> zuul"
+    },
+    {
+      "kind": "flow",
+      "subject": "user",
+      "object": "zuul",
+      "evidence_ids": [
+        "microsecend-ewolff:readme:l37",
+        "microsecend-ewolff:readme:l38"
+      ],
+      "recoverability": "unknown",
+      "reference": "user -> zuul"
+    },
+    {
+      "kind": "flow",
+      "subject": "zuul",
+      "object": "user",
+      "evidence_ids": [],
+      "recoverability": "unrecoverable",
+      "reference": "zuul -> user"
+    },
+    {
+      "kind": "flow",
+      "subject": "turbine",
+      "object": "eureka",
+      "evidence_ids": [],
+      "recoverability": "unrecoverable",
+      "reference": "turbine -> eureka"
+    },
+    {
+      "kind": "flow",
+      "subject": "catalog",
+      "object": "eureka",
+      "evidence_ids": [],
+      "recoverability": "unrecoverable",
+      "reference": "catalog -> eureka"
+    },
+    {
+      "kind": "flow",
+      "subject": "customer",
+      "object": "eureka",
+      "evidence_ids": [],
+      "recoverability": "unrecoverable",
+      "reference": "customer -> eureka"
+    },
+    {
+      "kind": "flow",
+      "subject": "order",
+      "object": "eureka",
+      "evidence_ids": [],
+      "recoverability": "unrecoverable",
+      "reference": "order -> eureka"
+    },
+    {
+      "kind": "flow",
+      "subject": "order",
+      "object": "catalog",
+      "evidence_ids": [
+        "microsecend-ewolff:readme:l27",
+        "microsecend-ewolff:readme:l28",
+        "microsecend-ewolff:readme:l29",
+        "microsecend-ewolff:readme:l71",
+        "microsecend-ewolff:readme:l74"
+      ],
+      "recoverability": "recoverable",
+      "reference": "order -> catalog [restful_http]. The prose names the client within Order, names the deployed service it uses, and identifies the matching REST provider. Score the request direction only. The operation, body and response are unspecified."
+    },
+    {
+      "kind": "flow",
+      "subject": "order",
+      "object": "customer",
+      "evidence_ids": [
+        "microsecend-ewolff:readme:l27",
+        "microsecend-ewolff:readme:l28",
+        "microsecend-ewolff:readme:l29",
+        "microsecend-ewolff:readme:l71",
+        "microsecend-ewolff:readme:l74"
+      ],
+      "recoverability": "recoverable",
+      "reference": "order -> customer [restful_http]. The prose names the client within Order, names the deployed service it uses, and identifies the matching REST provider. Score the request direction only. The operation, body and response are unspecified."
+    },
+    {
+      "kind": "flow",
+      "subject": "order",
+      "object": "turbine",
+      "evidence_ids": [
+        "microsecend-ewolff:readme:l35",
+        "microsecend-ewolff:readme:l36",
+        "microsecend-ewolff:readme:l66"
+      ],
+      "recoverability": "unknown",
+      "reference": "order -> turbine"
+    },
+    {
+      "kind": "flow",
+      "subject": "zuul",
+      "object": "customer",
+      "evidence_ids": [
+        "microsecend-ewolff:readme:l20",
+        "microsecend-ewolff:readme:l37",
+        "microsecend-ewolff:readme:l38",
+        "microsecend-ewolff:readme:l65"
+      ],
+      "recoverability": "recoverable",
+      "reference": "zuul -> customer"
+    },
+    {
+      "kind": "flow",
+      "subject": "zuul",
+      "object": "catalog",
+      "evidence_ids": [
+        "microsecend-ewolff:readme:l21",
+        "microsecend-ewolff:readme:l37",
+        "microsecend-ewolff:readme:l38",
+        "microsecend-ewolff:readme:l65"
+      ],
+      "recoverability": "recoverable",
+      "reference": "zuul -> catalog"
+    },
+    {
+      "kind": "flow",
+      "subject": "zuul",
+      "object": "order",
+      "evidence_ids": [
+        "microsecend-ewolff:readme:l19",
+        "microsecend-ewolff:readme:l37",
+        "microsecend-ewolff:readme:l38",
+        "microsecend-ewolff:readme:l65"
+      ],
+      "recoverability": "recoverable",
+      "reference": "zuul -> order"
+    }
+  ]
+}
