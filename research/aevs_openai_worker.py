@@ -76,9 +76,7 @@ def closed_object(properties):
 
 def extraction_format():
     string = {"type": "string"}
-    grounding = {"anyOf": [closed_object({}), closed_object({
-        "anchor_text": string, "char_start": {"type": "integer"}, "char_end": {"type": "integer"},
-    })]}
+    grounding = closed_object({})
     variants = []
     for kinds, target in ((["asset"], {"enum": ["asset"], "type": "string"}),
                           (["boundary", "membership", "flow"], string)):
@@ -93,16 +91,11 @@ def extraction_format():
             "strict": True, "schema": packet}}
 
 
-def validate_extraction(row, text):
+def validate_extraction(row):
     typed_fact(row, [])
     for role in ("subject", "relation", "object"):
-        ground = row[role + "_grounding"]
-        if ground == {}:
-            continue
-        start, end = ground["char_start"], ground["char_end"]
-        if (type(start) is not int or type(end) is not int or not 0 <= start < end <= len(text)
-                or text[start:end] != ground["anchor_text"]):
-            raise ValueError("Extraction grounding does not match the serialized source")
+        if row.get(role + "_grounding") != {}:
+            raise ValueError("Extraction grounding must be an empty object for native AEVS")
 
 
 def completion(arm, stage, messages, limit):
@@ -110,9 +103,8 @@ def completion(arm, stage, messages, limit):
     if stage == "extract":
         response_format = extraction_format()
         contract = ("Use only the four schema predicates. For an asset use the literal object asset. "
-                    "Prefer {} and let native AEVS ground each field. Supply offsets only for a verified substring and its "
-                    "zero-based, end-exclusive Unicode offsets. Native grounding can resolve empty "
-                    "grounding objects against the source and anchors. Do not guess offsets.")
+                    "Set subject_grounding, relation_grounding and object_grounding to {} for every triple. "
+                    "Native AEVS will ground each field against the source and anchors.")
         messages = [{"role": "user", "content": messages[0]["content"] + "\n" + contract}]
         save("extract_response_format.json", response_format)
     if (len(records) >= len(order) or order[len(records)] != stage
@@ -130,7 +122,7 @@ def completion(arm, stage, messages, limit):
                 raise ValueError(f"Anchor replay input changed: {name}")
         prior_records = [json.loads(line) for line in (prior / "calls.jsonl").read_text().splitlines()]
         record, = [r for r in prior_records if r["stage"] == "anchor" and r["arm"] == "aevs"]
-        if (record["endpoint"] != ENDPOINT or record["document_id"] != document or record["split"] != "heldout"):
+        if (record["endpoint"] != ENDPOINT or record["document_id"] != document or record["split"] != config["split"]):
             raise ValueError("Anchor replay receipt has the wrong provenance")
         save("replayed_anchor_receipt.json", {"source_run": prior_run, "receipt": record})
     else:
@@ -157,7 +149,7 @@ def completion(arm, stage, messages, limit):
         if not isinstance(row, dict) or not all(isinstance(row.get(k), str) and row[k].strip() for k in fields):
             raise ValueError(f"Malformed {stage} row")
         if stage == "extract":
-            validate_extraction(row, prose)
+            validate_extraction(row)
     return record["content"]
 
 
@@ -232,7 +224,8 @@ scores["direct"]["usage"] = {**prior_scores["direct"]["usage"], "new_calls": 0, 
 selected = [r for r in records if r["stage"] == "extract"]
 scores["aevs"]["packet"] = packet_identity
 scores["aevs"]["usage"] = {
-    "calls": len(selected), "new_calls": len(selected), "replayed_anchor_calls": 1, "seconds": native_seconds,
+    "calls": len(selected), "new_calls": len(selected),
+    "replayed_anchor_calls": sum(r["stage"] == "anchor" for r in records), "seconds": native_seconds,
     "prompt_tokens": sum(r["usage"]["prompt_tokens"] for r in selected),
     "completion_tokens": sum(r["usage"]["completion_tokens"] for r in selected),
 }
