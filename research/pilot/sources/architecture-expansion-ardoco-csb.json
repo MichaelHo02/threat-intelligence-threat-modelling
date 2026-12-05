@@ -1,0 +1,88 @@
+{
+  "ardoco_repository": "https://github.com/ArDoCo/Benchmark",
+  "ardoco_revision": "e60ddb2676358048131178c925e86a5b33ec38f2",
+  "ardoco_systems": [
+    {
+      "system": "teastore",
+      "topology_group": "teastore-retail-microservices",
+      "status": "already_run",
+      "text_path": "teastore/text_2020/teastore.txt",
+      "text_sha256": "330fad097a3f64d2641ea2bc6db54b63b9d050c806d4c7c38feaa853ac9c5fcd",
+      "source_lines": 43,
+      "reference_paths": [
+        "teastore/text_2020/Overview.jpg"
+      ],
+      "reason": "The frozen author-service-diagram pairing is the evaluated scenario. PCM is a mismatched alternate reference for this topology."
+    },
+    {
+      "system": "mediastore",
+      "topology_group": "mediastore-audio-content-service",
+      "status": "excluded",
+      "text_path": "mediastore/text_2016/mediastore.txt",
+      "text_sha256": "145644910abba683948df82a66c5bf809d00f3bff2a1275977ec5808a3cb31d3",
+      "source_lines": 37,
+      "reference_paths": [
+        "mediastore/model_2016/pcm/ms_base.system",
+        "mediastore/model_2016/pcm/ms.repository"
+      ],
+      "reason": "The reviewed 2016 pairing uses a book excerpt with unresolved reuse scope. Prefer the licensed author variant in the same topology group."
+    },
+    {
+      "system": "bigbluebutton",
+      "topology_group": "bigbluebutton-web-conferencing",
+      "status": "eligible_pending",
+      "text_path": "bigbluebutton/text_2021/bigbluebutton.txt",
+      "text_sha256": "83caf526c892e6011122d35aecaa50afc72f5d030ca9c594f76afaf24a7a6bcd",
+      "source_lines": 87,
+      "reference_paths": [
+        "bigbluebutton/text_2021/bbb-arch-overview.png",
+        "bigbluebutton/model_2021/uml/bbb.uml"
+      ],
+      "reason": "Pinned prose and shipped author architecture diagram are available. Verify directed paths across the high-level and component diagrams, exclude caption-only spans, and independently review gold before inference."
+    },
+    {
+      "system": "teammates",
+      "topology_group": "teammates-feedback-web-application",
+      "status": "eligible_pending",
+      "text_path": "teammates/text_2021/teammates.txt",
+      "text_sha256": "970b45abd674adf4b340882965ec2c54851a04dd501b8c1e319434a15c25a27e",
+      "source_lines": 198,
+      "reference_paths": [
+        "teammates/text_2021/highlevelArchitecture.png",
+        "teammates/model_2021/uml/teammates.uml"
+      ],
+      "reason": "Pinned prose explicitly describes browser requests and server responses. The shipped author overview is dated 2023 while the prose is from 2021. Score only jointly supported endpoints and check version compatibility before inference."
+    },
+    {
+      "system": "jabref",
+      "topology_group": "jabref-desktop-bibliography",
+      "status": "excluded",
+      "text_path": "jabref/text_2021/jabref.txt",
+      "text_sha256": "8ff0d6ccc4c1dc6e32e13f24c218ea4a262b093aa158978aa0cb0ff4d271ace3",
+      "source_lines": 13,
+      "reference_paths": [
+        "jabref/model_2021/uml/jabref.uml",
+        "jabref/goldstandards/goldstandard_sad_2021-sam_2021.csv"
+      ],
+      "reason": "The pinned UML names six components without relationships, and the available layered dependency prose does not agree with an independent reference on directed transfers. Five prose-linked components remain a potential asset-only diagnostic."
+    }
+  ],
+  "additional_pairs": [
+    {
+      "system": "busch-mediastore-2019",
+      "topology_group": "mediastore-audio-content-service",
+      "status": "eligible_pending",
+      "source": "https://publikationen.bibliothek.kit.edu/1000096543/36113429",
+      "source_sha256": "8e2d4b8e15a4d2d04d561cc7459e6ff81d557fb4fa4756ec9992b8c0b3266e9d",
+      "reason": "Licensed author case with 26 stable prose spans. Requires independent annotation against its own diagrams. Counts as the one MediaStore topology, replacing the 2016 excerpt."
+    },
+    {
+      "system": "csb-web-database-example",
+      "topology_group": "csb-public-facing-web-database-dmz",
+      "status": "eligible_pending",
+      "source": "https://www.csb.gov.bn/sites/default/files/downloads/Guidelines/GUIDELINE_TO_CYBER_THREAT_MODELLING_FOR_RISK_ASSESSMENT_FOR_CII_v2.0.pdf",
+      "source_sha256": "8156f843fb7b4da0ca75e98e5ebdb0a2e681c1479be547219534e7c2805106e1",
+      "reason": "Section 3.6 and Figures 9\u201310 give a distinct boundary-positive worked example. Freeze the complete example prose, check reuse scope, and independently review endpoint conflicts before inference."
+    }
+  ]
+}
