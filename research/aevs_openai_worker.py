@@ -106,11 +106,18 @@ class NativeTransport:
 
 print('::orx:: {"phase":"setup","step":1,"of":1,"unit":"environment"}')
 direct_start = time.monotonic()
-raw = json.loads(completion("direct", "direct", [{"role":"user","content":direct_prompt(prose, schema)}], 3000))
-for row in raw["triplets"]:
-    if not isinstance(row.get("mentions"), list):
-        raise ValueError("Direct response missing required mentions array")
-direct = direct_output(raw, spans)
+try:
+    raw = json.loads(completion("direct", "direct", [{"role":"user","content":direct_prompt(prose, schema)}], 3000))
+    for row in raw["triplets"]:
+        if not isinstance(row.get("mentions"), list):
+            raise ValueError("Direct response missing required mentions array")
+    direct = direct_output(raw, spans)
+except (ValueError, TypeError, KeyError) as exc:
+    if len(records) != 1:
+        raise
+    # The first direct response is on disk. Score its invalid output and run the paired arm.
+    direct = None
+    save("direct_diagnostics.json", {"invalid_reason": str(exc)})
 save("direct_facts.json", direct)
 direct_seconds = time.monotonic() - direct_start
 print('::orx:: {"phase":"direct","step":1,"of":1,"unit":"packet","m":{"api_calls":1}}')

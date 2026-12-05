@@ -1,13 +1,9 @@
-"""Run the upstream AEVS example with the official core-only dependency path."""
+"""Run the frozen held-out comparisons sequentially using one native AEVS checkout."""
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
-import time
-from urllib.error import URLError
-from urllib.request import urlopen
 
 REVISION = "9c4a5b18eb48e1b7ad8fcd6956fcf95c73b527a7"
 def main():
@@ -23,4 +19,19 @@ def main():
     subprocess.run([sys.executable, "-m", "venv", python.parents[1]], check=True)
     subprocess.run([python, "-m", "pip", "install", "-q", "openai==1.109.1", "requests==2.32.5", "tqdm==4.67.1"], check=True)
     worker = Path(__file__).with_name("aevs_openai_worker.py").resolve()
-    subprocess.run([python, "-u", worker, source, output], check=True)
+    registry = json.loads((worker.parent / "pilot/paired_packets.json").read_text())
+    documents = [name for name, record in registry.items() if record["split"] == "heldout"]
+    private = Path.home() / ".local/share/openresearch/private-packets/eb43131f-9af8-4d3a-8df1-b62d477ab209"
+    failures = []
+    for index, document in enumerate(documents, 1):
+        directory = output / document
+        directory.mkdir(mode=0o700)
+        env = dict(os.environ, ARCHITECTURE_PACKET=document)
+        env.setdefault("ARCHITECTURE_PRIVATE_INPUT_DIR", str(private))
+        result = subprocess.run([python, "-u", worker, source, directory], env=env)
+        if result.returncode:
+            failures.append(document)
+        print("::orx::", json.dumps({"phase": "bundle", "step": index, "of": len(documents),
+                                     "unit": "systems", "m": {"systems_finished": index}}), flush=True)
+    if failures:
+        raise RuntimeError(f"Incomplete paired comparisons: {', '.join(failures)}")
