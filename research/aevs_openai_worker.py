@@ -46,7 +46,7 @@ input_path.write_text(prose + "\n")
 pipeline = AEVSPipeline(PathConfig(input_file=str(input_path), schema_file=str(ROOT / "architecture_native_schema.csv"),
                                    output_dir=str(output / "native")), PipelineConfig(limit=1))
 schema = pipeline.schema_manager.get_schema_prompt()
-client = OpenAI(base_url=ENDPOINT, max_retries=0, timeout=90)
+client = OpenAI(base_url=ENDPOINT, max_retries=0, timeout=180)
 records = []
 order = ["direct", "anchor", "extract"]
 
@@ -122,15 +122,27 @@ def completion(arm, stage, messages, limit):
             or messages[0]["content"].count(schema) != 1):
         raise ValueError("Request order, size, source or schema check failed")
     save(stage + "_request.json", messages)
-    start = time.monotonic()
-    identity, response = recorded_call(output / "attempts.jsonl", arm, stage,
-        lambda: client.chat.completions.create(model=MODEL, messages=messages, temperature=0.3,
-                    response_format=response_format, max_tokens=limit))
-    reply = response.choices[0]
-    record = {**identity, "document_id":document, "split":config["split"], "model":response.model, "endpoint":ENDPOINT, "request_id":response._request_id,
-              "seconds":time.monotonic()-start, "usage":response.usage.model_dump(),
-              "finish":reply.finish_reason, "content":reply.message.content}
-    append_event(output / "calls.jsonl", record)
+    if stage == "anchor":
+        prior_run = os.environ["ARCHITECTURE_ANCHOR_SOURCE"]
+        prior = Path.home() / ".local/share/openresearch/local-runs" / prior_run / "repo/aevs_native_outputs" / document
+        for name in ("packet_identity.json", "direct_request.json", "anchor_request.json"):
+            if (prior / name).read_bytes() != (output / name).read_bytes():
+                raise ValueError(f"Anchor replay input changed: {name}")
+        prior_records = [json.loads(line) for line in (prior / "calls.jsonl").read_text().splitlines()]
+        record, = [r for r in prior_records if r["stage"] == "anchor" and r["arm"] == "aevs"]
+        if (record["endpoint"] != ENDPOINT or record["document_id"] != document or record["split"] != "heldout"):
+            raise ValueError("Anchor replay receipt has the wrong provenance")
+        save("replayed_anchor_receipt.json", {"source_run": prior_run, "receipt": record})
+    else:
+        start = time.monotonic()
+        identity, response = recorded_call(output / "attempts.jsonl", arm, stage,
+            lambda: client.chat.completions.create(model=MODEL, messages=messages, temperature=0.3,
+                        response_format=response_format, max_tokens=limit))
+        reply = response.choices[0]
+        record = {**identity, "document_id":document, "split":config["split"], "model":response.model, "endpoint":ENDPOINT, "request_id":response._request_id,
+                  "seconds":time.monotonic()-start, "usage":response.usage.model_dump(),
+                  "finish":reply.finish_reason, "content":reply.message.content}
+        append_event(output / "calls.jsonl", record)
     records.append(record)
     print("Receipt", json.dumps({k:v for k,v in record.items() if k != "content"}))
     if record["model"] != MODEL or not record["request_id"] or record["finish"] != "stop":
@@ -217,10 +229,10 @@ scores = score_outputs({"direct":direct, "aevs":native}, {s["id"] for s in spans
 scores["direct"]["packet"] = packet_identity
 prior_scores = json.loads((baseline / "paired_scores.json").read_text())
 scores["direct"]["usage"] = {**prior_scores["direct"]["usage"], "new_calls": 0, "source_run": direct_run}
-selected = [r for r in records if r["arm"] == "aevs"]
+selected = [r for r in records if r["stage"] == "extract"]
 scores["aevs"]["packet"] = packet_identity
 scores["aevs"]["usage"] = {
-    "calls": len(selected), "new_calls": len(selected), "seconds": native_seconds,
+    "calls": len(selected), "new_calls": len(selected), "replayed_anchor_calls": 1, "seconds": native_seconds,
     "prompt_tokens": sum(r["usage"]["prompt_tokens"] for r in selected),
     "completion_tokens": sum(r["usage"]["completion_tokens"] for r in selected),
 }
