@@ -1,0 +1,183 @@
+{
+  "document_id": "microsecend-ewolff-kafka",
+  "source": {
+    "repo": "ewolff/microservice-kafka",
+    "revision": "2d6570d7a2992310231e826375907908857cd48e",
+    "readme_url": "https://raw.githubusercontent.com/ewolff/microservice-kafka/2d6570d7a2992310231e826375907908857cd48e/README.md",
+    "sha256": "4fc3b67b49fcca95c6dd1b78a0c6d9c97b0b090ae33a2efb27ff90cfe97b9dfe",
+    "license_url": "https://raw.githubusercontent.com/ewolff/microservice-kafka/2d6570d7a2992310231e826375907908857cd48e/LICENSE",
+    "license_sha256": "6dc0e068dcf3a5bc8e054205b85b7720e1d49265bbc64bf515d2cf79197df69a",
+    "license": "Apache-2.0"
+  },
+  "reference": {
+    "repo": "tuhh-softsec/microSecEnD",
+    "revision": "63653e09177b6d757eada4521f8bace8a8c20766",
+    "files_sha256": {
+      "dataset/ewolff_microservice-kafka/ewolff_microservice-kafka.txt": "3e961ec0c1a57bc126e4bb348542df2a65a15d30fd70bdeee7bf411a5a05b3de"
+    }
+  },
+  "ranges": [
+    [
+      1,
+      1
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      9,
+      9
+    ],
+    [
+      11,
+      11
+    ],
+    [
+      12,
+      13
+    ],
+    [
+      14,
+      15
+    ],
+    [
+      16,
+      17
+    ],
+    [
+      19,
+      22
+    ],
+    [
+      24,
+      24
+    ],
+    [
+      27,
+      27
+    ],
+    [
+      28,
+      28
+    ],
+    [
+      29,
+      29
+    ],
+    [
+      30,
+      30
+    ],
+    [
+      31,
+      31
+    ],
+    [
+      32,
+      32
+    ],
+    [
+      33,
+      33
+    ],
+    [
+      35,
+      35
+    ],
+    [
+      40,
+      41
+    ],
+    [
+      43,
+      43
+    ],
+    [
+      46,
+      46
+    ],
+    [
+      47,
+      47
+    ],
+    [
+      48,
+      48
+    ],
+    [
+      49,
+      49
+    ],
+    [
+      51,
+      56
+    ],
+    [
+      58,
+      62
+    ],
+    [
+      64,
+      66
+    ],
+    [
+      68,
+      76
+    ],
+    [
+      78,
+      79
+    ],
+    [
+      81,
+      88
+    ],
+    [
+      90,
+      93
+    ],
+    [
+      95,
+      98
+    ]
+  ],
+  "reconstruction": "Use 1-based inclusive README ranges. Join stripped physical lines with one space, remove a leading list bullet, replace Markdown links with display text and remove backticks. Preserve other characters. ID uses first line padded to three digits. Skip formatting underlines and navigation-only links. Store document_id followed by spans as UTF-8, 2-space JSON indentation and final LF. Before removing backticks, remove the exact strings in inline_omissions for the specified starting line, including their leading spaces.",
+  "span_sha256": "b19f404211892169a2aaa4dbe6547a263f80bb960c6c6883fe8c43457bd14e70",
+  "packet_file_sha256": "c7340a4cac2c8b6cf62a2c8e8bae01d29e3fe8c537c472bab2cc57330339390c",
+  "span_count": 31,
+  "primary_sha256": "cea0a04863d0f3663a34662de3c1b12cc86328dcb6edbc90ed28c6bcd64fa50e",
+  "topology_group": "ewolff-kafka-order-shipping-invoicing",
+  "sections": [
+    {
+      "section_id": "microsecend-ewolff-kafka:readme:overview",
+      "first_line": 1,
+      "last_line": 23
+    },
+    {
+      "section_id": "microsecend-ewolff-kafka:readme:technologies",
+      "first_line": 24,
+      "last_line": 34
+    },
+    {
+      "section_id": "microsecend-ewolff-kafka:readme:how-to-run",
+      "first_line": 35,
+      "last_line": 42
+    },
+    {
+      "section_id": "microsecend-ewolff-kafka:readme:remarks-on-the-code",
+      "first_line": 43,
+      "last_line": 98
+    }
+  ],
+  "inline_omissions": {
+    "90": [
+      " with e.g. `docker-compose scale shipping=2`",
+      " (`docker logs mskafka_shipping_1`)"
+    ],
+    "95": [
+      " `docker exec -it mskafka_kafka_1 /bin/sh`",
+      " using `kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic order --from-beginning`"
+    ]
+  }
+}

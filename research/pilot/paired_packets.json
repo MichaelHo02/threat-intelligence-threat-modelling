@@ -97,5 +97,18 @@
       "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
     },
     "cohort": "expansion-4"
+  },
+  "microsecend-ewolff-kafka": {
+    "span_sha256": "b19f404211892169a2aaa4dbe6547a263f80bb960c6c6883fe8c43457bd14e70",
+    "packet_file_sha256": "c7340a4cac2c8b6cf62a2c8e8bae01d29e3fe8c537c472bab2cc57330339390c",
+    "topology_group": "ewolff-kafka-order-shipping-invoicing",
+    "split": "heldout",
+    "message_byte_limit": 80000,
+    "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+    "scorer_sha256": {
+      "primary": "cea0a04863d0f3663a34662de3c1b12cc86328dcb6edbc90ed28c6bcd64fa50e",
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+    },
+    "cohort": "expansion-5"
   }
 }

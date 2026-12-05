@@ -1,0 +1,229 @@
+{
+  "document_id": "microsecend-ewolff-kafka",
+  "split": "heldout",
+  "topology_group": "ewolff-kafka-order-shipping-invoicing",
+  "span_sha256": "b19f404211892169a2aaa4dbe6547a263f80bb960c6c6883fe8c43457bd14e70",
+  "reference": {
+    "repo": "tuhh-softsec/microSecEnD",
+    "revision": "63653e09177b6d757eada4521f8bace8a8c20766",
+    "files_sha256": {
+      "dataset/ewolff_microservice-kafka/ewolff_microservice-kafka.txt": "3e961ec0c1a57bc126e4bb348542df2a65a15d30fd70bdeee7bf411a5a05b3de"
+    }
+  },
+  "scope": "Seven deployed runtime components. The unnamed external caller is outside the asset inventory. Three HTTP routes use one forwarding statement and the enumeration of services. Database use, coordination and external access do not establish the six remaining directed transfers in prose. No security-zone assignments or separations are explicit.",
+  "review": {
+    "source_reads": [
+      791,
+      793
+    ],
+    "status": "Enrolled after independent review of all 19 rows.",
+    "serialized_review": 867,
+    "cleanup": "Removed the inline shell examples from two uncited spans. All 19 typed facts and their evidence IDs are identical to the independently reviewed file."
+  },
+  "facts": [
+    {
+      "kind": "asset",
+      "subject": "order",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l012"
+      ],
+      "recoverability": "recoverable",
+      "reference": "service node order"
+    },
+    {
+      "kind": "asset",
+      "subject": "shipping",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l048"
+      ],
+      "recoverability": "recoverable",
+      "reference": "service node shipping"
+    },
+    {
+      "kind": "asset",
+      "subject": "invoicing",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l016"
+      ],
+      "recoverability": "recoverable",
+      "reference": "service node invoicing"
+    },
+    {
+      "kind": "asset",
+      "subject": "apache",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l029"
+      ],
+      "recoverability": "recoverable",
+      "reference": "service node apache"
+    },
+    {
+      "kind": "asset",
+      "subject": "kafka",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l030"
+      ],
+      "recoverability": "recoverable",
+      "reference": "service node kafka"
+    },
+    {
+      "kind": "asset",
+      "subject": "zookeeper",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l031"
+      ],
+      "recoverability": "recoverable",
+      "reference": "service node zookeeper"
+    },
+    {
+      "kind": "asset",
+      "subject": "postgres",
+      "object": null,
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l032"
+      ],
+      "recoverability": "recoverable",
+      "reference": "service node postgres"
+    },
+    {
+      "kind": "flow",
+      "subject": "zookeeper",
+      "object": "kafka",
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l081"
+      ],
+      "recoverability": "unknown",
+      "reference": "zookeeper -> kafka"
+    },
+    {
+      "kind": "flow",
+      "subject": "order",
+      "object": "kafka",
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l012",
+        "microsecend-ewolff-kafka:readme:l058"
+      ],
+      "recoverability": "recoverable",
+      "reference": "order -> kafka"
+    },
+    {
+      "kind": "flow",
+      "subject": "kafka",
+      "object": "invoicing",
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l016",
+        "microsecend-ewolff-kafka:readme:l019",
+        "microsecend-ewolff-kafka:readme:l058"
+      ],
+      "recoverability": "recoverable",
+      "reference": "kafka -> invoicing"
+    },
+    {
+      "kind": "flow",
+      "subject": "kafka",
+      "object": "shipping",
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l014",
+        "microsecend-ewolff-kafka:readme:l016",
+        "microsecend-ewolff-kafka:readme:l019",
+        "microsecend-ewolff-kafka:readme:l048",
+        "microsecend-ewolff-kafka:readme:l058"
+      ],
+      "recoverability": "recoverable",
+      "reference": "kafka -> shipping"
+    },
+    {
+      "kind": "flow",
+      "subject": "apache",
+      "object": "order",
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l011",
+        "microsecend-ewolff-kafka:readme:l012",
+        "microsecend-ewolff-kafka:readme:l081"
+      ],
+      "recoverability": "recoverable",
+      "reference": "apache -> order"
+    },
+    {
+      "kind": "flow",
+      "subject": "apache",
+      "object": "shipping",
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l011",
+        "microsecend-ewolff-kafka:readme:l014",
+        "microsecend-ewolff-kafka:readme:l048",
+        "microsecend-ewolff-kafka:readme:l081"
+      ],
+      "recoverability": "recoverable",
+      "reference": "apache -> shipping"
+    },
+    {
+      "kind": "flow",
+      "subject": "apache",
+      "object": "invoicing",
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l011",
+        "microsecend-ewolff-kafka:readme:l016",
+        "microsecend-ewolff-kafka:readme:l081"
+      ],
+      "recoverability": "recoverable",
+      "reference": "apache -> invoicing"
+    },
+    {
+      "kind": "flow",
+      "subject": "user",
+      "object": "apache",
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l081"
+      ],
+      "recoverability": "unknown",
+      "reference": "user -> apache"
+    },
+    {
+      "kind": "flow",
+      "subject": "apache",
+      "object": "user",
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l081"
+      ],
+      "recoverability": "unknown",
+      "reference": "apache -> user"
+    },
+    {
+      "kind": "flow",
+      "subject": "postgres",
+      "object": "order",
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l081"
+      ],
+      "recoverability": "unknown",
+      "reference": "postgres -> order"
+    },
+    {
+      "kind": "flow",
+      "subject": "postgres",
+      "object": "shipping",
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l081"
+      ],
+      "recoverability": "unknown",
+      "reference": "postgres -> shipping"
+    },
+    {
+      "kind": "flow",
+      "subject": "postgres",
+      "object": "invoicing",
+      "evidence_ids": [
+        "microsecend-ewolff-kafka:readme:l081"
+      ],
+      "recoverability": "unknown",
+      "reference": "postgres -> invoicing"
+    }
+  ]
+}
