@@ -1,0 +1,16 @@
+{
+  "evidence": [
+    {"id": "current-note-1", "fact": ["review team", "maintains", "access roster"]},
+    {"id": "current-note-2", "fact": ["operations", "owns", "asset register"]}
+  ],
+  "claims": [
+    {"fact": ["review team", "maintains", "access roster"], "citation": "current-note-1"},
+    {"fact": ["operations", "owns", "asset register"], "citation": "current-note-1"},
+    {"fact": ["supplier", "owns", "asset register"], "citation": "current-note-2"}
+  ],
+  "reference": [
+    ["review team", "maintains", "access roster"],
+    ["operations", "owns", "asset register"],
+    ["facilities", "maintains", "visitor log"]
+  ]
+}
