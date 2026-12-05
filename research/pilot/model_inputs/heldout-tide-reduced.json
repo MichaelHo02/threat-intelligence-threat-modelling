@@ -1,0 +1,28 @@
+{
+  "evidence": [
+    {
+      "id": "n01",
+      "text": "The tide console sits within the pier zone."
+    },
+    {
+      "id": "n03",
+      "text": "A trust boundary separates the survey zone from the pier zone."
+    },
+    {
+      "id": "n04",
+      "text": "The chart relay sends status messages to the tide console."
+    },
+    {
+      "id": "n05",
+      "text": "Separately, the tide console sends readings to the sounding store."
+    },
+    {
+      "id": "n07",
+      "text": "The sounding store retains the correction log."
+    },
+    {
+      "id": "n08",
+      "text": "The survey team owns the depth ledger."
+    }
+  ]
+}

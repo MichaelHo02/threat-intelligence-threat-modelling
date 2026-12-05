@@ -1,0 +1,36 @@
+{
+  "evidence": [
+    {
+      "id": "n01",
+      "text": "The lantern desk belongs to the public zone."
+    },
+    {
+      "id": "n02",
+      "text": "The ledger service runs inside the records zone."
+    },
+    {
+      "id": "n03",
+      "text": "The lantern desk sends data to the ledger service."
+    },
+    {
+      "id": "n04",
+      "text": "The ledger service stores the receipt index."
+    },
+    {
+      "id": "n05",
+      "text": "The archive team owns the receipt index."
+    },
+    {
+      "id": "n06",
+      "text": "The desk team maintains the lantern desk."
+    },
+    {
+      "id": "n07",
+      "text": "The seal gate separates the public zone from the records zone."
+    },
+    {
+      "id": "n08",
+      "text": "The archive team maintains the seal gate."
+    }
+  ]
+}

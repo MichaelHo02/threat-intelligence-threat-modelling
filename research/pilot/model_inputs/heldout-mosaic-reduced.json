@@ -1,0 +1,28 @@
+{
+  "evidence": [
+    {
+      "id": "n01",
+      "text": "The kiln reader lives in the studio zone."
+    },
+    {
+      "id": "n02",
+      "text": "The glaze broker operates in the archive zone."
+    },
+    {
+      "id": "n05",
+      "text": "Samples pass from the glaze broker to the tile vault."
+    },
+    {
+      "id": "n06",
+      "text": "The tile vault holds the batch journal."
+    },
+    {
+      "id": "n08",
+      "text": "The glaze team maintains the tile vault."
+    },
+    {
+      "id": "n09",
+      "text": "A trust boundary separates the studio zone from the archive zone."
+    }
+  ]
+}
