@@ -188,9 +188,43 @@ def worker():
 
 
 def main():
-    # The source run already contains the pinned SDK environment and the replay artifacts.
-    subprocess.run([SOURCE / "env/bin/python", "-u", Path(__file__).resolve()], check=True)
+    """Score annotation agreement after inference, with no access to an API."""
+    run = "3263dcc8-10f2-48d8-a7e2-f92f2828cfa7"
+    results = SOURCE.parents[2] / run / "repo/aevs_native_outputs"
+    totals = {arm: Counter() for arm in ("direct", "aevs", "verified")}
+    systems = {}
+    for doc, cfg in json.loads((ROOT / "pilot/paired_packets.json").read_text()).items():
+        if cfg["split"] != "heldout":
+            continue
+        spans, direct, native, _ = load_case(doc, cfg)
+        known = {span["id"] for span in spans}
+        aliases, refs = frozen_references(doc, cfg)
+        gold = {key(row, {}): set(row["evidence_ids"]) for row in refs["primary"]["facts"]
+                if row["recoverability"] == "recoverable" and row["kind"] in RELATIONSHIPS}
+        if any(not evidence or evidence - known for evidence in gold.values()):
+            raise ValueError("Eligible relationship has missing or unresolved reference evidence")
+        verified = json.loads((results / doc / "verified_facts.json").read_text())
+        scores = json.loads((results / doc / "paired_scores.json").read_text())
+        systems[doc] = {}
+        for arm, output in {"direct": direct, "aevs": native, "verified": verified}.items():
+            matched = {}
+            for row in output["facts"]:
+                fact = key(row, aliases)
+                if fact in gold:
+                    matched.setdefault(fact, []).append(set(row["evidence_ids"]))
+            metrics = {"eligible": len(gold), "exact": len(matched), "any_span": 0, "all_spans": 0}
+            for fact, citations in matched.items():
+                metrics["any_span"] += any(ids & gold[fact] for ids in citations)
+                metrics["all_spans"] += any(gold[fact] <= ids for ids in citations)
+            rel = scores[arm]["primary"]["relationships"]
+            if (metrics["exact"], len(gold)) != (rel["tp"], rel["tp"] + rel["fn"]):
+                raise ValueError("Evidence evaluation did not reproduce frozen relationship counts")
+            systems[doc][arm] = metrics
+            totals[arm].update(metrics)
+    print(json.dumps({"systems": systems, "pooled": totals, "source_run": run, "api_calls": 0}, indent=2))
+    print("::orx::", json.dumps({"phase":"bundle","step":len(systems),"of":len(systems),
+                                 "unit":"systems","m":{"systems_finished":len(systems)}}))
 
 
 if __name__ == "__main__":
-    worker()
+    main()
