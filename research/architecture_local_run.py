@@ -141,6 +141,6 @@ def run_packets():
 
 
 if __name__ == "__main__":
-    # This child re-scores frozen claims; it makes no model request.
-    from architecture_alias_sensitivity import main
+    # This child audits non-duplicated full-packet denominators; no inference.
+    from architecture_denominator_audit import main
     main()
