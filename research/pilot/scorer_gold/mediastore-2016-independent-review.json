@@ -1,0 +1,196 @@
+{
+  "document_id": "mediastore-2016",
+  "review_status": "Independent provisional annotation, pending second-reader reconciliation and full omission audit.",
+  "upstream": "https://github.com/ArDoCo/Benchmark",
+  "revision": "e60ddb2676358048131178c925e86a5b33ec38f2",
+  "prose": "mediastore/text_2016/mediastore.txt",
+  "prose_git_blob": "d54b314cacf9766de1e19468f375da6a43780f91",
+  "stable_evidence": "One-based physical line in the complete 37-sentence file. Each line sN is one span in section architecture.",
+  "references": [
+    "mediastore/model_2016/pcm/ms_base.system",
+    "mediastore/model_2016/pcm/ms.repository",
+    "mediastore/goldstandards/goldstandard_sad_2016-sam_2016.csv"
+  ],
+  "scope": "Instantiated component endpoints. Users appear in prose but have no modeled assembly context. The persistence tier alone does not establish trust separation or zone membership. Uninstantiated repository components are outside this system inventory.",
+  "facts": [
+    {
+      "kind": "asset",
+      "subject": "Facade",
+      "object": null,
+      "evidence_ids": [
+        "mediastore-2016:architecture:s1",
+        "mediastore-2016:architecture:s3",
+        "mediastore-2016:architecture:s6"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_st2Y0HDrEeSqnN80MQ2uGw"
+    },
+    {
+      "kind": "asset",
+      "subject": "MediaManagement",
+      "object": null,
+      "evidence_ids": [
+        "mediastore-2016:architecture:s7",
+        "mediastore-2016:architecture:s17"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_p_EeYHDrEeSqnN80MQ2uGw"
+    },
+    {
+      "kind": "asset",
+      "subject": "UserManagement",
+      "object": null,
+      "evidence_ids": [
+        "mediastore-2016:architecture:s11",
+        "mediastore-2016:architecture:s13"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_ahv3gL0YEeSAHuL4ItXOLQ"
+    },
+    {
+      "kind": "asset",
+      "subject": "UserDBAdapter",
+      "object": null,
+      "evidence_ids": [
+        "mediastore-2016:architecture:s12",
+        "mediastore-2016:architecture:s29",
+        "mediastore-2016:architecture:s30"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_tBjC0HDpEeSqnN80MQ2uGw"
+    },
+    {
+      "kind": "asset",
+      "subject": "TagWatermarking",
+      "object": null,
+      "evidence_ids": [
+        "mediastore-2016:architecture:s16",
+        "mediastore-2016:architecture:s17"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_h_QpkLhEEeSNPorBlo7x9g"
+    },
+    {
+      "kind": "asset",
+      "subject": "Packaging",
+      "object": null,
+      "evidence_ids": [
+        "mediastore-2016:architecture:s19"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_B5geQHDsEeSqnN80MQ2uGw"
+    },
+    {
+      "kind": "asset",
+      "subject": "ReEncoder",
+      "object": null,
+      "evidence_ids": [
+        "mediastore-2016:architecture:s20"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_o10-YHDrEeSqnN80MQ2uGw"
+    },
+    {
+      "kind": "asset",
+      "subject": "Database",
+      "object": null,
+      "evidence_ids": [
+        "mediastore-2016:architecture:s23",
+        "mediastore-2016:architecture:s24"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_5LN7MLg2EeSNPorBlo7x9g"
+    },
+    {
+      "kind": "asset",
+      "subject": "MediaAccess",
+      "object": null,
+      "evidence_ids": [
+        "mediastore-2016:architecture:s26",
+        "mediastore-2016:architecture:s27",
+        "mediastore-2016:architecture:s34"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_9eK7YHDrEeSqnN80MQ2uGw"
+    },
+    {
+      "kind": "asset",
+      "subject": "DataStorage",
+      "object": null,
+      "evidence_ids": [
+        "mediastore-2016:architecture:s33",
+        "mediastore-2016:architecture:s35",
+        "mediastore-2016:architecture:s36"
+      ],
+      "recoverability": "recoverable",
+      "reference": "_qxAiILg7EeSNPorBlo7x9g"
+    },
+    {
+      "kind": "flow",
+      "subject": "MediaAccess",
+      "object": "DataStorage",
+      "evidence_ids": [
+        "mediastore-2016:architecture:s26",
+        "mediastore-2016:architecture:s33",
+        "mediastore-2016:architecture:s36"
+      ],
+      "recoverability": "recoverable",
+      "reference": "MediaAccess.upload calls IFileStorage.storeFile(file) on FileStorage."
+    },
+    {
+      "kind": "flow",
+      "subject": "DataStorage",
+      "object": "MediaAccess",
+      "evidence_ids": [
+        "mediastore-2016:architecture:s34",
+        "mediastore-2016:architecture:s35"
+      ],
+      "recoverability": "recoverable",
+      "reference": "MediaAccess.download calls IFileStorage.getFiles(audioRequest), which returns FileContent. This is the return direction."
+    },
+    {
+      "kind": "flow",
+      "subject": "UserDBAdapter",
+      "object": "Database",
+      "evidence_ids": [
+        "mediastore-2016:architecture:s12",
+        "mediastore-2016:architecture:s29",
+        "mediastore-2016:architecture:s30"
+      ],
+      "recoverability": "recoverable",
+      "reference": "UserDBAdapter.getUserData calls IDB.query on DB. Prose supplies the query payload."
+    },
+    {
+      "kind": "flow",
+      "subject": "MediaAccess",
+      "object": "Database",
+      "evidence_ids": [
+        "mediastore-2016:architecture:s25",
+        "mediastore-2016:architecture:s27"
+      ],
+      "recoverability": "recoverable",
+      "reference": "MediaAccess.upload and download call IDB.query on DB. The published sentence-25 trace resolves AudioAccess to MediaAccess. Sentence 25 describes the query when listing files, where the model instead calls IDB.getFileList. Only endpoint-level query direction is agreed by these sources."
+    },
+    {
+      "kind": "flow",
+      "subject": "Database",
+      "object": "MediaAccess",
+      "evidence_ids": [
+        "mediastore-2016:architecture:s34"
+      ],
+      "recoverability": "unknown",
+      "reference": "Prose names returned metadata. IDB.query and IDB.getFileList both omit return types."
+    },
+    {
+      "kind": "flow",
+      "subject": "TagWatermarking",
+      "object": "MediaManagement",
+      "evidence_ids": [
+        "mediastore-2016:architecture:s16",
+        "mediastore-2016:architecture:s17"
+      ],
+      "recoverability": "unknown",
+      "reference": "Prose identifies watermarked audio. The bound IDownload.download returns AudioCollectionRequest (Count, Size). Reconcile the abstract payload before freezing."
+    }
+  ]
+}
