@@ -188,9 +188,53 @@ def worker():
 
 
 def main():
-    # The source run already contains the pinned SDK environment and the replay artifacts.
-    subprocess.run([SOURCE / "env/bin/python", "-u", Path(__file__).resolve()], check=True)
+    """Exact post hoc control, matched on the verifier's directed deletion count per system."""
+    from fractions import Fraction
+    from math import comb
+
+    run = "3263dcc8-10f2-48d8-a7e2-f92f2828cfa7"
+    output = SOURCE.parents[2] / run / "repo/aevs_native_outputs"
+    review_dir = Path.home() / ".local/share/openresearch/private-reviews" / PARENT
+    distribution = Counter({0: Fraction(1)})
+    observed = 0
+    systems = {}
+    for doc, cfg in json.loads((ROOT / "pilot/paired_packets.json").read_text()).items():
+        if cfg["split"] != "heldout":
+            continue
+        _, _, native, _ = load_case(doc, cfg)
+        saved = output / doc
+        filtered = json.loads((saved / "verified_facts.json").read_text())
+        index = support_index(doc, {"aevs": native, "verified": filtered}, frozen_references(doc, cfg))
+        saved_index = json.loads((saved / "support_index.json").read_text())
+        if any(group != saved_index[arm] for arm, group in index.items()):
+            raise ValueError("Saved verification outputs disagree with scoring indices")
+        verdict_file, = review_dir.glob(doc + "*verdicts.json")
+        verdicts = json.loads(verdict_file.read_text())
+        if isinstance(verdicts, list):
+            verdicts = {row["review_id"]: row for row in verdicts}
+        labels = {i: v.get("verdict", v.get("judgment")) for i, v in verdicts.items()}
+        by_arm = support_report({doc: index}, labels)["systems"][doc]
+        before, after = by_arm["aevs"], by_arm["verified"]
+        n, k = before["n_directed"], before["unsupported"]
+        dropped = n - after["n_directed"]
+        removed = k - after["unsupported"]
+        observed += removed
+        systems[doc] = dict(emitted=n, unsupported=k, deleted=dropped, unsupported_deleted=removed)
+        combined = Counter()
+        for hits in range(max(0, dropped - (n - k)), min(k, dropped) + 1):
+            probability = Fraction(comb(k, hits) * comb(n-k, dropped-hits), comb(n, dropped))
+            for previous, mass in distribution.items():
+                combined[previous + hits] += mass * probability
+        distribution = combined
+    assert sum(distribution.values()) == 1
+    result = {"systems": systems, "observed_unsupported_deletions": observed,
+              "expected_unsupported_deletions": float(sum(k*p for k,p in distribution.items())),
+              "probability_at_least_observed": float(sum(p for k,p in distribution.items() if k >= observed)),
+              "new_api_calls": 0, "source_run": run}
+    print(json.dumps(result, indent=2))
+    print("::orx::", json.dumps({"phase":"bundle","step":len(systems),"of":len(systems),"unit":"systems",
+                                 "m":{"systems_finished":len(systems)}}))
 
 
 if __name__ == "__main__":
-    worker()
+    main()
