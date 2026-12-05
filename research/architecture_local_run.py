@@ -141,6 +141,5 @@ def run_packets():
 
 
 if __name__ == "__main__":
-    # This child audits non-duplicated full-packet denominators; no inference.
-    from architecture_denominator_audit import main
+    from aevs_native_smoke import main
     main()
