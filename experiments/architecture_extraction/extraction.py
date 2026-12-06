@@ -1,11 +1,11 @@
 import json
-from time import monotonic
-
-from openai import LengthFinishReasonError
-from pydantic import ValidationError
 
 from .prompts import EXTRACT, GENERIC, STRIDE
 from .schema import Architecture, Asset, Boundary, DataFlow, Membership, Record
+
+
+MAP_OUTPUT_TOKENS = 26_000
+VERDICT_OUTPUT_TOKENS = 2_000
 
 
 class Anchor(Record):
@@ -36,61 +36,30 @@ class Verdict(Record):
 
 
 def request(client, model, schema, instructions, payload, limit, *, label, validate=None):
-    base_messages = [
+    messages = [
         {"role": "system", "content": instructions},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
     ]
-    compact = ""
-    correction = ""
-    token_cap = limit
-    for attempt in range(3):
-        feedback = " ".join(item for item in (compact, correction) if item)
-        messages = base_messages + ([{"role": "user", "content": feedback}] if feedback else [])
-        print(f"{label}: request {attempt + 1}/3, cap={token_cap}", flush=True)
-        try:
-            heartbeat = monotonic()
-            with client.chat.completions.stream(
-                model=model,
-                temperature=0,
-                max_completion_tokens=token_cap,
-                messages=messages,
-                response_format=schema,
-            ) as stream:
-                for event in stream:
-                    if event.type == "content.delta" and monotonic() - heartbeat >= 45:
-                        print(f"{label}: receiving output", flush=True)
-                        heartbeat = monotonic()
-                response = stream.get_final_completion()
-            parsed = response.choices[0].message.parsed
-            if parsed is None:
-                raise ValueError(f"{schema.__name__}: no structured result")
-            if validate is not None:
-                validate(parsed)
-            return parsed
-        except LengthFinishReasonError:
-            if attempt == 2:
-                raise
-            token_cap = min(token_cap * 2, 26000)
-            if schema is Anchors:
-                compact = "Return distinct exact quotes of at most 12 words, with at most 160 anchors."
-            elif schema is Candidates:
-                compact = (
-                    "Return compact results. Deduplicate assets and flows. Cite only the smallest "
-                    "set of spans that support each complete transfer. Reuse known asset IDs. "
-                    "If asked for additions, omit facts already present."
-                )
-            print(f"{label}: output truncated, retry cap={token_cap}", flush=True)
-        except ValueError as error:
-            if attempt == 2:
-                raise
-            details = (error.errors(include_input=False, include_context=False, include_url=False)
-                       if isinstance(error, ValidationError) else str(error))
-            correction = "Correct these validation errors using the same schema. " + json.dumps(details)
-            print(f"{label}: invalid structured output; retrying", flush=True)
+    print(f"{label}: requesting structured output, cap={limit}", flush=True)
+    with client.chat.completions.stream(
+        model=model,
+        temperature=0,
+        max_completion_tokens=limit,
+        messages=messages,
+        response_format=schema,
+    ) as stream:
+        response = stream.get_final_completion()
+
+    message = response.choices[0].message
+    if message.parsed is None:
+        raise ValueError(f"{schema.__name__}: {message.refusal or 'no structured result'}")
+    if validate is not None:
+        validate(message.parsed)
+    return message.parsed
 
 
 def direct(stage, spans):
-    return stage("direct", Architecture, EXTRACT, {"document": spans}, 6500)
+    return stage("direct", Architecture, EXTRACT, {"document": spans}, MAP_OUTPUT_TOKENS)
 
 
 def check_candidates(result, existing_assets, span_count):
@@ -117,7 +86,7 @@ def aevs(stage, spans, guided):
         return stage(name, schema, instruction, {"document": spans, **payload}, limit, validate=validate)
 
     proposed = extract(
-        "anchors", Anchors, "Quote exact short anchors and use zero-based span indices. " + guidance, 6500
+        "anchors", Anchors, "Quote exact short anchors and use zero-based span indices. " + guidance, MAP_OUTPUT_TOKENS
     )
     anchors = [
         anchor for anchor in proposed.anchors
@@ -127,7 +96,7 @@ def aevs(stage, spans, guided):
 asset IDs for endpoints, put the literal payload name in relation (empty for
 unnamed data), and assign zero-based supporting span indices."""
     initial = extract(
-        "candidates", Candidates, instructions, 6500,
+        "candidates", Candidates, instructions, MAP_OUTPUT_TOKENS,
         anchors=[anchor.model_dump() for anchor in anchors],
         validate=lambda result: check_candidates(result, {}, len(spans)),
     )
@@ -136,7 +105,7 @@ unnamed data), and assign zero-based supporting span indices."""
     extra = extract(
         "supplement", Candidates,
         instructions + " Return only additions. Reuse existing asset IDs. Include only new assets. " + guidance,
-        6500, unused_anchors=unused, current=initial.model_dump(),
+        MAP_OUTPUT_TOKENS, unused_anchors=unused, current=initial.model_dump(),
         validate=lambda result: check_candidates(
             result, {asset.id: asset for asset in initial.assets}, len(spans)
         ),
@@ -163,7 +132,7 @@ unnamed data), and assign zero-based supporting span indices."""
             f"verify-{start // 40 + 1}", Verdict,
             "Return zero-based indices of flows whose complete transfer is supported by the document. "
             "Check the sender, receiver and direction together. Mere co-occurrence is insufficient.",
-            2000,
+            VERDICT_OUTPUT_TOKENS,
             assets=[assets[key].model_dump() for key in sorted(relevant_assets)],
             candidates=[flow.model_dump() for flow in batch],
             validate=check_verdict,
