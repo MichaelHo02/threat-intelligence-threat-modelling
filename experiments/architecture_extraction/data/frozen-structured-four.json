@@ -1,0 +1,362 @@
+{
+  "run": "d4747ee9-9165-4d01-ba73-1445e7b360c7",
+  "commit": "efe0c0f",
+  "model": "gpt-4.1-2025-04-14",
+  "cases": {
+    "assured-v2": {
+      "input_sha256": "bfd6189725ccde1f1145a5b94b231ea9e6d41b36e8c032de1c698b8fcdf42f31",
+      "gold_sha256": "3c0d692674e74ffc56665d78f353f0721e8ddc67bc5cd16740bc1e3b51b51ee3",
+      "status": "ok",
+      "error": null,
+      "trace_id": "trace_57e1b10e2ed240cf8f9d91e75b73f63b",
+      "topology": {
+        "assets": [
+          {
+            "id": "OEM",
+            "name": "Original Equipment Manufacturer"
+          },
+          {
+            "id": "Distributor",
+            "name": "Distributor"
+          },
+          {
+            "id": "Controller",
+            "name": "Controller"
+          },
+          {
+            "id": "Device",
+            "name": "Device"
+          }
+        ],
+        "data_flows": [
+          {
+            "source": "OEM",
+            "target": "Distributor",
+            "data": null
+          },
+          {
+            "source": "Distributor",
+            "target": "Controller",
+            "data": null
+          },
+          {
+            "source": "Controller",
+            "target": "Device",
+            "data": null
+          },
+          {
+            "source": "Device",
+            "target": "Controller",
+            "data": null
+          }
+        ],
+        "trust_boundaries": [
+          {
+            "name": "Device Trust Boundary",
+            "zones": [
+              "Device"
+            ]
+          },
+          {
+            "name": "Controller Trust Boundary",
+            "zones": [
+              "Controller"
+            ]
+          }
+        ],
+        "memberships": [
+          {
+            "asset_id": "Device",
+            "zone": "Device Trust Boundary"
+          },
+          {
+            "asset_id": "Controller",
+            "zone": "Controller Trust Boundary"
+          }
+        ]
+      },
+      "yaml": "threagile_version: 1.0.0\ntitle: ASSURED Secure Firmware Update Architecture\nauthor:\n  name: unknown\nbusiness_criticality: important\ntags_available: []\ndata_assets:\n  Firmware Update Envelope:\n    id: firmware-update-envelope\n    description: Encapsulates software artifact and authorization token for firmware update.\n    usage: business\n    quantity: many\n    confidentiality: confidential\n    integrity: critical\n    availability: important\n  Attestation Result:\n    id: attestation-result\n    description: Proof of successful update installation sent from Device to Controller.\n    usage: business\n    quantity: many\n    confidentiality: internal\n    integrity: important\n    availability: important\ntechnical_assets:\n  Original Equipment Manufacturer:\n    id: OEM\n    description: Produces devices, issues firmware and updates, emits authorization tokens.\n    type: external-entity\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: system\n    technology: unknown-technology\n    internet: false\n    machine: physical\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed:\n      - firmware-update-envelope\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      To Distributor:\n        target: Distributor\n        description: OEM uploads update envelope and metadata to Distributor.\n        protocol: unknown-protocol\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent:\n          - firmware-update-envelope\n        data_assets_received: null\n  Distributor:\n    id: Distributor\n    description: Untrusted distributor (e.g., CDN) that mirrors the TUF repository.\n    type: external-entity\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: system\n    technology: unknown-technology\n    internet: false\n    machine: physical\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed:\n      - firmware-update-envelope\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      To Controller:\n        target: Controller\n        description: Distributor provides update envelope to Controller.\n        protocol: unknown-protocol\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent:\n          - firmware-update-envelope\n        data_assets_received: null\n  Controller:\n    id: Controller\n    description: Responsible for device upkeep, configuration, update approval, and\n      attestation verification.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: system\n    technology: unknown-technology\n    internet: false\n    machine: physical\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed:\n      - firmware-update-envelope\n      - attestation-result\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      To Device:\n        target: Device\n        description: Controller transmits update envelope to Device over authenticated\n          channel.\n        protocol: unknown-protocol\n        authentication: credentials\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent:\n          - firmware-update-envelope\n        data_assets_received: null\n      From Device (Attestation):\n        target: Device\n        description: Controller receives attestation result from Device.\n        protocol: unknown-protocol\n        authentication: credentials\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received:\n          - attestation-result\n  Device:\n    id: Device\n    description: Resource-constrained IoT device receiving firmware updates and\n      providing attestation.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: system\n    technology: unknown-technology\n    internet: false\n    machine: physical\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed:\n      - firmware-update-envelope\n      - attestation-result\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: {}\nshared_runtimes: {}\ntrust_boundaries:\n  Device Trust Boundary:\n    id: device-trust-boundary\n    description: Boundary protecting the Device and its secure execution environment.\n    type: network-on-prem\n    technical_assets_inside:\n      - Device\n    trust_boundaries_nested: null\n  Controller Trust Boundary:\n    id: controller-trust-boundary\n    description: Boundary protecting the Controller and its environment.\n    type: network-on-prem\n    technical_assets_inside:\n      - Controller\n    trust_boundaries_nested: null\n"
+    },
+    "busch-mediastore-2019": {
+      "input_sha256": "692615d459361c2c4424497fd457a840647e6c12e902b3187677d61c9612881f",
+      "gold_sha256": "ec91c74b8241bd7927f827d1be9d70f2fbe4289fce946534657bb3c7153db5d5",
+      "status": "ok",
+      "error": null,
+      "trace_id": "trace_16f4a18b44954fb0951f109ad089193f",
+      "topology": {
+        "assets": [
+          {
+            "id": "Customer",
+            "name": "Customer"
+          },
+          {
+            "id": "ServiceEngineer",
+            "name": "Service Engineer"
+          },
+          {
+            "id": "WebGUI",
+            "name": "WebGUI"
+          },
+          {
+            "id": "MediaManagement",
+            "name": "MediaManagement"
+          },
+          {
+            "id": "TagWatermarking",
+            "name": "TagWatermarking"
+          },
+          {
+            "id": "ReEncoder",
+            "name": "ReEncoder"
+          },
+          {
+            "id": "Packaging",
+            "name": "Packaging"
+          },
+          {
+            "id": "MediaAccess",
+            "name": "MediaAccess"
+          },
+          {
+            "id": "DataStorage",
+            "name": "DataStorage"
+          },
+          {
+            "id": "UserManagement",
+            "name": "UserManagement"
+          },
+          {
+            "id": "UserDBAdapter",
+            "name": "UserDBAdapter"
+          },
+          {
+            "id": "UserDB",
+            "name": "UserDB"
+          },
+          {
+            "id": "UserDBService",
+            "name": "UserDBService"
+          }
+        ],
+        "data_flows": [
+          {
+            "source": "Customer",
+            "target": "WebGUI",
+            "data": null
+          },
+          {
+            "source": "ServiceEngineer",
+            "target": "UserDBService",
+            "data": null
+          },
+          {
+            "source": "WebGUI",
+            "target": "MediaManagement",
+            "data": null
+          },
+          {
+            "source": "WebGUI",
+            "target": "UserManagement",
+            "data": null
+          },
+          {
+            "source": "MediaManagement",
+            "target": "TagWatermarking",
+            "data": null
+          },
+          {
+            "source": "MediaManagement",
+            "target": "MediaAccess",
+            "data": null
+          },
+          {
+            "source": "MediaManagement",
+            "target": "Packaging",
+            "data": null
+          },
+          {
+            "source": "TagWatermarking",
+            "target": "ReEncoder",
+            "data": null
+          },
+          {
+            "source": "ReEncoder",
+            "target": "MediaAccess",
+            "data": null
+          },
+          {
+            "source": "MediaAccess",
+            "target": "DataStorage",
+            "data": null
+          },
+          {
+            "source": "UserManagement",
+            "target": "UserDBAdapter",
+            "data": null
+          },
+          {
+            "source": "UserDBAdapter",
+            "target": "UserDB",
+            "data": null
+          },
+          {
+            "source": "UserDBService",
+            "target": "UserDB",
+            "data": null
+          }
+        ],
+        "trust_boundaries": [
+          {
+            "name": "FrontendServer",
+            "zones": [
+              "WebGUI"
+            ]
+          },
+          {
+            "name": "MiddlewareServer",
+            "zones": [
+              "MediaManagement",
+              "TagWatermarking",
+              "ReEncoder",
+              "Packaging",
+              "MediaAccess",
+              "UserManagement",
+              "UserDBAdapter"
+            ]
+          },
+          {
+            "name": "BackendServer",
+            "zones": [
+              "DataStorage",
+              "UserDB",
+              "UserDBService"
+            ]
+          }
+        ],
+        "memberships": [
+          {
+            "asset_id": "WebGUI",
+            "zone": "FrontendServer"
+          },
+          {
+            "asset_id": "MediaManagement",
+            "zone": "MiddlewareServer"
+          },
+          {
+            "asset_id": "TagWatermarking",
+            "zone": "MiddlewareServer"
+          },
+          {
+            "asset_id": "ReEncoder",
+            "zone": "MiddlewareServer"
+          },
+          {
+            "asset_id": "Packaging",
+            "zone": "MiddlewareServer"
+          },
+          {
+            "asset_id": "MediaAccess",
+            "zone": "MiddlewareServer"
+          },
+          {
+            "asset_id": "UserManagement",
+            "zone": "MiddlewareServer"
+          },
+          {
+            "asset_id": "UserDBAdapter",
+            "zone": "MiddlewareServer"
+          },
+          {
+            "asset_id": "DataStorage",
+            "zone": "BackendServer"
+          },
+          {
+            "asset_id": "UserDB",
+            "zone": "BackendServer"
+          },
+          {
+            "asset_id": "UserDBService",
+            "zone": "BackendServer"
+          }
+        ]
+      },
+      "yaml": "threagile_version: 1.0.0\ntitle: Media Store System Architecture\nauthor:\n  name: unknown\nbusiness_criticality: important\ntags_available: null\ndata_assets: {}\ntechnical_assets:\n  Customer:\n    id: Customer\n    description: Primary actor using business functions of the system\n    type: external-entity\n    usage: business\n    used_as_client_by_human: true\n    out_of_scope: false\n    size: system\n    technology: client-system\n    internet: false\n    machine: physical\n    encryption: none\n    owner: null\n    confidentiality: public\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      CustomerToWebGUI:\n        target: WebGUI\n        description: Customer interacts with WebGUI\n        protocol: unknown-protocol\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  ServiceEngineer:\n    id: ServiceEngineer\n    description: Secondary actor for service functions\n    type: external-entity\n    usage: business\n    used_as_client_by_human: true\n    out_of_scope: false\n    size: system\n    technology: client-system\n    internet: false\n    machine: physical\n    encryption: none\n    owner: null\n    confidentiality: public\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      ServiceEngineerToUserDBService:\n        target: UserDBService\n        description: Service engineer manages user data\n        protocol: unknown-protocol\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  WebGUI:\n    id: WebGUI\n    description: Delivers user interface and handles session management\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: application\n    technology: web-application\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      WebGUIToMediaManagement:\n        target: MediaManagement\n        description: WebGUI requests media management services\n        protocol: unknown-protocol\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      WebGUIToUserManagement:\n        target: UserManagement\n        description: WebGUI requests user management services\n        protocol: unknown-protocol\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  MediaManagement:\n    id: MediaManagement\n    description: Coordinates communication between WebGUI and other components\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: application\n    technology: application-server\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      MediaManagementToTagWatermarking:\n        target: TagWatermarking\n        description: MediaManagement requests watermarking\n        protocol: unknown-protocol\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      MediaManagementToMediaAccess:\n        target: MediaAccess\n        description: MediaManagement requests media access\n        protocol: unknown-protocol\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      MediaManagementToPackaging:\n        target: Packaging\n        description: MediaManagement requests packaging\n        protocol: unknown-protocol\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  TagWatermarking:\n    id: TagWatermarking\n    description: Encodes digital watermark on audio files\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: application-server\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      TagWatermarkingToReEncoder:\n        target: ReEncoder\n        description: TagWatermarking requests re-encoding\n        protocol: unknown-protocol\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  ReEncoder:\n    id: ReEncoder\n    description: Decodes audio file at user-defined bit rate\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: application-server\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      ReEncoderToMediaAccess:\n        target: MediaAccess\n        description: ReEncoder requests media access\n        protocol: unknown-protocol\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  Packaging:\n    id: Packaging\n    description: Bundles selected audio files into a single archive\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: application-server\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: {}\n  MediaAccess:\n    id: MediaAccess\n    description: Coordinates access to audio files and metadata\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: application-server\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      MediaAccessToDataStorage:\n        target: DataStorage\n        description: MediaAccess accesses raw data and metadata\n        protocol: unknown-protocol\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  DataStorage:\n    id: DataStorage\n    description: Contains metadata for audio files and stores raw data in file system\n    type: datastore\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: file-server\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: {}\n  UserManagement:\n    id: UserManagement\n    description: Handles user registration and authentication\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: application-server\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      UserManagementToUserDBAdapter:\n        target: UserDBAdapter\n        description: UserManagement forwards requests to UserDBAdapter\n        protocol: unknown-protocol\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  UserDBAdapter:\n    id: UserDBAdapter\n    description: Generates JDBC statements for user data requests\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: application-server\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      UserDBAdapterToUserDB:\n        target: UserDB\n        description: UserDBAdapter queries user data from UserDB\n        protocol: jdbc\n        authentication: credentials\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  UserDB:\n    id: UserDB\n    description: Stores user data for authentication\n    type: datastore\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: database\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: {}\n  UserDBService:\n    id: UserDBService\n    description: Manages users in the UserDB for maintenance purposes\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: application-server\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      UserDBServiceToUserDB:\n        target: UserDB\n        description: UserDBService manages user data in UserDB\n        protocol: jdbc\n        authentication: credentials\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\nshared_runtimes: {}\ntrust_boundaries:\n  FrontendServer:\n    id: FrontendServer\n    description: Frontend server hosting WebGUI\n    type: network-on-prem\n    technical_assets_inside:\n      - WebGUI\n    trust_boundaries_nested: null\n  MiddlewareServer:\n    id: MiddlewareServer\n    description: Middleware server hosting business logic components\n    type: network-on-prem\n    technical_assets_inside:\n      - MediaManagement\n      - TagWatermarking\n      - ReEncoder\n      - Packaging\n      - MediaAccess\n      - UserManagement\n      - UserDBAdapter\n    trust_boundaries_nested: null\n  BackendServer:\n    id: BackendServer\n    description: Backend server hosting data storage and user database\n    type: network-on-prem\n    technical_assets_inside:\n      - DataStorage\n      - UserDB\n      - UserDBService\n    trust_boundaries_nested: null\n"
+    },
+    "sebs-machine-learning": {
+      "input_sha256": "b3d400a54636dcb9dcee874d824a04440dd482bcdcc8c4db573d2ebd959f9b63",
+      "gold_sha256": "7d358e0f75bd02bf1e405f6f6cea9e79902980031d19d97f63b04ab4ca65e8fb",
+      "status": "ok",
+      "error": null,
+      "trace_id": "trace_f194e59cce2f4a01a67b3238d5e443be",
+      "topology": {
+        "assets": [
+          {
+            "id": "gen",
+            "name": "gen"
+          },
+          {
+            "id": "svm",
+            "name": "Support Vector Machine"
+          },
+          {
+            "id": "rf",
+            "name": "Random Forest"
+          }
+        ],
+        "data_flows": [
+          {
+            "source": "gen",
+            "target": "svm",
+            "data": null
+          },
+          {
+            "source": "gen",
+            "target": "rf",
+            "data": null
+          }
+        ],
+        "trust_boundaries": [],
+        "memberships": []
+      },
+      "yaml": "threagile_version: 1.0.0\ntitle: Training Pipeline Architecture\nauthor:\n  name: unknown\nbusiness_criticality: operational\ntags_available: null\ndata_assets: {}\ntechnical_assets:\n  gen:\n    id: gen\n    description: Dataset generator\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: unknown-technology\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      to-svm:\n        target: svm\n        description: Sends generated dataset to SVM classifier\n        protocol: unknown-protocol\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: []\n        data_assets_received: []\n      to-rf:\n        target: rf\n        description: Sends generated dataset to Random Forest classifier\n        protocol: unknown-protocol\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: []\n        data_assets_received: []\n  Support Vector Machine:\n    id: svm\n    description: SVM classifier\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: unknown-technology\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: null\n  Random Forest:\n    id: rf\n    description: Random Forest classifier\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: unknown-technology\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: null\nshared_runtimes: {}\ntrust_boundaries: {}\n"
+    },
+    "sebs-video-analysis": {
+      "input_sha256": "929bc0fe6abb991f5efdd1851d094471f3c9c02846a550655388a89875cdbf02",
+      "gold_sha256": "16e86758bbfd4dada99e271132975c5728d72c96547d71416eb0a34189f4a203",
+      "status": "ok",
+      "error": null,
+      "trace_id": "trace_5422c56fd68d4929978f99264f5e1f82",
+      "topology": {
+        "assets": [
+          {
+            "id": "decode",
+            "name": "decode"
+          },
+          {
+            "id": "detect",
+            "name": "detect"
+          },
+          {
+            "id": "acc",
+            "name": "acc"
+          }
+        ],
+        "data_flows": [
+          {
+            "source": "decode",
+            "target": "detect",
+            "data": null
+          },
+          {
+            "source": "detect",
+            "target": "acc",
+            "data": null
+          }
+        ],
+        "trust_boundaries": [],
+        "memberships": []
+      },
+      "yaml": "threagile_version: 1.0.0\ntitle: Parallel Video Object Detection Benchmark (vSwarm)\nauthor:\n  name: unknown\nbusiness_criticality: operational\ntags_available: null\ndata_assets: {}\ntechnical_assets:\n  decode:\n    id: decode\n    description: Downloads video, decodes frames, uploads batches for detection.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: unknown-technology\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      decode-to-detect:\n        target: detect\n        description: Batches of decoded frames sent for detection.\n        protocol: unknown-protocol\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: []\n        data_assets_received: []\n  detect:\n    id: detect\n    description: Parallel function applying Faster R-CNN to batches.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: unknown-technology\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: true\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      detect-to-acc:\n        target: acc\n        description: Detections sent to accumulator.\n        protocol: unknown-protocol\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: []\n        data_assets_received: []\n  acc:\n    id: acc\n    description: Accumulates detections and returns final payload.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: unknown-technology\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: null\nshared_runtimes: {}\ntrust_boundaries: {}\n"
+    }
+  }
+}
