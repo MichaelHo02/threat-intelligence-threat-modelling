@@ -115,6 +115,7 @@ def main(split):
         m["tostCI"] = f"[{pp(t['ci90'][0])}, {pp(t['ci90'][1])}]"
         km = ex["kcurve_means"]
         m["kOneEN"], m["kFourEN"] = pct(km["k1_mono_EN_cwe"]), pct(km["k4_mono_EN_cwe"])
+        m["kTwoEN"], m["kThreeEN"] = pct(km["k2_mono_EN_cwe"]), pct(km["k3_mono_EN_cwe"])
         m["kOneENatt"], m["kFourENatt"] = pct(km["k1_mono_EN_att"]), pct(km["k4_mono_EN_att"])
         test_macros("smCwe", ex["sizematched_cross_vs_monoEN"]["cwe"], m)
         test_macros("smAtt", ex["sizematched_cross_vs_monoEN"]["att"], m)
@@ -149,6 +150,27 @@ def main(split):
             m["repTostP"] = pval(rx["tost_cross_vs_monoEN_cwe"]["p_tost"])
             test_macros("repSmCwe", rx["sizematched_cross_vs_monoEN"]["cwe"], m)
             test_macros("repSmAtt", rx["sizematched_cross_vs_monoEN"]["att"], m)
+
+    # token cost of the generation-matched pools (all API calls, incl. the prose-to-JSON formatting call)
+    tok = []
+    for f in (RESULTS / MAIN).glob("*/*.json"):
+        if f.parent.name not in splits()[split]:
+            continue
+        r = json.loads(f.read_text())
+        calls = [r[k]["usage"] for k in ("generation", "report", "format_call") if k in r]
+        tok.append({"s": r["scenario"], "lang": r["lang"], "rep": r["rep"],
+                    "inp": sum(u["prompt_tokens"] for u in calls), "out": sum(u["completion_tokens"] for u in calls)})
+    tok = pd.DataFrame(tok)
+    tok["tot"] = tok.inp + tok.out
+    for rep in ["R1", "R2", "R3"]:
+        x = tok[tok.rep == rep]
+        en, cr = x[x.lang == "EN"][["out", "tot"]].sum(), x[["out", "tot"]].sum() / 4
+        m[f"tokOut{rep}"] = pp(cr.out / en.out - 1)
+        m[f"tokTot{rep}"] = pp(cr.tot / en.tot - 1)
+    per = tok.groupby("rep").tot.mean()
+    m["tokRtwoRatio"] = f"{per['R2'] / per['R1']:.1f}"
+    m["lenientR1"] = pct(sc.parse_ok.mean())
+    m["lenientMin"] = pct(sc.groupby("lang").parse_ok.mean().min())
 
     # validity judge
     vs = HERE.parent / "output" / "validity" / f"summary_{split}.csv"

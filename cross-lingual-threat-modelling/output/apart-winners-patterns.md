@@ -1,7 +1,7 @@
 # What wins Apart sprints: patterns from 20 winning projects (10 sprints, 2024–2026)
 
 Method:
-- A subagent read the project pages: the abstract and the anonymised reviewer comments.
+- Sources: each project page's abstract and the anonymised reviewer comments.
 - The full PDFs were not read.
 - Scores are not published.
 

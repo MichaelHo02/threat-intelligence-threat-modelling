@@ -29,7 +29,7 @@
 \setlist{leftmargin=36bp,labelsep=8bp,topsep=6bp,itemsep=0pt,parsep=0pt}
 \pagestyle{empty}
 
-\newcommand{\projecttitle}{Saying It in Another Language Does Not Find New Threats: Language and Representation Diversity in LLM Threat Modelling}
+\newcommand{\projecttitle}{Does Multilingual Prompting Improve LLM Threat Modelling? A Generation-Matched Evaluation of Language and Output-Format Diversity}
 \newcommand{\authorblock}[2]{\begin{minipage}[t]{0.32\linewidth}\centering #1\\#2\end{minipage}}
 \newcommand{\guidance}[1]{\textit{[#1]}}
 \newcommand{\tbd}[1]{\textcolor{red}{[TBD: #1]}}
@@ -61,50 +61,45 @@
 \begin{center}
 \begin{minipage}{354.75bp}
 \fontsize{11bp}{11bp}\selectfont
-LLM-assisted threat modelling is usually run once, in English, with one output format, although defenders care most
-about coverage. Multilingual NLP suggests that prompt languages surface different knowledge and that cross-lingual
-ensembles outperform same-language sampling. We test whether this transfers to threat modelling. On ACSE-Eval, a
-benchmark of AWS systems with expert threat models, we reproduce the published GPT-4.1 zero-shot baseline and then run
-a pre-registered, compute-matched experiment on 30 held-out systems: four instruction languages (English, Chinese,
-Russian, Vietnamese), three output formats (direct JSON, prose then JSON, attack trees) and four samples each,
-1{,}440 generations scored on language-independent CWE and ATT\&CK codes. Pooling one generation per language does not
-outperform pooling four English generations: the CWE recall difference is \res{primDelta}\,pp (95\% CI \res{primCI}),
-equivalent within $\pm$5\,pp in an exploratory test. In the two other formats and in a GPT-4.1 replication, English is
-ahead (GPT-4.1: \res{repDelta}\,pp, CI \res{repCI}). English generations list more threats, which largely explains this
-advantage; at equal pool size the cross-lingual pool covers more ATT\&CK techniques (\res{smAttDelta}\,pp). Output format
-affects validity more than language does: the benchmark's direct-JSON prompt yields valid JSON in only \res{strictR1}\%
-of generations, against \res{strictR2}\% for prose then JSON. Sampling is the strongest lever: English CWE recall rises
-from \res{kOneEN}\% with one generation to \res{kFourEN}\% with four. With a fixed budget, additional English samples
-perform at least as well as translation.
+LLM-assisted threat modelling is usually run once, in English. Work in multilingual NLP shows that the prompt
+language changes what a model recalls and that answers pooled across languages can outperform same-language sampling.
+We test whether pooling threat models generated from prompts in four languages (English, Chinese, Russian, Vietnamese)
+covers more expert-labelled weaknesses than pooling the same number of English generations. On 30 held-out AWS
+systems from ACSE-Eval, after reproducing the published GPT-4.1 zero-shot baseline, we ran a pre-registered experiment
+with GPT-4.1-mini: 4 languages $\times$ 3 output formats $\times$ 4 samples (1{,}440 generations), scored on exact CWE and
+ATT\&CK codes. With direct JSON output, the cross-lingual pool did not outperform the English pool: the CWE recall
+difference was \res{primDelta}\,pp (95\% CI \res{primCI}), within an exploratory $\pm$5\,pp equivalence margin. In the
+two other output formats and in a GPT-4.1 replication (\res{repDelta}\,pp, CI \res{repCI}), English pools scored higher.
+Additional samples were a stronger lever than additional languages: English CWE recall rose from \res{kOneEN}\% with
+one generation to \res{kFourEN}\% with four. At a fixed number of generations, translating the prompt did not increase
+coverage of expert-labelled codes in this setting.
 \end{minipage}
 \end{center}
 \vspace{10bp}
 
 % =====================================================================================================
 \section{Introduction}
-Threat modelling asks defenders to enumerate how a system can be attacked before an attacker does. For the frontier
-AI data centres that motivate this sprint, the adversary is a well-resourced state actor, and a missed threat costs
-more than a spurious one. LLMs are increasingly used to draft threat models
-\citep{abdulghaffar2025stride,wu2024threatmodelingllm,munshi2025acseeval}, but almost every evaluation prompts once,
-in English, for a single output format.
+Threat modelling asks defenders to enumerate how a system can be attacked before an attacker does, and a missed threat
+usually costs more than a spurious one. LLMs are increasingly used to draft threat models
+\citep{abdulghaffar2025stride,wu2024threatmodelingllm,munshi2025acseeval}, but most evaluations prompt once, in English,
+for a single output format.
 
-Multilingual NLP suggests that this practice leaves coverage unused. What a model recalls depends on the prompt
+Multilingual NLP suggests that this practice may leave coverage unused. What a model recalls depends on the prompt
 language, and factual answers are inconsistent across languages even when accuracy is high
 \citep{etxaniz2023do,qi2023crosslingual,chua2024crosslingual}; aggregating answers across languages improves reasoning
 beyond same-language self-consistency \citep{wang2022selfconsistency,qin2023crosslingual,soegeng2026crosslingual}.
-Output representation also matters: strict JSON can degrade reasoning, while free text followed by formatting recovers
-it \citep{tam2024speakfreely}, although the effect is contested \citep{yuan2025causal}. Neither effect has been tested on
-threat modelling, a \emph{set-valued} task in which recall is the quantity of interest and diversity should help most.
+Output format may also matter: strict JSON can degrade reasoning, while free text followed by formatting recovers it
+\citep{tam2024speakfreely}, although the effect is contested \citep{yuan2025causal}. Neither effect has been tested on
+threat modelling, a set-valued task in which recall is the quantity of interest and diversity should help most.
 
-We ask whether, at a fixed number of generations, pooling threat models written in four languages covers more
-expert-identified threats than pooling the same number of English threat models, and how instruction language and output
-format affect recall and validity. We contribute (i) a reproduction of the ACSE-Eval GPT-4.1 zero-shot baseline on 60
-held-out systems; (ii) a pre-registered, compute-matched test of language and representation diversity, scored on
-language-independent codes so that output translation is not a confound, which yields a null result that a pre-specified
-size analysis attributes largely to volume; and (iii) two practical findings: repeated sampling raises recall far more
-than translation does, and a prose-then-JSON format almost eliminates the invalid JSON that the benchmark's own prompt
-produces in about half of generations. ACSE-Eval (data, prompt template and scorer design) is pre-existing work
-\citep{munshi2025acseeval}; all code, translations, experiments and analyses were produced during the sprint.
+We ask whether, at a fixed number of generations, pooling threat models produced from prompts in four languages covers
+more expert-labelled CWE and ATT\&CK codes than pooling the same number of English generations, and how instruction
+language and output format affect recall and output validity. We contribute (i) a reproduction of the ACSE-Eval GPT-4.1
+zero-shot baseline on 60 held-out systems; (ii) a pre-registered, generation-matched test of language and output-format
+diversity, scored on language-independent codes so that translation of the output does not confound scoring; and
+(iii) a comparison of this diversity against repeated sampling in one language. ACSE-Eval (data, prompt template and
+scorer design) is pre-existing work \citep{munshi2025acseeval}; the code, translations, experiments and analyses were
+produced during the sprint.
 
 % =====================================================================================================
 \section{Related Work}
@@ -119,7 +114,7 @@ does not improve with scale \citep{qi2023crosslingual}, self-translation into En
 \citep{etxaniz2023do}, and cross-lingual ensembles improve question answering and reasoning
 \citep{qin2023crosslingual,soegeng2026crosslingual}. Prompt format alone can shift accuracy by large margins
 \citep{sclar2023formatspread}. No study has tested whether language or representation diversity increases coverage of
-expert threats at matched compute, or measured how threat sets agree across languages.
+expert-labelled weaknesses at a matched number of generations, or measured how threat sets agree across languages.
 
 % =====================================================================================================
 \section{Methods}
@@ -138,19 +133,21 @@ reasoning in the target language; back-translation gave word-sequence similariti
 format} was \emph{direct JSON} (ACSE-Eval's template), \emph{prose then JSON} (a prose report converted to the same schema
 by a separate temperature-0 call; \citealp{tam2024speakfreely}) or \emph{attack trees} (JSON trees whose leaves carry the
 same labels). We sampled each of the 30 test scenarios $\times$ 4 languages $\times$ 3 formats 4 times with
-\texttt{gpt-4.1-mini-2025-04-14} at the provider-default temperature ($T=1$), giving 1{,}440 generations. At temperature 0
-the English-only pool would have no sampling diversity, which would bias the comparison towards the cross-lingual arm.
+\texttt{gpt-4.1-mini-2025-04-14} at the provider-default temperature ($T=1$), giving 1{,}440 generations. At temperature 0,
+repeated English samples would be nearly identical, which would bias the comparison towards the cross-lingual arm.
 
 \subsection{Metrics and analysis}
 The primary metric is \textbf{CWE recall}, the fraction of a scenario's unique gold CWE IDs present in the parsed output;
 secondary metrics are ATT\&CK, OWASP and STRIDE recall. Unlike ACSE-Eval's substring scorer, our \emph{strict} scorer reads
 codes only from parsed threat fields and matches them exactly, which avoids prefix collisions such as \texttt{cwe-20} inside
-\texttt{cwe-200}. Recall is computed after a minimal repair (trailing commas and comment lines only). Validity metrics are
+\texttt{cwe-200}. Recall is computed after a deterministic repair that removes only trailing commas and comment lines. Validity metrics are
 the strict JSON parse rate and the \textbf{invalid-ID rate}, the share of threats citing a CWE or ATT\&CK ID absent from
 the official MITRE catalogues.
 
 For each scenario, a \emph{single-language pool} unites the four samples of one language, and the \emph{cross-lingual pool}
-unites one sample per language, averaged over the four sample indices; both arms therefore use four generations. The
+unites one sample per language, averaged over the four sample indices. Both arms therefore use four generations; we
+call this design \emph{generation-matched} rather than compute-matched because token use differs between languages
+(Section~\ref{sec:results}). The
 pre-registered primary contrast is the CWE recall of the cross-lingual pool minus that of the English-only pool on direct
 JSON; secondary contrasts are ATT\&CK recall and the comparison with the average single-language pool. Because a pool that
 lists more codes can match more gold codes, a pre-specified sensitivity analysis computes \emph{size-matched recall}, the
@@ -158,18 +155,24 @@ expected recall of each pool after downsampling to the smaller pool's number of 
 the mean pairwise Jaccard similarity of CWE sets would be lower across languages than within a language.
 
 The unit of analysis is the scenario ($n=30$). We used paired Wilcoxon signed-rank tests, rank-biserial effect sizes and
-10{,}000-resample bootstrap CIs. The primary contrast is unadjusted; secondary contrasts are Holm-corrected within their
+bootstrap CIs that resample the 30 per-scenario differences (10{,}000 resamples); the bootstrap quantifies uncertainty
+over these 30 systems and does not add independent data. The primary contrast is unadjusted; secondary contrasts are Holm-corrected within their
 family; the non-inferiority margin for the invalid-ID rate is 5 percentage points; format contrasts were pre-specified as
 exploratory. Hypotheses, splits, prompts and the analysis script were committed (git tag \texttt{prereg}) before any
 test-split generation; before registration, we used a 10-scenario dev pilot only to debug the pipeline. Added after
-registration and labelled exploratory are a TOST equivalence test ($\pm$5\,pp margin), recall-vs-$k$ curves, a list of gold
+registration and labelled exploratory are a TOST equivalence test, recall-vs-$k$ curves, a list of gold
 codes found by no configuration, and a GPT-4.1 replication of the primary contrast on direct JSON. We deviated from the
 registration in three ways: we did not run the planned mixed-effects logistic regression on per-code hits for lack of time;
-a blind second LLM rater replaced the planned human check of the validity judge; and we implemented the size check,
-registered as a matched-count comparison, as hypergeometric downsampling of distinct codes.
+the validity judge was checked against a second model rater rather than a human rater; and we implemented the size check,
+registered as a matched-count comparison, as hypergeometric downsampling of distinct codes. The equivalence margin of
+$\pm$5\,pp is close to the gain from a fourth English sample (\res{kThreeEN}\% to \res{kFourEN}\%) and well below the gain
+from a second one (\res{kOneEN}\% to \res{kTwoEN}\%); a smaller difference would not change which strategy a practitioner
+should choose, although a stricter margin may be appropriate for safety-critical systems. TOST at $\alpha=0.05$ corresponds
+to a 90\% CI, which we report for equivalence tests; all other intervals are 95\% CIs. Synthetic test cases check the
+parser, code extraction, pooling, size matching (against Monte Carlo subsampling) and the statistical routines.
 
 % =====================================================================================================
-\section{Results}
+\section{Results}\label{sec:results}
 \subsection{Baseline reproduction}
 All four metrics fall within about two combined standard errors of the published values (Table~\ref{tab:repro}; largest
 gap: OWASP, +4.5\,pp, 2.1 SE), and ATT\&CK and STRIDE agree within 0.3\,SE. Outputs were 100\% valid JSON, with 16.8 threats
@@ -203,8 +206,9 @@ Instruction language had no significant effect on single-generation recall (Frie
 $p=$\,\res{friedmanAtt} for ATT\&CK; Table~\ref{tab:rq1}). English was nominally best on CWE recall, by 2.7--4.1\,pp, but no
 pairwise contrast survived Holm correction (all $p_{\text{Holm}}\ge0.28$), and ATT\&CK recall was flat. English generations
 were longer (11.8 threats per output vs.\ 9.0--9.7). Under the direct-JSON template, strict JSON validity was low in every
-language (40--57\%), mostly because the models copied the template's comment lines and left trailing commas; after minimal
-repair, 98--100\% of outputs parsed. No generation was a refusal, and 16 of 1{,}440 (English 2, Chinese 2, Russian 5,
+language (40--57\%). The failures are largely an artefact of the benchmark's template, whose example output contains comment
+lines that the model copies, together with trailing commas; after deterministic repair, \res{lenientR1}\% of outputs
+parsed (at least \res{lenientMin}\% per language). No generation was a refusal, and 16 of 1{,}440 (English 2, Chinese 2, Russian 5,
 Vietnamese 7) yielded no parsable threats.
 
 \subsection{Cross-lingual vs.\ English-only pools}
@@ -218,7 +222,7 @@ Cross-lingual pools take one generation per language; single-language pools repe
 With four generations, cross-lingual pools reached \res{crosscwe}\% CWE recall and English-only pools \res{monoENcwe}\%, a
 difference of \res{primDelta}\,pp (95\% CI \res{primCI}; $p=$\,\res{primPraw}; rank-biserial \res{primRB}). The exploratory
 equivalence test places the difference within $\pm$5\,pp (90\% CI \res{tostCI}; $p=$\,\res{tostP}). Secondary contrasts were
-also null: ATT\&CK \res{attDelta}\,pp (CI \res{attCI}; $p_{\text{Holm}}=$\,\res{attP}) and, against the average single-language
+also non-significant: ATT\&CK \res{attDelta}\,pp (CI \res{attCI}; $p_{\text{Holm}}=$\,\res{attP}) and, against the average single-language
 pool, CWE \res{avgCweDelta}\,pp (CI \res{avgCweCI}). The invalid-ID rate met the non-inferiority criterion (\res{invDelta}\,pp,
 CI \res{invCI}). At every pool size, the cross-lingual curve lies within the band of the single-language curves
 (Figure~\ref{fig:kcurve}).
@@ -227,29 +231,35 @@ This equivalence does not generalise. With GPT-4.1 on direct JSON, English-only 
 (CI \res{repCI}; $p=$\,\res{repPraw}), and the arms are not equivalent within $\pm$5\,pp (TOST $p=$\,\res{repTostP}). With
 GPT-4.1-mini, English was also ahead for prose then JSON, \res{rawCrossR2}\,pp (90\% CI \res{rawCrossR2CI}; TOST
 $p=$\,\res{rawCrossR2Tost}), and for attack trees, \res{rawCrossR3}\,pp (90\% CI \res{rawCrossR3CI}; TOST
-$p=$\,\res{rawCrossR3Tost}); both intervals exclude zero. The cross-lingual pool is therefore never ahead on recall at a fixed
-number of generations.
+$p=$\,\res{rawCrossR3Tost}); both intervals exclude zero. In no condition did the cross-lingual pool achieve higher recall at a
+fixed number of generations. The arms are also close in token cost: cross-lingual pools used \res{tokTotR1}\% total tokens
+and \res{tokOutR1}\% output tokens relative to English pools (direct JSON; \res{tokTotR2}\% and \res{tokTotR3}\% total for
+the other formats), so the English advantage does not come from a larger token budget.
 
-The gap appears to be largely one of volume. English pools contain more distinct CWE codes than cross-lingual pools
+The English advantage is consistent with a difference in volume. English pools contain more distinct CWE codes than cross-lingual pools
 (\res{sizeDelta} per scenario, CI \res{sizeCI}; \res{repSizeDelta} with GPT-4.1), while the share of pooled codes that match
 the gold did not differ significantly (\res{precDelta}\,pp, CI \res{precCI}). In the pre-specified size check, the
 cross-lingual pool covers more ATT\&CK techniques at equal pool size: \res{smAttDelta}\,pp (CI \res{smAttCI};
 $p_{\text{Holm}}=$\,\res{smAttP}) for direct JSON, \res{smR2AttDelta}\,pp for prose then JSON, \res{smR3AttDelta}\,pp for attack
 trees and \res{repSmAttDelta}\,pp (CI \res{repSmAttCI}) with GPT-4.1. For CWE, the size-matched difference is smaller and mixed
-in sign (\res{smCweDelta}, \res{smR2CweDelta} and \res{smR3CweDelta}\,pp across the three formats). Volume does not explain
-everything: the Russian-only pool contains fewer distinct CWEs than the English-only pool (\res{monoRUcwesize} vs.\
+in sign (\res{smCweDelta}, \res{smR2CweDelta} and \res{smR3CweDelta}\,pp across the three formats). Volume is not a complete
+explanation: the Russian-only pool contains fewer distinct CWEs than the English-only pool (\res{monoRUcwesize} vs.\
 \res{monoENcwesize}) yet reaches higher CWE recall (\res{monoRUcwe}\% vs.\ \res{monoENcwe}\%). CWE sets are slightly less
 similar across languages than within a language (Jaccard \res{jacCross} vs.\ \res{jacWithin}, $p=$\,\res{jacP}; GPT-4.1:
 \res{repJacCross} vs.\ \res{repJacWithin}, $p=$\,\res{repJacP}), so the registered agreement hypothesis is supported in
-direction but significant only with GPT-4.1. These results suggest that language adds a little diversity and that shorter
-non-English generations cancel it out.
+direction but significant only with GPT-4.1. These results suggest that language adds a small amount of diversity that
+shorter non-English generations offset. Size matching is a statistical adjustment of existing outputs, not an experiment
+that fixes the number of threats per generation, so it does not establish volume as the cause.
 
 \subsection{Effect of output format}
 No format contrast survived Holm correction. Averaged over languages, CWE recall rose from \res{cweR1}\% (direct JSON) to
 \res{cweR2}\% (prose then JSON) and \res{cweR3}\% (attack trees), together with the number of threats per output
 (\res{threatsR1}, \res{threatsR2}, \res{threatsR3}). The clearest format effect is on \emph{validity}: strict JSON validity was
 \res{strictR1}\% for direct JSON, against \res{strictR2}\% for prose then JSON and \res{strictR3}\% for attack trees.
-Evaluations that score unrepaired direct-JSON output therefore understate recall. Pooling the three formats within one
+Because the direct-JSON failures stem mainly from the template's comment lines and are almost fully repaired by a
+deterministic fix, this difference reflects the template more than the format; we did not test a corrected template or
+schema-constrained decoding. Prose then JSON also costs about \res{tokRtwoRatio}$\times$ as many tokens per generation as direct
+JSON, so format contrasts are not cost-matched. Pooling the three formats within one
 language did not significantly outperform three direct-JSON samples (largest gain: English CWE +5.9\,pp, $p_{\text{Holm}}=0.06$).
 
 \subsection{Coverage ceiling and detection gaps}
@@ -262,32 +272,29 @@ language did not significantly outperform three direct-JSON samples (largest gai
 Sampling is the strongest lever we observed: English CWE recall rises from \res{kOneEN}\% with one generation to
 \res{kFourEN}\% with four (ATT\&CK: \res{kOneENatt}\% to \res{kFourENatt}\%), and all 48 generations per scenario together
 recover \res{gapFindRate}\% of gold CWE occurrences. Of \res{gapTotal} distinct expert CWE codes, \res{gapNever} were never
-matched by any of the 48 generations for their scenario (Figure~\ref{fig:gaps}). Most are architectural rather than
-configuration weaknesses: improper isolation or compartmentalisation (CWE-653), exposure of a resource to the wrong sphere
-(CWE-668), least-privilege violations (CWE-272), capture-replay authentication bypass (CWE-294) and omission of
-security-relevant information (CWE-223). Because scoring matches exact codes, some of these may have been described but
-labelled with a neighbouring CWE. Isolation and least privilege are also central to securing model weights
-\citep{nevo2024weights}, so these gaps may warrant targeted prompting or human review rather than more of the same generation.
+matched by any of the 48 generations for their scenario (Figure~\ref{fig:gaps}). Several of them describe architectural
+properties rather than configuration settings: improper isolation or compartmentalisation (CWE-653), exposure of a resource
+to the wrong sphere (CWE-668), least-privilege violations (CWE-272), capture-replay authentication bypass (CWE-294) and
+omission of security-relevant information (CWE-223). Because scoring matches exact codes, a generation may describe such a
+weakness but label it with a neighbouring CWE (for example CWE-269 instead of CWE-272); distinguishing missed threats from
+mislabelled ones requires manual review of the outputs, which we leave to future work.
 
 % =====================================================================================================
 \section{Discussion and Limitations}
-At a fixed number of generations, the prompt language changes how much a model writes and, slightly, which techniques it
-names, but it does not make the model find more of what the experts found. The cross-lingual pool is equivalent to the
-English pool only for direct JSON with GPT-4.1-mini; in the other two formats and in the GPT-4.1 replication, English is
-ahead. The size check suggests that a pipeline that controls volume, for example by requesting a fixed number of threats
-in every language, might recover a modest ATT\&CK gain; we did not test this. For high-stakes infrastructure, the practical
-question is where to spend a fixed inference budget. Our compute-matched design compares translation against the strongest
-cheap alternative, resampling in English, rather than against a single run, and the answer is to resample. Future work
-should replicate the test on non-cloud systems relevant to AI data-centre security (physical, supply-chain and insider
-threats) against the RAND attack-vector catalogue \citep{nevo2024weights}, test other diversity sources such as personas,
-STPA-Sec or critic passes, use semantic matching validated against human raters, and extend to more models and
-lower-resource languages.
+At a fixed number of generations, the prompt language changed how many threats the model listed and, slightly, which
+techniques it named, but it did not increase coverage of expert-labelled codes. The cross-lingual pool matched the English
+pool only for direct JSON with GPT-4.1-mini; in the other two formats and in the GPT-4.1 replication, English pools scored
+higher. A pipeline that requests a fixed number of threats in every language might recover the size-matched ATT\&CK gain;
+we did not test this. For practitioners, the relevant comparison is against the cheapest alternative, resampling in English,
+rather than against a single run, and in our data resampling was at least as effective. Future work should replicate the
+test on other system types and models, test a corrected direct-JSON template and schema-constrained decoding, compare other
+diversity sources such as personas or critic passes, and add semantic matching so that mislabelled but correct threats are
+credited.
 
 \subsection{Limitations}\label{sec:limits}
 \begin{itemize}
-\item \textbf{Ground truth and scoring.} ACSE-Eval covers AWS software architectures only; the SL5 setting also involves
-      people, hardware, suppliers and facilities. Its CDK code was generated with LLM assistance, and an LLM agent converted
-      its expert threat models to JSON. Recall against a fixed expert list ignores valid non-gold threats, and code-level
+\item \textbf{Ground truth and scoring.} ACSE-Eval covers AWS software architectures only, not physical, supply-chain or
+      insider threats. Recall against a fixed expert list ignores valid non-gold threats, and code-level
       matching rewards correct labelling as well as discovery: a threat found but mislabelled counts as missed, which may
       under-credit non-English outputs if labelling quality differs.
 \item \textbf{Validity of non-gold threats.} An LLM judge (GPT-4.1) rated 40 sampled non-gold threats per language as
@@ -299,7 +306,8 @@ lower-resource languages.
       different family (Claude), blind to language and to the judge's labels, following the same codebook with access to the
       infrastructure code, labelled a random subsample of 20 items. Agreement was 75\% (Cohen's $\kappa=0.40$, bootstrap
       95\% CI $[-0.08, 0.78]$; Gwet's AC1 $=0.69$, robust to the skewed label distribution), and 19 of 20 on invalid vs.\ not
-      invalid. Both raters are LLMs; a human validation of the codebook remains to be done.
+      invalid. The wide $\kappa$ interval means that agreement on the three-way label is uncertain; the binary
+      invalid-vs.-not judgement is more stable.
 \item \textbf{Models, languages and reproduction.} We used one model family: GPT-4.1-mini for the full grid and GPT-4.1 for the
       baseline and a direct-JSON replication. We chose four languages for resource level and team expertise; prompts were
       machine-translated and checked by back-translation, not by native experts. Our 60 reserve scenarios differ from those
@@ -307,18 +315,19 @@ lower-resource languages.
       the CWE and OWASP gaps (1.7 and 2.1 SE) are borderline.
 \item \textbf{Dual use and data.} Threat models list weaknesses that attackers could also exploit. All systems are public
       reference architectures, and the prompts request identification and mitigations, not exploits; no generation in any
-      language was a refusal or contained exploit code. We checked this because non-English prompting is known to weaken
+      language was a refusal or contained exploit code. We checked this because non-English prompting can weaken
       safety filters \citep{yong2023lowresource}. No personal data was used.
 \end{itemize}
 
 % =====================================================================================================
 \section{Conclusion}
-In a pre-registered, compute-matched test on 30 held-out cloud systems, pooling threat models generated in four languages
-did not cover more expert-identified weaknesses than pooling English generations (\res{primDelta}\,pp, 95\% CI
-\res{primCI}), and English was ahead with GPT-4.1 and in the other two output formats. The gap appears to be largely one of
-volume rather than knowledge, and output format affected validity far more than language did. Practitioners with a fixed
-budget should spend it on more samples and use a prose-then-JSON format for validity rather than translate prompts, and
-they should review the architectural weaknesses (isolation, least privilege and replay) that no configuration found.
+In a pre-registered, generation-matched test on 30 held-out cloud systems, pooling threat models generated from prompts in
+four languages did not cover more expert-labelled CWE codes than pooling English generations (\res{primDelta}\,pp, 95\% CI
+\res{primCI}), and English pools scored higher with GPT-4.1 and in the other two output formats. The English advantage is
+consistent with English generations listing more threats, although our data do not establish this as the cause. Within a
+fixed budget of generations, additional English samples raised recall more than translation did. The low JSON validity
+of the benchmark's prompt is largely a template artefact that deterministic repair removes. Several architectural weaknesses,
+such as isolation, least privilege and replay protection, were never matched and may require targeted prompting or review.
 
 {\footnotesize
 \setlength{\bibsep}{1pt}
