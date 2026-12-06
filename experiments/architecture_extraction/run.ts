@@ -5,8 +5,8 @@ import { parseArgs } from "node:util";
 import { getGlobalTraceProvider, OpenAIProvider, Runner, withTrace } from "@openai/agents";
 import pLimit from "p-limit";
 import { parse } from "yaml";
-import { extractEdc } from "./edc.js";
-import { topologyFilename } from "./extraction.js";
+import { extractMap, MissingEvidenceError, topologyFilename } from "./extraction.js";
+import { checkThreagile } from "./threagile.js";
 import { topologySchema } from "./schema.js";
 import { mean, score, summarize, type Gold, type Scores } from "./score.js";
 
@@ -20,7 +20,8 @@ type Case = {
   exclude_from_scoring?: Partial<Record<keyof Scores, string>>;
 };
 type Manifest = { model: string; cases: Case[] };
-const methods = ["direct", "edc"] as const;
+const methods = ["direct", "direct_gpt_41"] as const;
+const variantModel = "gpt-4.1-2025-04-14";
 type Method = (typeof methods)[number];
 type Row = {
   case: string;
@@ -73,6 +74,7 @@ function report(rows: Row[]) {
       })));
       return [method, {
         expected: attempts.length,
+        runnable: attempts.filter(({ status }) => status === "ok").length,
         topology_scored: valid.length,
         failed: attempts.filter((row) => row.status === "failed").length,
         missing_evidence: attempts.filter((row) => row.status === "missing_evidence").length,
@@ -95,7 +97,7 @@ function report(rows: Row[]) {
       methods: methodReports,
       topology_complete: selected.every((row) => row.scores !== null),
       paired_data_flow_f1_change: {
-        "edc-minus-direct": compare("direct", "edc"),
+        "gpt-41-minus-mini": compare("direct", "direct_gpt_41"),
       },
     }];
   }));
@@ -120,13 +122,13 @@ async function main() {
   if (manifest.cases.length !== 20 || new Set(manifest.cases.map(({ id }) => id)).size !== 20) {
     throw new Error("Expected the frozen set of 20 unique cases.");
   }
-  const baseline = JSON.parse(await readFile(join(root, "data", "edc-direct.json"), "utf8")) as {
+  const baseline = JSON.parse(await readFile(join(root, "data", "frozen-direct-four.json"), "utf8")) as {
     run: string; commit: string; model: string;
     cases: Record<string, Pick<Row, "status" | "error" | "trace_id"> & {
       input_sha256: string; gold_sha256: string; topology: unknown;
     }>;
   };
-  if (baseline.model !== manifest.model) throw new Error("Frozen Direct model differs from EDC model.");
+  if (baseline.model !== manifest.model) throw new Error("Frozen Direct model differs from the baseline manifest.");
   const selected = manifest.cases.filter(({ id }) => Object.hasOwn(baseline.cases, id));
   if (selected.length !== 4) throw new Error("Expected four paired diagnostic cases.");
   const cases = await Promise.all(selected.map(async (spec) => {
@@ -143,18 +145,23 @@ async function main() {
     if (packet.document_id !== spec.id || packet.spans.length === 0) {
       throw new Error(`Invalid input packet: ${spec.id}`);
     }
-    const scorableGold = { ...gold, assets: null, trust_boundaries: null, memberships: null };
+    const scorableGold = { ...gold };
+    for (const [dimension, reason] of Object.entries(spec.exclude_from_scoring ?? {})) {
+      if (!reason.trim()) throw new Error(`Missing exclusion reason: ${spec.id}/${dimension}`);
+      scorableGold[dimension as keyof Scores] = null;
+    }
     const frozen: Row = { ...receipt, case: spec.id, cohort: spec.cohort, method: "direct",
       scores: score(topologySchema.parse(topology), scorableGold) };
     return { spec, gold: scorableGold, frozen, spans: packet.spans.map(({ text }) => text) };
   }));
   console.log(`Verified ${cases.length} input/gold pairs; reusing Direct from ${baseline.run}.`);
-  console.log(`EDC on ${manifest.model}: ${cases.map(({ spec }) => spec.id).join(", ")}`);
+  console.log(`Direct on ${variantModel} versus frozen Direct on ${baseline.model}: ${cases.map(({ spec }) => spec.id).join(", ")}`);
   progress("preflight", 1, 1);
   if (options.preflight) return;
 
+  if (!options["score-only"]) await checkThreagile();
   const configSha = digest(Buffer.concat(await Promise.all(
-    ["edc.ts", "schema.ts", "run.ts", "score.ts", "package-lock.json"].map((file) => readFile(join(root, file))),
+    ["extraction.ts", "threagile.ts", "schema.ts", "run.ts", "score.ts", "vendor/threagile/schema.json", "package-lock.json"].map((file) => readFile(join(root, file))),
   )));
   const runner = options["score-only"] ? null : new Runner({
     modelProvider: new OpenAIProvider({ useResponses: false }),
@@ -167,10 +174,10 @@ async function main() {
   progress("extract", 0, total);
   const newRows = await Promise.all(cases.map(({ spec, gold, spans }) =>
     limit(async (): Promise<Row> => {
-      const method = "edc";
+      const method = "direct_gpt_41";
       const topologyPath = join(output, "predictions", spec.id, method, topologyFilename);
       const receiptPath = join(output, "status", spec.id, `${method}.json`);
-      const identity = digest(JSON.stringify([configSha, manifest.model, spec.input_sha256, method]));
+      const identity = digest(JSON.stringify([configSha, variantModel, spec.input_sha256, method]));
       const receipt = await readJson(receiptPath) as {
         identity: string; status: Row["status"]; error: string | null; trace_id: string | null;
       } | null;
@@ -183,20 +190,19 @@ async function main() {
         row.error = receipt.error;
       }
       if (runner && row.status !== "ok") {
+        await mkdir(dirname(topologyPath), { recursive: true });
         await rm(topologyPath, { force: true });
         const label = `${spec.id} ${method}`;
         try {
-          await withTrace("EDC architecture extraction", async (trace) => {
+          await withTrace("Threagile architecture extraction", async (trace) => {
             row.trace_id = trace.traceId;
             console.log(`${label}: running agent, trace_id=${trace.traceId}`);
-            const { topology, evidence } = await extractEdc(runner, manifest.model, spans);
-            await save(topologyPath.replace(/\.json$/, "-evidence.json"), evidence);
-            await save(topologyPath, topology);
+            await extractMap(runner, variantModel, "direct", spans, join(dirname(topologyPath), "threagile.yaml"), label);
           }, { metadata: { case: spec.id, method } });
           row.status = "ok";
           row.error = null;
         } catch (error) {
-          row.status = "failed";
+          row.status = error instanceof MissingEvidenceError ? "missing_evidence" : "failed";
           row.error = error instanceof Error ? error.message : String(error);
         }
         await save(receiptPath, { identity, status: row.status, error: row.error, trace_id: row.trace_id });
@@ -213,12 +219,13 @@ async function main() {
   const rows = [...cases.map(({ frozen }) => frozen), ...newRows];
   progress("score", 0, 1);
   const summary = report(rows);
-  const reportWithExclusions = { ...summary, model: manifest.model, baseline_run: baseline.run, baseline_commit: baseline.commit };
+  const reportWithExclusions = { ...summary, model: variantModel, baseline_model: baseline.model, baseline_run: baseline.run, baseline_commit: baseline.commit };
   await save(join(output, "scores.json"), rows);
   await save(join(output, "summary.json"), reportWithExclusions);
   const metrics: Record<string, number> = {};
   for (const method of methods) {
-    const { metrics: scores } = summary.all.methods[method];
+    const { expected, runnable, metrics: scores } = summary.all.methods[method];
+    if (expected) metrics[`${method}_runnable_rate`] = runnable / expected;
     const f1 = scores.data_flows.f1;
     if (summary.all.topology_complete && f1 !== null) metrics[`${method}_data_flow_f1`] = f1;
   }
