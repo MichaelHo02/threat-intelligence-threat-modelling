@@ -45,11 +45,15 @@ PiggyMetrics is a separate expansion. Primary directed counts were 0/6/3 for dir
 
 ## Continue the benchmark
 
-Use `python3 -u research/run_mbaka_pilot.py --cohort heldout` with `OPENAI_API_KEY` set and `ARCHITECTURE_PRIVATE_INPUT_DIR` pointing to the frozen prose JSON directory. Use `--cohort expansion-1` for PiggyMetrics or `--cohort dev` for Mbaka. Start in a clean directory with no `aevs_native_outputs/`. The runner makes billable calls and writes per-system outputs and receipts there.
+Set `OPENAI_API_KEY` and run from a clean checkout with no `aevs_native_outputs/` directory.
 
-The registry, frozen gold and source reconstruction manifests are under `research/pilot/`. Supply the frozen prose packets through the team's private channel or regenerate from pinned public sources using the manifests. The loader verifies both packet bytes and ordered span digests. The ASSURED manifest points to the pinned reconstruction module and lists its final exclusions. Verbatim held-out prose and raw API responses stay outside this PR. The PR launcher defaults to the original schema ordering. The exploratory flow-first Mbaka run remains available at its experiment commit.
+```sh
+python3 -u research/run_mbaka_pilot.py --bundled
+```
 
-Contextual verification was conditional on a valid AEVS baseline with attributable relation errors. It was not launched in this round.
+This runs nine scored systems with bundled inputs and frozen gold, including OWASP College Library and W3C Minimalist Web. See the [upstream notices](pilot/model_inputs/THIRD_PARTY_NOTICES.md). Use `--case <registry-id>` to select specific systems. Add `--native-grounding` to run the repaired method with its Mbaka validation gate. Each launch writes to `aevs_native_outputs/`. Move the existing output aside before a separate launch.
+
+To run all 14 scored systems, set `ARCHITECTURE_PRIVATE_INPUT_DIR` to a directory containing the exact frozen packets for ASSURED, TeaStore, BigBlueButton, MediaStore and TEAMMATES, then replace `--bundled` with `--all-cases`. Obtain those five packets through the team's private channel or reconstruct them from the pinned source manifests. The registry under `pilot/` records the expected packet and span digests. The launcher validates all selected input and gold hashes before making any calls. The runner installs OpenAI Python SDK 1.109.1 and makes billable requests.
 
 ## Reviewer handoff
 

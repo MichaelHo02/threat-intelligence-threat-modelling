@@ -1,0 +1,200 @@
+{
+  "document_id": "owasp-college-library",
+  "split": "heldout",
+  "topology_group": "owasp-college-library-user-web-database",
+  "span_sha256": "62e484f197a4b40ff041a7b5de618211850e60aae3450462ae5e3f9f30845a9f",
+  "facts": [
+    {
+      "kind": "asset",
+      "subject": "users",
+      "object": null,
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "owasp-college-library:l112",
+        "owasp-college-library:l118"
+      ],
+      "reason": "Students and staff are named library patrons."
+    },
+    {
+      "kind": "asset",
+      "subject": "librarians",
+      "object": null,
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "owasp-college-library:l112",
+        "owasp-college-library:l118"
+      ],
+      "reason": "Librarians are a separately described role."
+    },
+    {
+      "kind": "asset",
+      "subject": "library_website",
+      "object": null,
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "owasp-college-library:l112",
+        "owasp-college-library:l143"
+      ],
+      "reason": "The sample identifies the website and the server running it."
+    },
+    {
+      "kind": "asset",
+      "subject": "library_database",
+      "object": null,
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "owasp-college-library:l144",
+        "owasp-college-library:l206"
+      ],
+      "reason": "The sample names the database and identifies its server."
+    },
+    {
+      "kind": "asset",
+      "subject": "web_pages_on_disk",
+      "object": null,
+      "recoverability": "unknown",
+      "evidence_ids": [
+        "owasp-college-library:l168"
+      ],
+      "reason": "Website pages are named. A distinct file store is only shown in the diagram."
+    },
+    {
+      "kind": "asset",
+      "subject": "database_files",
+      "object": null,
+      "recoverability": "unrecoverable",
+      "evidence_ids": [],
+      "reason": "The diagram distinguishes the database files from the database process."
+    },
+    {
+      "kind": "boundary",
+      "subject": "user_side",
+      "object": "web_server_side",
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "owasp-college-library:l146",
+        "owasp-college-library:l152",
+        "owasp-college-library:l168"
+      ],
+      "reason": "The text defines entry points as trust boundaries and names the site TLS entry behind a firewall."
+    },
+    {
+      "kind": "boundary",
+      "subject": "web_server_side",
+      "object": "database_side",
+      "recoverability": "unknown",
+      "evidence_ids": [
+        "owasp-college-library:l145",
+        "owasp-college-library:l237"
+      ],
+      "reason": "The private link and database authentication are explicit. The prose does not expressly label this as a separate trust boundary."
+    },
+    {
+      "kind": "flow",
+      "subject": "users",
+      "object": "library_website",
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "owasp-college-library:l112",
+        "owasp-college-library:l118",
+        "owasp-college-library:l170",
+        "owasp-college-library:l171"
+      ],
+      "reason": "Patrons submit login credentials or searches to the site."
+    },
+    {
+      "kind": "flow",
+      "subject": "librarians",
+      "object": "library_website",
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "owasp-college-library:l118",
+        "owasp-college-library:l170",
+        "owasp-college-library:l171"
+      ],
+      "reason": "Librarians use the site to log in and submit library actions."
+    },
+    {
+      "kind": "flow",
+      "subject": "library_website",
+      "object": "users",
+      "recoverability": "unknown",
+      "evidence_ids": [
+        "owasp-college-library:l118",
+        "owasp-college-library:l170",
+        "owasp-college-library:l180"
+      ],
+      "reason": "The scope section discusses login errors in instructional prose. It does not unambiguously bind returned data to the separately drawn library-patron role."
+    },
+    {
+      "kind": "flow",
+      "subject": "library_website",
+      "object": "librarians",
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "owasp-college-library:l202",
+        "owasp-college-library:l234"
+      ],
+      "reason": "The website stores personal information which the librarian views under the documented role. Figure 1 gives the response direction."
+    },
+    {
+      "kind": "flow",
+      "subject": "library_website",
+      "object": "library_database",
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "owasp-college-library:l171",
+        "owasp-college-library:l206",
+        "owasp-college-library:l237"
+      ],
+      "reason": "The web process authenticates against the database and SQL is named as the retrieval mechanism."
+    },
+    {
+      "kind": "flow",
+      "subject": "library_database",
+      "object": "library_website",
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "owasp-college-library:l171",
+        "owasp-college-library:l206",
+        "owasp-college-library:l237"
+      ],
+      "reason": "The website login function performs the comparison using retrieved database data."
+    },
+    {
+      "kind": "flow",
+      "subject": "web_pages_on_disk",
+      "object": "library_website",
+      "recoverability": "unrecoverable",
+      "evidence_ids": [],
+      "reason": "The diagram shows delivery from a distinct disk store."
+    },
+    {
+      "kind": "flow",
+      "subject": "library_database",
+      "object": "database_files",
+      "recoverability": "unrecoverable",
+      "evidence_ids": [],
+      "reason": "The diagram shows writes to a distinct file store."
+    },
+    {
+      "kind": "flow",
+      "subject": "database_files",
+      "object": "library_database",
+      "recoverability": "unrecoverable",
+      "evidence_ids": [],
+      "reason": "The diagram shows reads from a distinct file store."
+    }
+  ],
+  "status": "Independently reviewed before inference. Frozen expansion reference.",
+  "review": {
+    "run": "a67f5fb5-c371-41b4-ae4e-095e849a10fd",
+    "board_post": 1521,
+    "provisional_labels_seen": true
+  },
+  "independent_review": {
+    "reviewer": "cobalt",
+    "full_packet_board_post": 1540,
+    "direction_review_board_post": 1521
+  }
+}

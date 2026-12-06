@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
 from architecture_split_freeze import fingerprint
@@ -38,3 +39,19 @@ def load_public_packet(document, *, folder, span_sha256, packet_file_sha256=None
     if not isinstance(packet, dict) or set(packet) != {"document_id", "spans"} or packet["document_id"] != document:
         raise ValueError("Unexpected input packet")
     return approved_public_input(packet["spans"], approved_sha256=span_sha256)["evidence"]
+
+
+def load_frozen_packet(document, config):
+    """Load bundled prose or an exact frozen copy supplied by the team."""
+    folder = Path(__file__).resolve().parent / "pilot/model_inputs"
+    if not (folder / f"{document}.json").is_file():
+        private = os.environ.get("ARCHITECTURE_PRIVATE_INPUT_DIR")
+        if not private:
+            raise FileNotFoundError(
+                f"{document}: set ARCHITECTURE_PRIVATE_INPUT_DIR to the frozen packet directory"
+            )
+        folder = Path(private)
+    return load_public_packet(
+        document, folder=folder, span_sha256=config["span_sha256"],
+        packet_file_sha256=config.get("packet_file_sha256"),
+    )

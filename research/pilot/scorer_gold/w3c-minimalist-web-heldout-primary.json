@@ -1,0 +1,343 @@
+{
+  "document_id": "w3c-minimalist-web",
+  "split": "heldout",
+  "topology_group": "w3c-minimal-web-browser-dns-tls",
+  "span_sha256": "b610ff3d3c937120a9c052c030b745f327e4fc5855a5afff2d20aa64fac08f42",
+  "status": "Independently reviewed before inference. Frozen supplementary expansion reference.",
+  "scope": "Appendix 1 architecture and stakeholder narrative with trust definitions. Diagram arrowheads govern the flow inventory.",
+  "review": {
+    "screen_run": "1b763468-4d2c-4d7b-a577-3dff02790411",
+    "peer_board_post": 1574,
+    "reconstruction_run": "b685ad3e-e92a-45fa-991d-1086e1d2ad01",
+    "reconstruction_peer_board_post": 1580,
+    "assembly_peer_board_post": 1590
+  },
+  "facts": [
+    {
+      "kind": "asset",
+      "subject": "user",
+      "object": null,
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:02"
+      ],
+      "reason": "The user selects a URL.",
+      "reference_locator": "E1"
+    },
+    {
+      "kind": "asset",
+      "subject": "website_admin",
+      "object": null,
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:03",
+        "stakeholders:04"
+      ],
+      "reason": "The website uses a named administrator role.",
+      "reference_locator": "E2"
+    },
+    {
+      "kind": "asset",
+      "subject": "network_admin",
+      "object": null,
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:03",
+        "stakeholders:07"
+      ],
+      "reason": "The network operator and administrator are the same described role.",
+      "reference_locator": "E3"
+    },
+    {
+      "kind": "asset",
+      "subject": "application_provider",
+      "object": null,
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:04"
+      ],
+      "reason": "A named website-operating legal entity.",
+      "reference_locator": "E4"
+    },
+    {
+      "kind": "asset",
+      "subject": "isp",
+      "object": null,
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:04"
+      ],
+      "reason": "A named network infrastructure operator.",
+      "reference_locator": "E5"
+    },
+    {
+      "kind": "asset",
+      "subject": "public_official",
+      "object": null,
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:04"
+      ],
+      "reason": "A named oversight stakeholder.",
+      "reference_locator": "E6"
+    },
+    {
+      "kind": "asset",
+      "subject": "browser_process",
+      "object": null,
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:02"
+      ],
+      "reason": "The named browser process.",
+      "reference_locator": "P1"
+    },
+    {
+      "kind": "asset",
+      "subject": "dns_resolver",
+      "object": null,
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:02"
+      ],
+      "reason": "The named DNS resolution process.",
+      "reference_locator": "P2"
+    },
+    {
+      "kind": "asset",
+      "subject": "server_process",
+      "object": null,
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:02"
+      ],
+      "reason": "The named server process.",
+      "reference_locator": "P3"
+    },
+    {
+      "kind": "asset",
+      "subject": "browser_storage",
+      "object": null,
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:02"
+      ],
+      "reason": "The named browser store.",
+      "reference_locator": "S1"
+    },
+    {
+      "kind": "asset",
+      "subject": "server_storage",
+      "object": null,
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:02"
+      ],
+      "reason": "The named server store.",
+      "reference_locator": "S2"
+    },
+    {
+      "kind": "asset",
+      "subject": "tls_certificate",
+      "object": null,
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:02"
+      ],
+      "reason": "The named certificate data object.",
+      "reference_locator": "O1"
+    },
+    {
+      "kind": "membership",
+      "subject": "browser_process",
+      "object": "browser_zone",
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:02",
+        "threat_container"
+      ],
+      "reason": "The browser process operates in the named browser container.",
+      "reference_locator": "P1 inside C1"
+    },
+    {
+      "kind": "membership",
+      "subject": "browser_storage",
+      "object": "browser_zone",
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:06",
+        "threat_container"
+      ],
+      "reason": "The browser is modeled as its process and store.",
+      "reference_locator": "S1 inside C1"
+    },
+    {
+      "kind": "membership",
+      "subject": "dns_resolver",
+      "object": "dns_server_zone",
+      "recoverability": "unknown",
+      "evidence_ids": [],
+      "reason": "The text describes resolver behavior and a black-box DNS server. Keep immediate process containment unknown pending review.",
+      "reference_locator": "P2 inside C2"
+    },
+    {
+      "kind": "membership",
+      "subject": "server_process",
+      "object": "server_zone",
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:02",
+        "threat_container"
+      ],
+      "reason": "The process runs in the named web server container.",
+      "reference_locator": "P3 inside C3"
+    },
+    {
+      "kind": "membership",
+      "subject": "server_storage",
+      "object": "server_zone",
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:07",
+        "threat_container"
+      ],
+      "reason": "The server container has its own local store.",
+      "reference_locator": "S2 inside C3"
+    },
+    {
+      "kind": "membership",
+      "subject": "tls_certificate",
+      "object": "server_zone",
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:07",
+        "threat_container"
+      ],
+      "reason": "The certificate is stored in the server container.",
+      "reference_locator": "O1 inside C3"
+    },
+    {
+      "kind": "boundary",
+      "subject": "browser_zone",
+      "object": "server_zone",
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:02",
+        "threat_boundary",
+        "threat_container"
+      ],
+      "reason": "Two named threat containers are explicitly described; the request crosses between them.",
+      "reference_locator": "F4 crosses C1 and C3"
+    },
+    {
+      "kind": "boundary",
+      "subject": "browser_zone",
+      "object": "dns_server_zone",
+      "recoverability": "unknown",
+      "evidence_ids": [],
+      "reason": "Keep the named second zone crossing unknown while resolver containment is unresolved.",
+      "reference_locator": "F2 crosses C1 and C2"
+    },
+    {
+      "kind": "flow",
+      "subject": "user",
+      "object": "browser_process",
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:02"
+      ],
+      "reason": "The user supplies the selected URL.",
+      "reference_locator": "F1 request"
+    },
+    {
+      "kind": "flow",
+      "subject": "browser_process",
+      "object": "user",
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:02",
+        "stakeholders:03"
+      ],
+      "reason": "The browser displays content to the user.",
+      "reference_locator": "F1 display"
+    },
+    {
+      "kind": "flow",
+      "subject": "browser_process",
+      "object": "dns_resolver",
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:02"
+      ],
+      "reason": "The browser requests DNS resolution.",
+      "reference_locator": "F2"
+    },
+    {
+      "kind": "flow",
+      "subject": "browser_process",
+      "object": "browser_storage",
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:02"
+      ],
+      "reason": "The browser stores session data.",
+      "reference_locator": "F3"
+    },
+    {
+      "kind": "flow",
+      "subject": "browser_process",
+      "object": "server_process",
+      "recoverability": "recoverable",
+      "evidence_ids": [
+        "description:02"
+      ],
+      "reason": "The browser sends HTTPS requests to the server process.",
+      "reference_locator": "F4"
+    },
+    {
+      "kind": "flow",
+      "subject": "server_process",
+      "object": "server_storage",
+      "recoverability": "unknown",
+      "evidence_ids": [],
+      "reason": "The narrative says the server uses this store; the immediate outgoing request is clarified in the dictionary.",
+      "reference_locator": "F5"
+    },
+    {
+      "kind": "flow",
+      "subject": "website_admin",
+      "object": "server_zone",
+      "recoverability": "unknown",
+      "evidence_ids": [],
+      "reason": "The narrative gives a management role without an explicit transfer.",
+      "reference_locator": "F6"
+    },
+    {
+      "kind": "flow",
+      "subject": "network_admin",
+      "object": "dns_resolver",
+      "recoverability": "unknown",
+      "evidence_ids": [],
+      "reason": "The source describes network and DNS administration, without a specific immediate data transfer to the resolver process.",
+      "reference_locator": "F7"
+    }
+  ],
+  "source_supported_additions": [
+    {
+      "subject": "dns_resolver",
+      "object": "browser_process",
+      "evidence": [
+        "description:02"
+      ],
+      "related_reference": "F2"
+    },
+    {
+      "subject": "server_process",
+      "object": "browser_process",
+      "evidence": [
+        "description:02"
+      ],
+      "related_reference": "F4"
+    }
+  ]
+}

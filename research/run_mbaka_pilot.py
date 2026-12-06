@@ -6,12 +6,19 @@ from pathlib import Path
 import subprocess
 import sys
 
+from architecture_public_input import load_frozen_packet
+from mbaka_dev_score import frozen_references
+
 REVISION = "9c4a5b18eb48e1b7ad8fcd6956fcf95c73b527a7"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cohort", choices=("dev", "heldout", "expansion-1"), default="dev")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--case", action="append", help="Run a specific registry ID (repeatable)")
+    selection.add_argument("--all-cases", action="store_true", help="Run all scored systems")
+    selection.add_argument("--bundled", action="store_true", help="Run scored cases included in this checkout")
     parser.add_argument("--native-grounding", action="store_true",
                         help="Use constrained extraction and let native AEVS ground the output")
     args = parser.parse_args()
@@ -21,13 +28,25 @@ def main():
         name for name, record in registry.items()
         if record.get("cohort", record["split"]) == args.cohort
     ]
-    if args.native_grounding and args.cohort != "dev":
+    if args.case:
+        documents = list(dict.fromkeys(args.case))
+        unknown = sorted(set(documents) - registry.keys())
+        if unknown:
+            parser.error(f"Unknown case IDs: {', '.join(unknown)}")
+    if args.all_cases:
+        documents = [name for name, record in registry.items() if record["split"] == "heldout"]
+    if args.bundled:
+        documents = [
+            name for name, record in registry.items()
+            if record["split"] == "heldout" and (root / f"pilot/model_inputs/{name}.json").is_file()
+        ]
+    if args.native_grounding and "mbaka-github-v1" not in documents:
         documents.insert(0, "mbaka-github-v1")
+    for document in documents:
+        load_frozen_packet(document, registry[document])
+        frozen_references(document, registry[document])
     if not os.environ.get("OPENAI_API_KEY"):
         raise RuntimeError("OpenAI credential unavailable in tracked environment")
-    input_folder = os.environ.get("ARCHITECTURE_PRIVATE_INPUT_DIR")
-    if args.cohort != "dev" and not input_folder:
-        parser.error("Set ARCHITECTURE_PRIVATE_INPUT_DIR to the frozen prose packet directory")
 
     output = Path("aevs_native_outputs").resolve()
     output.mkdir()

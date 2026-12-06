@@ -6,7 +6,7 @@ from pathlib import Path
 from collections import Counter
 import time
 
-from architecture_public_input import load_public_packet
+from architecture_public_input import load_frozen_packet
 from architecture_adjudication import make_review_batch
 from architecture_typed_score import RELATIONSHIPS, relationship_micro
 from mbaka_dev_score import frozen_references, key, score_outputs
@@ -17,7 +17,6 @@ PARENT = "74473b08-1bc6-4027-823d-3ab1f2c6e5e1"
 MODEL = "gpt-4.1-mini-2025-04-14"
 ENDPOINT = "https://api.openai.com/v1"
 SOURCE = Path(os.environ["ARCHITECTURE_NATIVE_RESULTS"])
-PRIVATE = Path(os.environ["ARCHITECTURE_PRIVATE_INPUT_DIR"])
 FILES = ("packet_identity.json", "direct_facts.json", "aevs_facts.json", "paired_scores.json")
 DIGESTS = {
     "mbaka-github-v1": "6b9b0d241e02efac35fe298e2b97f8f8a12dfd91d6a8573944c49eb93c8b2be5",
@@ -58,9 +57,7 @@ def load_case(doc, cfg):
     identity, direct, native, scores = map(json.loads, raw)
     if identity["span_sha256"] != cfg["span_sha256"] or identity["document_id"] != doc:
         raise ValueError("Packet identity differs")
-    folder = PRIVATE if "packet_file_sha256" in cfg else ROOT / "pilot/model_inputs"
-    spans = load_public_packet(doc, folder=folder, span_sha256=cfg["span_sha256"],
-                               packet_file_sha256=cfg.get("packet_file_sha256"))
+    spans = load_frozen_packet(doc, cfg)
     return spans, direct, native, scores
 
 

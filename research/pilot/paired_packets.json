@@ -164,5 +164,31 @@
       "alt-remote-config": "9348d798120b7432bc608cc10839ece726f3215370b74636df8aafe6598ecea7"
     },
     "cohort": "expansion-9"
+  },
+  "owasp-college-library": {
+    "span_sha256": "62e484f197a4b40ff041a7b5de618211850e60aae3450462ae5e3f9f30845a9f",
+    "packet_file_sha256": "99e45ad12e5e4f4989b763cc473ca83c4fb9ee78946e68707da2730998527d67",
+    "topology_group": "owasp-college-library-user-web-database",
+    "split": "heldout",
+    "message_byte_limit": 80000,
+    "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+    "scorer_sha256": {
+      "primary": "d4c2b14be9be2a7897b70cf4914f04bb3ac3f4180c83a5d67c868f500bab3e0a",
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+    },
+    "cohort": "expansion-10"
+  },
+  "w3c-minimalist-web": {
+    "span_sha256": "b610ff3d3c937120a9c052c030b745f327e4fc5855a5afff2d20aa64fac08f42",
+    "packet_file_sha256": "3ba9f57ffa29de503950641e36c3aae23b66cd77fb00fd170a37c45a815b53c9",
+    "topology_group": "w3c-minimal-web-browser-dns-tls",
+    "split": "heldout",
+    "message_byte_limit": 80000,
+    "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+    "scorer_sha256": {
+      "primary": "9326f9881d53bd698fdb2b19cc3282ae7560ebf3065189bf162c9712e06e6b82",
+      "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+    },
+    "cohort": "expansion-11"
   }
 }

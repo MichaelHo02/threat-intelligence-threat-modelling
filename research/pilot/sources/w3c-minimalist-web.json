@@ -1,0 +1,40 @@
+{
+  "document_id": "w3c-minimalist-web",
+  "title": "Threat Modeling Guide, Appendix 1",
+  "edition": "W3C Group Note Draft, 23 June 2026",
+  "publisher": "World Wide Web Consortium",
+  "editors": [
+    "Simone Onofri",
+    "Joe Andrieu"
+  ],
+  "copyright": "Copyright © 2026 World Wide Web Consortium",
+  "source_url": "https://www.w3.org/TR/2026/DNOTE-threat-modeling-guide-20260623/",
+  "reference_figure_url": "https://www.w3.org/TR/2026/DNOTE-threat-modeling-guide-20260623/images/minimalist-web-threat-model.png",
+  "source_sha256": {
+    "document": "00911ec1321f8b4504b937a48ac55ee87d5effb687375c4791776f24b28963be",
+    "diagram": "e5377d356ce36116d9899a82167facae30ff8c37f4e2a5ceb996af0f51abebb2"
+  },
+  "license_notice": "https://www.w3.org/copyright/software-license-2023/",
+  "license_notice_sha256": "249178c0c4809e8b79368694dcb50d1cd768e13baac054bf74621af345b7cb42",
+  "license_notice_file": "w3c-minimalist-web.NOTICE.html",
+  "changes": "Extracted narrative and trust definition cells as ordered prose. Figure and data-flow dictionary are outside this input.",
+  "source_identifiers": {
+    "distinct": 18,
+    "occurrences": 24,
+    "spans": 5
+  },
+  "span_sha256": "b610ff3d3c937120a9c052c030b745f327e4fc5855a5afff2d20aa64fac08f42",
+  "packet_sha256": "3ba9f57ffa29de503950641e36c3aae23b66cd77fb00fd170a37c45a815b53c9",
+  "topology_group": "w3c-minimal-web-browser-dns-tls",
+  "enrolled": true,
+  "prediction_alias_file": "mbaka-github-v1-dev-aliases.json",
+  "scorer_sha256": {
+    "primary": "9326f9881d53bd698fdb2b19cc3282ae7560ebf3065189bf162c9712e06e6b82",
+    "aliases": "1377ecf8888a991c72ab28f2c17555bdab02fd3cd3006514330522415cf312e4"
+  },
+  "review_board_posts": [
+    1574,
+    1580,
+    1590
+  ]
+}
