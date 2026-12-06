@@ -1,0 +1,121 @@
+{
+  "document_id": "w3c-minimalist-web",
+  "spans": [
+    {
+      "id": "description:01",
+      "text": "For this diagram, consider the simplest realization of the world wide web including DNS and TLS."
+    },
+    {
+      "id": "description:02",
+      "text": "In the intended use, a user (E1) interacts (F1) with a browser process (P1), which operates in its own container, the web browser (C1). This interaction directs the browser to display a specific URL as selected by the user. The browser process (P1) starts by resolving the domain name of that URL by requesting DNS resolution (F2) from a DNS resolver (P2), which returns an IP address for HTTPS requests to that domain. This information is tracked as session data (F3) and stored in browser data storage (S1). Then, the browser sends HTTPS requests (F4) to a server process (P3), which is running in its own container, the web server (C3). These requests (F4) are encrypted using TLS protocols. In response to requests (F4), the web server returns an TLS certificate (O1) and the resource requested, using its own server data storage (S2) to generate an appropriate response."
+    },
+    {
+      "id": "description:03",
+      "text": "Supporting this operation are the Website Administrator (E2) and the (E3) Network Administrator, who keep the network-available services running."
+    },
+    {
+      "id": "description:04",
+      "text": "Additional stakeholders include the legal entities running websites (E4 Website Application Providers) as well as those legal persons running Internet infrastructure (E5 Internet Service Providers). Finally, public servants of various kinds have both legitimate interests in making sure everything is running according to the law and public policy (E6 Public Sector Officials)."
+    },
+    {
+      "id": "description:05",
+      "text": "Note: We do NOT model potential attackers, as over-characterizing attackers can lead to analysis bias that is better avoided."
+    },
+    {
+      "id": "description:06",
+      "text": "It is understood that the browser process (P1) is likely realized as multiple processes running as software in an operating system on a device. Threat modeling for such details would suggest breaking both the process and its container (C1) into its subcontainers and processes, identifying the flows between each. However, in this threat model, we treat the web browser as just two elements, the browser process and its data storage."
+    },
+    {
+      "id": "description:07",
+      "text": "Similarly, the web server (C3) is often realized not only as multiple processes, but often with data flows that communicate with multiple back-end systems in response to user requests. However, it is possible to realize the web server as a single process in a single container with its own local storage, which contains its TLS certificate. For our analysis, we choose this minimalist realization."
+    },
+    {
+      "id": "description:08",
+      "text": "The DNS resolver also depends on external data flows that are beyond the scope of this threat model."
+    },
+    {
+      "id": "description:09",
+      "text": "We treat the DNS Server and the Web Server as essentially black box elements which provide information in response to requests, but whose internals are intentionally outside the threat model. We are not evaluating the threats of the DNS system. Nor are we evaluating the threats of any particular back-end system or web server. These are external systems which may be worth noting as sources of threats, but whose definitions are beyond this scope."
+    },
+    {
+      "id": "stakeholders:01",
+      "text": "The user of the Web. Designed for human users, this role can also be realized by automated software, including scripts and AI. However, we consider the user as a black box without regard to the type of user or the subprocesses and data that might be used internally. Users control a user-agent, aka a browser, for interacting with the World Wide Web."
+    },
+    {
+      "id": "stakeholders:02",
+      "text": "Users include just about any human on the planet using web technology to realize their own goals. This includes your healthy, wealthy consumer with the latest technology as well as members of vulnerable populations in challenging situations where accessibility and connecting might be a challenge."
+    },
+    {
+      "id": "stakeholders:03",
+      "text": "These users' shared goal is reliable access to web-based services. Those services should operate as intended and the information they receive through their browser should be as the website provider intended."
+    },
+    {
+      "id": "stakeholders:04",
+      "text": "The administrator of the website. Their goal is to keep the website running as intended by the website owner. It may be presumed that they have complete access to everything on the server and can monitor or manipulate all communications into and out of the website."
+    },
+    {
+      "id": "stakeholders:05",
+      "text": "The goal of website administrators is for their website to deliver authentic services over the network without interference such that interactions with end-users are faithfully engaged in both directions, from the browser through the network to the server and back. They want confidence that the end-user is experiencing the application that they developed without interference during communication. Finally, they want the input from users to be unadulterated and timely."
+    },
+    {
+      "id": "stakeholders:06",
+      "text": "This includes all parties with authority to affect the website, including developers and customer support."
+    },
+    {
+      "id": "stakeholders:07",
+      "text": "Any number of network administrators who keep the network running, including maintaining an operational DNS system. In practice, this party also has the ability to watch and manipulate activity on its services."
+    },
+    {
+      "id": "stakeholders:08",
+      "text": "These individuals work for Internet Service Providers and enterprise network operations. They keep the network running. That includes defending the network against any attackers, including denial of service and person-in-the-middle attacks. As the guardian of the network, these individuals often need to view data that could be used maliciously by malicious parties."
+    },
+    {
+      "id": "stakeholders:09",
+      "text": "The goal of network administrators is visibility and control over the parts of the network they control, and reliability and integrity for the parts of the network they don’t."
+    },
+    {
+      "id": "stakeholders:10",
+      "text": "Web application providers fund and maintain websites that provide services to end-users. These include for-profit organizations, whose offering necessarily supports their money-making agenda, as well as mission-driven public-sector and non-profit organizations for whom the website may serve a social benefit other than profit generation."
+    },
+    {
+      "id": "stakeholders:11",
+      "text": "The goal of website application providers is to be reliably available to their constituents and to realize their intended functional goals, such as selling products or managing conversations. Focused on just their own applications, these providers rely on the Web as a medium for interacting with their customers and stakeholders."
+    },
+    {
+      "id": "stakeholders:12",
+      "text": "Internet Service Providers (ISPs) deliver infrastructure services such as connectivity, hosting, and specific network components such as DNS hosting and registration, email services, as well as dynamic DNS and TLS certificates."
+    },
+    {
+      "id": "stakeholders:13",
+      "text": "These parties need the network to keep running, resilient to attacks that would disrupt operations. While they are often considered “utility” providers whose offerings are best appreciated when they are most invisible."
+    },
+    {
+      "id": "stakeholders:14",
+      "text": "The goal of Internet service providers is for users on both ends of the network (end-users and services) to be able to reach the other end, as designed and implemented by application providers. Hosting providers want their clients' websites to stay up and be available in a reliable way; connectivity providers want their clients to have reliable, uninterrupted, and unfettered access to the services (or users) they want to reach online."
+    },
+    {
+      "id": "stakeholders:15",
+      "text": "Public sector officials include law enforcement, elected officials, and regulators seeking to oversee public interests in our digital communities."
+    },
+    {
+      "id": "stakeholders:16",
+      "text": "Unfortunately, the Web doesn’t have specific oversight roles for public sector officers. The protocols and specifications of the World Wide Web do not specifically give capabilities to different parties based on their status or role in society. Nevertheless, these entities have jobs to do, whether it is enforcing privacy regulations or investigating a murder."
+    },
+    {
+      "id": "stakeholders:17",
+      "text": "While too much public oversight can constitute undesirable surveillance and abuse of power, specification developers and implementers should consider threats posed both *by* public sector entities and *to* public sector interests. For example, subpoenas and other legal mechanisms can force website providers to reveal information otherwise secured by technical means. In some use cases, this may be important for security and privacy considerations."
+    },
+    {
+      "id": "stakeholders:18",
+      "text": "The goal of public sector officials is to ensure that rules and regulations are being followed in their jurisdiction so that legitimate services can be securely accessed by appropriate persons wherever and whenever that might be. This includes preventing fraud, illicit sales, and privacy harms."
+    },
+    {
+      "id": "threat_boundary",
+      "text": "A boundary separating trust domains, where each trust domain is controlled by a single authority. When a threat boundary defines a closed loop, it defines a threat container."
+    },
+    {
+      "id": "threat_container",
+      "text": "A collection of elements secured by a common authority. Elements within a container are taken to be operating within a threat boundary. Communications into or out of a threat container are recognized as crossing a threat boundary."
+    }
+  ]
+}

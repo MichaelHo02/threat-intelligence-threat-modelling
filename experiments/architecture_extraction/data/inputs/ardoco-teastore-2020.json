@@ -1,0 +1,177 @@
+{
+  "document_id": "ardoco-teastore-2020",
+  "spans": [
+    {
+      "id": "ardoco-teastore-2020:architecture:l01",
+      "text": "The TeaStore consists of 5 replicatable services and a single Registry instance."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l02",
+      "text": "The WebUI service retrieves images from the Image Provider."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l03",
+      "text": "Users are authenticated by the Auth service."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l04",
+      "text": "Data is retrieved from the PersistenceProvider and product recommendations from the Recommender service."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l05",
+      "text": "The WebUI provides the TeaStore front-end using Servlets in combination with JSP files."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l06",
+      "text": "It contains logic to save and retireve values from cookies."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l07",
+      "text": "Images (with few exceptions) are not provides by the WebUi, but are retrieved from the Image Provider service instead."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l08",
+      "text": "The UI provides a status page at link indicating the current state of the TeaStore."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l09",
+      "text": "The status view lists the instance count and hosts for all registered service instances."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l10",
+      "text": "The Image Provider delivers images to the WebUI as base64 encoded strings to embed them in the final HTML."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l11",
+      "text": "It matches the provided product ID or UI name (the filename for images not representing a product and therefore without product ID) and the image size to a unique image identifier."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l12",
+      "text": "If the product ID or UI name is not available to the Image Provider, a standard \"not found\" image will be delivered in the correct size."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l13",
+      "text": "If the product ID or UI name is found but not in the requested size, the largest image will be loaded and scaled."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l14",
+      "text": "The scaled image is stored for later use."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l15",
+      "text": "If the product ID or UI name and size is found, the image will be loaded and delivered."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l16",
+      "text": "To speed up image delivery, an in-memory cache with Least Frequently Used (LFU) replacemenent strategy is in place."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l17",
+      "text": "Before loading an image from the physical drive, a cache lookup will be performed and if the image is present, delivered directly from cache or from the physical drive otherwise."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l18",
+      "text": "The Auth service handles user and session authentication."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l19",
+      "text": "Passwords are hashed using BCrypt."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l20",
+      "text": "To validate sessions, the SessionBlob is salted and hashed using SHA512 and stored in a cookie."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l21",
+      "text": "When a SessionBlob is received, the cookie content is re-salted and checked against the hash to check for session tampering."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l22",
+      "text": "The Persistence service provides access to the data persisted in the relational database back-end."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l23",
+      "text": "It maps the relational entities to the JSON entity objects passed between services using the EclipseLink JPA ORM mapper."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l24",
+      "text": "It features endpoints for general CRUD-Operations (Create, Read, Update, Delete) for the persistent entities."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l25",
+      "text": "The persistence provider uses a second level entity cache provided by the JPA implementation."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l26",
+      "text": "As such, it also acts as a caching layer."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l27",
+      "text": "The Recommender is used to generate individual product recommendations for each user."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l28",
+      "text": "It is trained using all existing orders."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l29",
+      "text": "Recommendations are generated based on the users current shopping cart, the user's previous orders and/or the item the user is currently looking at."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l30",
+      "text": "The item rating of the users are based on their purchases."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l31",
+      "text": "If the current user is unknown (e.g., if the user is not logged in or did not purchase anything yet), a fallback algorithm based on the general item popularity is chosen."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l32",
+      "text": "If the user is known, Slope One as item-based collaborative filtering is applied to calculate the recommendations."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l33",
+      "text": "We implemented two versions of the algorithm."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l34",
+      "text": "One CPU-intensive, calculating the item-rankings per user on-the-go and one memory-intensive, calculating the total user rating prediction matrix during the training phase."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l35",
+      "text": "Furthermore, one order-based nearest-neighbor approach is available."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l36",
+      "text": "Its recommendation time is dependent on the number of items in the current cart as well as the total number of stored orders."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l37",
+      "text": "The Registry provides information about how many service instances are online for each service and where they are located."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l38",
+      "text": "Service instances register themselves at the registry on startup."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l39",
+      "text": "Services are also required to send a heartbeat signal by re-registering periodically."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l40",
+      "text": "Services missing their heartbeat for more than 10 s are assumed to be offline until the register function is called again."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l41",
+      "text": "Every running instance of the TeaStore uses one single registry."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l42",
+      "text": "The TeaStore is a test application."
+    },
+    {
+      "id": "ardoco-teastore-2020:architecture:l43",
+      "text": "By limiting it to a single registry instance, it enables easy configuration of multiple parallel TeaStores with minimal configuration overhead."
+    }
+  ]
+}

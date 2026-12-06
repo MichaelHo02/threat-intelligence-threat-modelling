@@ -1,0 +1,273 @@
+{
+  "document_id": "ardoco-bigbluebutton-2021",
+  "spans": [
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l03",
+      "text": "We'll break down each component in more detail below."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l05",
+      "text": "The HTML5 client is a single page, responsive web application that is built upon the following components, React.js for rendering the user interface in an efficient manner, WebRTC for sending/receiving audio and video."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l06",
+      "text": "The HTML5 client connects directly with the BigBlueButton server over port 443 (SSL), from loading the BigBlueButton client to making a web socket connection."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l07",
+      "text": "These connections are all handled by nginx."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l08",
+      "text": "The HTML5 server sits behind nginx."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l09",
+      "text": "The HTML5 server is built upon Meteor.js in ECMA2015 for communication between client and server and upon MongoDB for keeping the state of each BigBlueButton client consistent with the BigBlueButton server."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l10",
+      "text": "The MongoDB database contains information about all meetings on the server and, in turn, each client connected to a meeting."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l11",
+      "text": "Each user's client is only aware of the their meeting's state, such the user's public and private chat messages sent and received."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l12",
+      "text": "The client side subscribes to the published collections on the server side."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l13",
+      "text": "Updates to MongoDB on the server side are automatically pushed to MiniMongo on the client side."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l16",
+      "text": "BigBlueButton 2.2 used a single nodejs process for all client-side communication."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l17",
+      "text": "This process would start to bottleneck (the nodejs process, running on a single CPU core, started to use 100% of the core)."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l18",
+      "text": "Because nodejs was running on a single CPU core, having a 16 or 32 CPU core server for BigBlueButton 2.2 failed to yield much additional scalability."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l19",
+      "text": "BigBlueButton 2.3 moves away from a single nodejs process for bbb-html5 towards multiple nodejs processes handling incoming messages from clients."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l20",
+      "text": "This means that bbb-html5 could use multiple CPU cores for processing messages and handling browser sessions (each nodejs process runs on a single CPU core)."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l21",
+      "text": "As of 2.3-alpha-7, bbb-html5 uses 2 \"frontend\" and two \"backend\" processes (this value is configurable in bbb-html5-with-roles.conf, see Configuration Files)."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l22",
+      "text": "A restart of BigBlueButton is required if you make changes to these files."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l23",
+      "text": "The breakdown of functionality between front-end and back-end is as follows."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l24",
+      "text": "Frontends receive the ValidateAuthTokenResp event to complete authentication."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l25",
+      "text": "Frontends collect subscriptions and publishers."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l26",
+      "text": "Frontends receive other DDP events including method calls to send events to akka-apps."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l27",
+      "text": "Frontends handle completely the Streamer redis events, i.e., Cursor, Annotations, External video share."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l28",
+      "text": "Frontends still require MeetingStarted and MeetingEnded events to create/destroy per-meeting event processing queues."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l29",
+      "text": "Backends handle all the non-streamer events."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l30",
+      "text": "If more than one backend is running, bbb-web splits the load in round-robin fashion by assigning an instanceId."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l31",
+      "text": "So individual backends only process redis events for the meetings matching the associated instanceId."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l32",
+      "text": "ValidateAuthTokenResp is passed to backends as well, which is needed for the cases where you only have a backend, no frontends - for example dev environments that do not need to care about scaling."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l33",
+      "text": "When you use sudo bbb-conf --setip <hostname> or sudo bbb-conf --restart, bbb-conf will run /etc/bigbluebutton/bbb-conf/apply-config.sh between shutdown and restart of the BigBlueButton processes."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l34",
+      "text": "In this way, you can change configuration values of BigBlueButton, or use some of the helper functions in apply-lib.sh."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l35",
+      "text": "See \"Automatically apply configuration changes on restart\"."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l37",
+      "text": "BigBlueButton web application is a Java-based application written in Scala."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l38",
+      "text": "It implements the BigBlueButton API and holds a copy of the meeting state."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l39",
+      "text": "The BigBlueButton API provides a third-party integration (such as the BigBlueButtonBN plugin for Moodle) with an endpoint to control the BigBlueButton server."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l40",
+      "text": "Every access to BigBlueButton comes through a front-end portal (we refer to as a third-party application)."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l41",
+      "text": "BigBlueButton integrates Moodle, Wordpress, Canvas, Sakai, and others (see third-party integrations)."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l42",
+      "text": "BigBlueButton comes with its own front-end called Greenlight."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l43",
+      "text": "When using a learning management system (LMS) such as Moodle, teachers can setup BigBlueButton rooms within their course and students can access the rooms and their recordings."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l44",
+      "text": "The BigBlueButton comes with some simple API demos."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l45",
+      "text": "Regardless of which front-end you use, they all use the API under the hood."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l47",
+      "text": "Redis PubSub provides a communication channel between different applications running on the BigBlueButton server."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l49",
+      "text": "When a meeting is recorded, all events are stored in Redis DB."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l50",
+      "text": "When the meeting ends, the Recording Processor will take all the recorded events as well as the different raw (PDF, WAV, FLV) files for processing."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l52",
+      "text": "BigBlueButton Apps is the main application that pulls together the different applications to provide real-time collaboration in the meeting."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l53",
+      "text": "It provides the list of users, chat, whiteboard, presentations in a meeting."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l55",
+      "text": "The meeting business logic is in the MeetingActor."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l56",
+      "text": "This is where information about the meeting is stored and where all messages for a meeting is processed."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l58",
+      "text": "We have extracted out the component that integrates with FreeSWITCH into it’s own application."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l59",
+      "text": "This allows others who are using voice conference systems other than FreeSWITCH to easily create their own integration."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l60",
+      "text": "Communication between apps and FreeSWITCH Event Socket Layer (fsels) uses messages through redis pubsub."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l62",
+      "text": "We think FreeSWITCH is an amazing piece of software for handling audio."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l63",
+      "text": "FreeSWITCH provides the voice conferencing capability in BigBlueButton."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l64",
+      "text": "Users are able to join the voice conference through the headset."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l65",
+      "text": "Users joining through Google Chrome or Mozilla Firefox are able to take advantage of higher quality audio by connecting using WebRTC."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l66",
+      "text": "FreeSWITCH can also be integrated with VOIP providers so that users who are not able to join using the headset will be able to call in using their phone."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l68",
+      "text": "Kurento Media Server KMS is a media server that implements both SFU and MCU models."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l69",
+      "text": "KMS is responsible for streaming of webcams, listen-only audio, and screensharing."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l70",
+      "text": "The WebRTC-SFU acts as the media controller handling negotiations and to manage the media streams."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l72",
+      "text": "A user can join the voice conference (running in FreeSWITCH) from the BigBlueButton HTML5 client or through the phone."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l73",
+      "text": "When joining through the client, the user can choose to join Microphone or Listen Only, and the BigBlueButton client will make an audio connection to the server via WebRTC."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l74",
+      "text": "WebRTC provides the user with high-quality audio with lower delay."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l76",
+      "text": "Uploaded presentations go through a conversion process in order to be displayed inside the client."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l77",
+      "text": "When the uploaded presentation is an Office document, it needs to be converted into PDF using LibreOffice."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l78",
+      "text": "The PDF document is then converted into scalable vector graphics (SVG) via bbb-web."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l79",
+      "text": "The conversion process sends progress messages to the client through the Redis pubsub."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l82",
+      "text": "We take in consideration the configuration for enabling and disabling SWF, SVG and PNG conversion."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l84",
+      "text": "It covers the conversion fallback."
+    },
+    {
+      "id": "ardoco-bigbluebutton-2021:architecture:l85",
+      "text": "Sometimes we detect that the generated SVG file is heavy to load by the browser, we use the fallback to put a rasterized image inside the SVG file and make its loading light for the browser."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assets": [
+    "order",
+    "customer",
+    "catalog",
+    "eureka",
+    "zuul",
+    "turbine"
+  ],
+  "data_flows": [
+    [
+      "order",
+      "catalog"
+    ],
+    [
+      "order",
+      "customer"
+    ],
+    [
+      "zuul",
+      "customer"
+    ],
+    [
+      "zuul",
+      "catalog"
+    ],
+    [
+      "zuul",
+      "order"
+    ]
+  ],
+  "trust_boundaries": null,
+  "memberships": null,
+  "aliases": {}
+}

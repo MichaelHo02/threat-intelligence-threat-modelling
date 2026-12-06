@@ -1,0 +1,165 @@
+{
+  "document_id": "microsecend-ewolff",
+  "spans": [
+    {
+      "id": "microsecend-ewolff:readme:l01",
+      "text": "Microservice Sample"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l11",
+      "text": "This is a sample for my"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l12",
+      "text": "Microservices Book (English / German)."
+    },
+    {
+      "id": "microsecend-ewolff:readme:l14",
+      "text": "This project creates a VM with the complete micro service demo system"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l15",
+      "text": "in Docker containers inside a Vagrant VM. The services are implemented"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l16",
+      "text": "in Java using Spring and Spring Cloud."
+    },
+    {
+      "id": "microsecend-ewolff:readme:l18",
+      "text": "It uses three microservices:"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l19",
+      "text": "Order to process orders."
+    },
+    {
+      "id": "microsecend-ewolff:readme:l20",
+      "text": "Customer to handle customer data."
+    },
+    {
+      "id": "microsecend-ewolff:readme:l21",
+      "text": "Catalog to handle the items in the catalog."
+    },
+    {
+      "id": "microsecend-ewolff:readme:l23",
+      "text": "Technologies"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l26",
+      "text": "Eureka for Lookup"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l27",
+      "text": "Ribbon for Load Balancing. See the classes CatalogClient and"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l28",
+      "text": "CustomerClient in com.ewolff.microservice.order.clients in the"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l29",
+      "text": "microservice-demo-order project."
+    },
+    {
+      "id": "microsecend-ewolff:readme:l30",
+      "text": "Hystrix is used for resilience. See CatalogClient in"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l31",
+      "text": "com.ewolff.microservice.order.clients in the microservice-demo-order"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l32",
+      "text": "project . Note that the CustomerClient won't use Hystrix. This way"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l33",
+      "text": "you can see how a crash of the Customer microservices makes the"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l34",
+      "text": "Order microservice useless."
+    },
+    {
+      "id": "microsecend-ewolff:readme:l35",
+      "text": "Hystrix has a dashboard. Turbine can be used to combine the data"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l36",
+      "text": "from multiple sources. However, this does not work at the moment."
+    },
+    {
+      "id": "microsecend-ewolff:readme:l37",
+      "text": "Zuul is used to route HTTP requests from the outside to the"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l38",
+      "text": "different services."
+    },
+    {
+      "id": "microsecend-ewolff:readme:l39",
+      "text": "Spring Cloud Config isn't used. It is disabled with"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l40",
+      "text": "spring.cloud.config.enabled=false in the bootstrap files."
+    },
+    {
+      "id": "microsecend-ewolff:readme:l43",
+      "text": "How To Run"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l46",
+      "text": "The demo can be run with Vagrant or Docker Machine and Docker"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l47",
+      "text": "Compose."
+    },
+    {
+      "id": "microsecend-ewolff:readme:l49",
+      "text": "How to run includes more details."
+    },
+    {
+      "id": "microsecend-ewolff:readme:l59",
+      "text": "Remarks on the Code"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l62",
+      "text": "The servers for the infrastructure are pretty simple thanks to Spring Cloud:"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l64",
+      "text": "microservice-demo-eureka is the Eureka server for service discovery."
+    },
+    {
+      "id": "microsecend-ewolff:readme:l65",
+      "text": "microservice-demo-zuul is the Zuul server. It distributes the requests to the three microservices."
+    },
+    {
+      "id": "microsecend-ewolff:readme:l66",
+      "text": "microservice-demo-turbine can be used to consolidate the Hystrix metrics and has a Hystrix dashboard."
+    },
+    {
+      "id": "microsecend-ewolff:readme:l68",
+      "text": "The microservices are:"
+    },
+    {
+      "id": "microsecend-ewolff:readme:l69",
+      "text": "microservice-demo-catalog is the application to take care of items."
+    },
+    {
+      "id": "microsecend-ewolff:readme:l70",
+      "text": "microserivce-demo-customer is responsible for customers."
+    },
+    {
+      "id": "microsecend-ewolff:readme:l71",
+      "text": "microservice-demo-order does order processing. It uses microservice-demo-catalog and microservice-demo-customer. Ribbon is used for load balancing and Hystrix for resilience."
+    },
+    {
+      "id": "microsecend-ewolff:readme:l74",
+      "text": "The microservices have a Java main application in src/test/java to run them stand alone. microservice-demo-order uses a stub for the other services then. Also, there are tests that use customer driven contracts. That is why it is ensured that the services provide the correct interface. These CDC tests are used in microservice-demo-order to verify the stubs. In microserivce-demo-customer and microserivce-demo-catalog they are used to verify the implemented REST services."
+    }
+  ]
+}

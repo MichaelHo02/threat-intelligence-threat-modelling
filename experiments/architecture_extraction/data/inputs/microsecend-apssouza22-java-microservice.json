@@ -1,0 +1,161 @@
+{
+  "document_id": "microsecend-apssouza22-java-microservice",
+  "spans": [
+    {
+      "id": "microsecend-apssouza22-java-microservice:root:l003",
+      "text": "Watch the videos demonstrating the project"
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:root:l008",
+      "text": "Read about the project here"
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:root:l010",
+      "text": "The idea of this project is to provide you a bootstrap for your next microservice architecture using Java. we are addressing main challenges that everyone faces when is starting with microservices. This project will definitely help you get an understand about microservices world and save you a lot of time in setting your initial microservice architecture."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:root:l012",
+      "text": "Basically, if you are interested in microservice, either study or want to implement microservice approach at your work, this project is for you!"
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:root:l043",
+      "text": "I am the author of the Advanced Java for adults course. This course contains advanced and not conventional lessons. In this course, you will learn to think differently from those who have a limited view of software development. I will provoke you to reflect on decisions that you take in your day to day job, which might not be the best ones. This course is for middle to senior developers and we will not teach Java language features but how to lead complex Java projects."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:root:l045",
+      "text": "This course's lectures are based on a Trading system, an opensource project hosted on my Github."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:root:l072",
+      "text": "We have created a docker image in order to have continuous deploy in our project here."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:root:l074",
+      "text": "This image will contain all necessary to build our project, create the Docker images and"
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:root:l075",
+      "text": "deploy on AWS using ECS containers."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:root:l137",
+      "text": "In order to make ELK work we need to reserve 3GB RAM to docker(docker settings - advanced - memory )"
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:root:l138",
+      "text": "Have a look at the Readme of each service/ module to see the explanation about it."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:admin-server:l003",
+      "text": "This is a simple admin interface for Spring Boot applications."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:admin-server:l005",
+      "text": "Have a look at the project to get a better Idea fo it."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:api-gateway:l003",
+      "text": "We are implementing an API gateway pattern to our project."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:api-gateway:l005",
+      "text": "This is the single entry point for all clients. The API gateway handles the requests."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:api-gateway:l006",
+      "text": "At the moment we have in this layer only the authentication using JWT then the requests are simply proxied/routed to the appropriate service."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:config-server:l003",
+      "text": "In the Config Server we have a central place to manage external properties for applications across all environments."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:config-server:l004",
+      "text": "We are using Spring config to deal with configuration of our services."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:eureka-server:l003",
+      "text": "Server-side service discovery allows services to find and communicate with each other without hard coding hostname and port."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:eureka-server:l004",
+      "text": "The only ‘fixed point’ in such an architecture consists of a service registry with which each service has to register."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:jmx-monitoring:l003",
+      "text": "On this module we show how to export managed been easily using JMX. We implemented"
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:jmx-monitoring:l004",
+      "text": "a monitoring functionality using Aspect, Annotation and JMX, with the possibility of"
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:jmx-monitoring:l005",
+      "text": "enable /disable and check the values real time using any JMX client."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:mail-service:l003",
+      "text": "This is a service responsible for sending emails."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:mail-service:l005",
+      "text": "On this services we are using the concept of event centric. We show how to use"
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:mail-service:l006",
+      "text": "Command-Query Responsibility Separation (CQRS), eventsourcing, ditributed events with"
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:mail-service:l007",
+      "text": "Kafka and more."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:oauth-server:l003",
+      "text": "The OAuth server enables a third-party app to obtain limited access to an HTTP service."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:oauth-server:l004",
+      "text": "Instead of using the resource owner's credentials to access a protected resource,"
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:oauth-server:l005",
+      "text": "the client obtains an access token issued by this authorization server."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:oauth-server:l007",
+      "text": "We are issuing a token of JWT (JSON Web Token) format that defines a compact and"
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:oauth-server:l008",
+      "text": "self-contained way for securely transmitting information between parties as a JSON object."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:proxy:l003",
+      "text": "This is a Nginx proxy/ Load balance server placed in front our API Gateway in order to have a"
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:proxy:l004",
+      "text": "load balance and be able of scaling our API Gateway as much as we need."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:remainder-service:l003",
+      "text": "This is the core of our To-Do project, here we have all functionality related to the To-do."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:remainder-service:l004",
+      "text": "On this server we tried to add many cool Java things in order to make the project nicer."
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:todo-infra:l003",
+      "text": "This module contains common components across the services. Ex Kafka integration"
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:todo-infra:l004",
+      "text": "with Spring stream, events and etc"
+    },
+    {
+      "id": "microsecend-apssouza22-java-microservice:user-service:l003",
+      "text": "This service is responsible for dealing with users of our system, we use this service to login and user informations"
+    }
+  ]
+}

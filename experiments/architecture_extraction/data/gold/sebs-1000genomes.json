@@ -1,0 +1,28 @@
+{
+  "assets": [
+    "individuals",
+    "cloud storage",
+    "individuals_merge",
+    "sifting",
+    "mutation_overlap",
+    "frequency"
+  ],
+  "data_flows": [
+    [
+      "individuals",
+      "cloud storage"
+    ],
+    [
+      "individuals",
+      "individuals_merge"
+    ]
+  ],
+  "trust_boundaries": null,
+  "memberships": null,
+  "aliases": {
+    "object storage": "cloud storage",
+    "individuals merge": "individuals_merge",
+    "merge": "individuals_merge"
+  },
+  "annotation_note": "The prose explicitly names storage as the upload destination and merge as the consumer of the individual results. The diagram confirms shared result keys. Other read/write links in the diagram are outside text-only scope."
+}

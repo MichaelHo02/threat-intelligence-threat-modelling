@@ -1,0 +1,43 @@
+{
+  "assets": [
+    "WebUI",
+    "Image Provider",
+    "Auth",
+    "Persistence",
+    "Recommender",
+    "Registry"
+  ],
+  "data_flows": [
+    [
+      "WebUI",
+      "Registry"
+    ],
+    [
+      "Image Provider",
+      "Registry"
+    ],
+    [
+      "Auth",
+      "Registry"
+    ],
+    [
+      "Persistence",
+      "Registry"
+    ],
+    [
+      "Recommender",
+      "Registry"
+    ],
+    [
+      "Image Provider",
+      "WebUI"
+    ],
+    [
+      "WebUI",
+      "Image Provider"
+    ]
+  ],
+  "trust_boundaries": null,
+  "memberships": null,
+  "aliases": {}
+}

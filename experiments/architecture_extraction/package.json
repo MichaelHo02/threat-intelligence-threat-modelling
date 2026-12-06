@@ -1,0 +1,24 @@
+{
+  "name": "architecture-extraction-benchmark",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx run.ts",
+    "check": "tsc --noEmit",
+    "test": "tsx --test *.test.ts"
+  },
+  "dependencies": {
+    "@openai/agents": "0.23.1",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "p-limit": "7.3.3",
+    "unicode-case-folding": "2.1.0",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}

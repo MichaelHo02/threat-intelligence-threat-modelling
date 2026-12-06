@@ -1,0 +1,9 @@
+{
+  "document_id": "sebs-machine-learning",
+  "spans": [
+    {
+      "id": "S5.SS0.SSS0.Px5.p1.1",
+      "text": "This workload represents a typical training pipeline: It starts with gen generating a dataset, with the number of samples N and the number of features M as input. Then, we train K different classifiers C i in parallel. We generate N = 500 samples and M = 1024 features, and train K = 2 classifiers: a Support Vector Machine ( Platt, 1999 ) , and a Random Forest ( Breiman, 2001 ) , creating two concurrent functions."
+    }
+  ]
+}

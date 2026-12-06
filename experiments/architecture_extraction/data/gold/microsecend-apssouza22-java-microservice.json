@@ -1,0 +1,24 @@
+{
+  "assets": [
+    "admin",
+    "api_gateway",
+    "config_server",
+    "eureka_server",
+    "kafka",
+    "mailer",
+    "oauth",
+    "proxy",
+    "reminder",
+    "user",
+    "user_service"
+  ],
+  "data_flows": [
+    [
+      "proxy",
+      "api_gateway"
+    ]
+  ],
+  "trust_boundaries": null,
+  "memberships": null,
+  "aliases": {}
+}

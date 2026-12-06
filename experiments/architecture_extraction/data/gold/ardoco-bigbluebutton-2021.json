@@ -1,0 +1,34 @@
+{
+  "assets": [
+    "HTML5 client",
+    "HTML5 server",
+    "Kurento",
+    "WebRTC-SFU",
+    "Redis PubSub",
+    "presentation conversion",
+    "Apps Akka",
+    "FSESL",
+    "BBB web",
+    "Recording Processor",
+    "Redis DB",
+    "FreeSWITCH",
+    "third-party application"
+  ],
+  "data_flows": [
+    [
+      "HTML5 server",
+      "HTML5 client"
+    ],
+    [
+      "Redis PubSub",
+      "HTML5 server"
+    ],
+    [
+      "presentation conversion",
+      "Redis PubSub"
+    ]
+  ],
+  "trust_boundaries": null,
+  "memberships": null,
+  "aliases": {}
+}

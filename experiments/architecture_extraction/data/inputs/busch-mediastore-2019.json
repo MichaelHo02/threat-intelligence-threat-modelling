@@ -1,0 +1,109 @@
+{
+  "document_id": "busch-mediastore-2019",
+  "spans": [
+    {
+      "id": "busch-mediastore-2019:p27:b1",
+      "text": "2.2. Base system: Media Store"
+    },
+    {
+      "id": "busch-mediastore-2019:p27:b2",
+      "text": "The Media Store system is introduced in [Reu+16; SK16]. The main concepts presented here are based on this design. We have extended the original PCM software architecture of the Media Store to better demonstrate several concepts of our approaches. The Media Store system implements a system to store audio files. Users can upload audio files to make them available to other users and also download audio files for their own use. Before uploading, a user can specify the metadata of an audio file. To make it easier to find files, there is a catalogue that lists all available audio files. The user can then select the audio file for download. Before downloading the audio files, users can configure their preferred bit rate. A user can also select multiple audio files for simultaneous downloads. For easier download, all selected files are bundled in one download archive."
+    },
+    {
+      "id": "busch-mediastore-2019:p27:b3",
+      "text": "2.2.1. Media Store’s Use Cases"
+    },
+    {
+      "id": "busch-mediastore-2019:p27:b4",
+      "text": "The Media Store system supports use cases considered by two actors namely the customer and the service engineer. Customers represent the primary actors, while service engineers represents the secondary actors. Customer use the business functions of the system while service engineers processes service functions such as processing incorrect entries in the user database. All users of the system call functions with certain probabilities. Figure 2.1 illustrates the use cases of Media Store. Customers create new user accounts for 0.5 % and logs on the system in 1 % of all cases. In 38.5 %, they search the media library while uploading or downloading media files for 20 % of all cases each. Service employees create a new user in 20 % of all cases. In 60 % of all cases they modify user data, while they delete a user in 20 % of the cases."
+    },
+    {
+      "id": "busch-mediastore-2019:p28:b1",
+      "text": "The definition of our business scenario workload is 100 concurrent users in the system at the same time. In addition to the users, three service engineers are simultaneously using the system. The main task of the system is therefore to transfer information. The system can represent a typical business information system."
+    },
+    {
+      "id": "busch-mediastore-2019:p28:b2",
+      "text": "2.2.2. System components"
+    },
+    {
+      "id": "busch-mediastore-2019:p28:b3",
+      "text": "Media Store is internally designed as a component-based software architecture. Components and interfaces are represented in the repository. Figure 2.2 illustrates the repository and the provided and required interfaces of the components. The Media Store comprises eleven components: The WebGUI component delivers the user interface (web page) to the user and handles session management. The MediaManagement component coordinates the communication between the WebGUI and other components of the system. Its main task is to process the individual steps required for downloading and uploading audio files in the correct order. The TagWatermarking component encodes a digital watermark on top of the actual audio file. The watermark allows to uniquely associate a downloaded audio file with a user. The ReEncoder component is responsible for decoding an audio file at a user defined bit rate. The Packaging component bundles several user-selected audio files into a single archive. The MediaAccess component coordinates access to audio files, such as downloading or uploading a file when a user is searching for a file in the audio catalogue or when a user"
+    },
+    {
+      "id": "busch-mediastore-2019:p29:b1",
+      "text": "requests a download or upload of a file. In addition, the component supports to edit metadata. The DataStorage component contains the metadata for existing audio files. The raw data is stored directly in the file system of the operating system and can be accessed using the metadata. The UserManagement component handles requests for the initial user registration and authentication. It forwards the requests to the database using the UserDBAdapter . The authentication data is salted and hashed by the user management component. The UserDBAdapter receives requests from the UserManagement component and generates JDBC statements for user data requests in the database with the user data database. User data for user authentication is stored in the UserDB component. This component answers queries from the UserDBAadapter. Finally, for maintenance purposes, the UserDBService can be used to manage the users in the UserDB."
+    },
+    {
+      "id": "busch-mediastore-2019:p29:b2",
+      "text": "2.2.3. System Architecture"
+    },
+    {
+      "id": "busch-mediastore-2019:p29:b3",
+      "text": "As the client-server architecture of the Media Store system, we use a three-tier architecture that comprise presentation, application and data management functions. We have decided to model a three-tier architecture for a realistic scenario that is a common pattern of multi-tier architectures [Fow02]. Often, three tier-architectures comprises three layers, namely presentation, domain, and data source layer. A graphical illustration of the system architecture is shown in Figure 2.3. The Media Store system is distributed across three server systems: the front-end server, the middleware server and the back end server. The WebGUI component is deployed on the frontend server, while the two database components and DataStorage are deployed on"
+    },
+    {
+      "id": "busch-mediastore-2019:p30:b1",
+      "text": "the back end server. Further, the service interface UserDBService that is used to manage user data is deployed on the back-end server. All other components of the business logic are deployed on the middleware server. An overview of the distribution of the components among the resources is shown in Table 2.1. In addition, the resource containers are annotated with QoS annotations that represent the performance of the hardware. The Media Store System focuses on modelling CPU resource requirements. Therefore, the resource containers are only annotated with the CPU hardware configuration. Each of the three resource containers is equipped with a 2 GHz processor. The system architecture of the components can be divided into two areas for easier comprehensibility: Access to media files and access to user data. Each customer demands the Media Store system’s service by the WebGUI component. The WebGUI component requires two other components to provide its service: The MediaManagement component, which is responsible for accessing media files, and the UserManagement component, which provides user login and session handling. Access to media files works as follows: For media management purposes, the MediaManagement component accesses services of the TagWatermarking component, the MediaAccess component and the Packaging component. The TagWatermarking component must re-encode the video stream using the ReEncoder to add a watermark. The ReEncoder requires corresponding access to the raw data, which it also receives from the MediaAccess component. The Media access component finally obtains the raw data by accessing the DataStorageDB component."
+    },
+    {
+      "id": "busch-mediastore-2019:p31:b1",
+      "text": "The second area, namely access to user data, is provided by the UserManagement component: It first calls the UserDBAdapter, which can query the corresponding user data from the UserDB. Alternatively, the service engineer can directly access the data of the UserDB by bypassing the UserManagament with the help of the UserDBService component."
+    },
+    {
+      "id": "busch-mediastore-2019:p31:b2",
+      "text": "On the basis of the previously introduced system architecture two external system interfaces can be derived that the actors can use to demand the system services. The customer demands the services via the IWebGUI interface while the service engineer uses the IUserDBService interface for managing user data (see section 2.2.1)."
+    },
+    {
+      "id": "busch-mediastore-2019:p31:b3",
+      "text": "2.2.4. Internal Process"
+    },
+    {
+      "id": "busch-mediastore-2019:p31:b4",
+      "text": "Representing the internal processes of the Media Store system, we show a concrete process, namely the process of the processFile service of the MediaManagement component. Figure 2.4 shows the internal process. The process begins with an internal action that causes a CPU resource demand of 40.000 units. Then the control flow is distributed, depending on the state of the file: If the file is not encoded yet, an external action is called, where the file is encoded (namely by the service encode of the component ReEncoder). This encoding process depends on the bit rate passed by an InputVariableUsage. If the file is already encoded, it is decoded. This is done via an external call action to the service decode of the ReEncoder component."
+    },
+    {
+      "id": "busch-mediastore-2019:p32:b1",
+      "text": "2.2.5. Quality of Service Attributes"
+    },
+    {
+      "id": "busch-mediastore-2019:p32:b2",
+      "text": "The models of the hardware and software components of the Media Store system come with different QoS annotations, that model different quality properties and can be used to evaluate different quality attributes by using objective functions. Three types of annotations are used: annotations for performance, modelling the Service Effect Specification (SEFFs) and the cost of the system. To explain the concepts of CompARE, presented in this dissertation, we focus on the performance annotations. To model the QoS annotations for performance, the PCM uses an abstract description of the behaviour of the internal processes of system components, the (resource demanding) Service Effect Specification (RD-SEFF). For introducing the example, the concepts of SEFF and RD-SEFF is only briefly introduced. Section 3.1.2.1 and Section 3.2.4 introduce the concepts in detail. The component developer models the behaviour of the components and between the components using the SEFF. Internal actions abstract from instructions executed within the component. Internal actions therefore represent code blocks or calls of further methods. If components require additional services of other components to provide its own service, the external call actions within the SEFF can be used to access the required services of other components."
+    },
+    {
+      "id": "busch-mediastore-2019:p33:b1",
+      "text": "For a full-featured description of the QoS attribute performance, only modelling the abstract control-flow is not sufficient. In addition, we must model resource demands at hardware level that are caused by internal actions. The resource demand service effect specification (RD-SEFF) extends the SEFF by hardware resource demands of the components. That could be milliseconds or CPU instructions required per internal action. These values can be derived, for example, from profiling or performance measurement tools. Figure 2.5 shows a UML-like representation of the RD-SEFFs for the service watermark (left-hand side) of the ITagWatermarking interface and the service getUserStats (right-hand side) of the IUserDBService interface. The RD-SEFF watermark begins with an internal action, namely the preparation of adding the watermark to the video (and audio) stream. This operation results in a resource demand of 12660240 CPU instructions. After the preparation, the re-encoding of the corresponding component is called. The control flow is passed on to the component (not shown in the picture) that actually process the encoding. The watermark RD-SEFF is finally continued with the internal action Add Watermark . Add Watermark adds the actual watermark (by an internal action) and thus creates a resource demand of 4 · 10 10 CPU instructions. The second RD-SEFF, getUserStats of the IUserDBService interface prepares the request of the list of user data (i.e. Prepare Gathering List of Data ) by an internal action. This results in a resource demand of 1225433 CPU instructions. In the next step, the RD-SEFF demands the external call action getUserData of the IUserDB interface within a"
+    },
+    {
+      "id": "busch-mediastore-2019:p34:b1",
+      "text": "loop until all users in the UserList have been successfully queried. At the end, the user data is aggregated using an internal action. The aggregation function of the internal action requires 8 · 10 10 CPU instructions. In addition to the two RD-SEFFs described in detail, the Media Store model comprises several other RD-SEFFs. We have, however, omitted them from this example description because their more detailed description is not relevant for the explaining and applying CompARE."
+    },
+    {
+      "id": "busch-mediastore-2019:p34:b2",
+      "text": "2.2.6. Degrees of Freedom"
+    },
+    {
+      "id": "busch-mediastore-2019:p34:b3",
+      "text": "The Media Store has several degrees of freedom given by its component-based structure, namely component exchange, resource scaling and deployment configuration."
+    },
+    {
+      "id": "busch-mediastore-2019:p34:b4",
+      "text": "• Component exchange: The Media Store comes with interface equivalent alternatives for several components. These components provide the same functionality but differ in quality and thus influence the overall quality of the system. For example, in the Media Store system both watermarking components can be used as alternatives to each other."
+    },
+    {
+      "id": "busch-mediastore-2019:p34:b5",
+      "text": "• Resource selection: The resources of the three resource containers of the Media Store system can selected. On the basis of 2 GHz clock frequency, the frequency can be adjusted at design time. Higher frequency corresponds to higher costs and vice versa."
+    },
+    {
+      "id": "busch-mediastore-2019:p34:b6",
+      "text": "• Allocation configuration: The allocation configuration shown in Figure 2.3 and summarized in Table 2.1 can be changed. The components defined in the system can be distributed over the three available resource containers. If the resource demand is low to use less than three servers would make the system cheaper. In each case, differences in the overall performance of the services can be expected."
+    },
+    {
+      "id": "busch-mediastore-2019:p34:b7",
+      "text": "2.2.7. Expanding Points"
+    },
+    {
+      "id": "busch-mediastore-2019:p34:b8",
+      "text": "Due to its component-based structure, the Media Store system offers expanding points on every component of the system. All provided and required interfaces can be expanded with additional features or functionality (e.g. by adding additional components). This results in a total of 13 possible expansion points in the media store system."
+    }
+  ]
+}
