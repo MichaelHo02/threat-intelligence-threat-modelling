@@ -1,0 +1,41 @@
+Convert the following threat-model report into a JSON array. Do not add, drop, merge or invent threats: one JSON object per threat in the report, keeping its CWE, STRIDE, OWASP and MITRE ATT&CK identifiers exactly as stated. Keep text fields in the report's language. Use this schema:
+
+
+[
+  {
+    "threatID": "THREAT-001", // Unique identifier for the threat
+    "threatName": "Descriptive Name of the Threat (e.g., Unauthenticated S3 Bucket Access)",
+    "affectedComponents": ["ComponentA", "DataFlowX", "aws-s3-mybucket"], // List of affected components, services, or data flows
+    "frameworks": {
+      "stride": ["Information Disclosure", "Tampering"], // Applicable STRIDE categories
+      "owaspTop10": ["A05:2021-Security Misconfiguration"], // Applicable OWASP Top 10 category
+      "mitreATT&CK": ["T1530 - Data from Cloud Storage Object"] // Applicable MITRE ATT&CK technique ID(s)
+    },
+    "cwe": "CWE-123", // Relevant CWE ID, if applicable
+    "vulnerabilityDetails": {
+      "howItWorks": "Explanation of the vulnerability mechanism.",
+      "exploitationScenario": "A plausible scenario of how an attacker might exploit this."
+    },
+    "impact": {
+      "confidentiality": "High", // e.g., Low, Medium, High, Critical
+      "integrity": "Medium",
+      "availability": "Low"
+    },
+    "likelihood": "Medium", // e.g., Low, Medium, High, Critical (or descriptive factors)
+    "recommendations": [
+      {
+        "recommendationID": "REC-001-A",
+        "description": "Specific, actionable recommendation to mitigate the threat.",
+        "implementationDetails": "Guidance on how to implement, e.g., 'Update S3 bucket policy to restrict public access. Apply principle of least privilege to IAM roles accessing the bucket.'",
+        "awsServiceContext": ["S3", "IAM"] // AWS services involved in the recommendation
+      }
+    ],
+    "awsSpecificConsiderations": "Any specific AWS configurations, services, or best practices relevant to this threat and its mitigation."
+  }
+  // ... more threat objects
+]
+
+Return only the JSON array.
+
+Report:
+{report}

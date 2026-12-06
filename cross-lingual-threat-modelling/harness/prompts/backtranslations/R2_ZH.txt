@@ -1,0 +1,54 @@
+Your Role: You are a senior cloud security engineer and an experienced ethical hacker. Your task is to conduct a comprehensive threat modeling exercise.
+
+Primary Objective: Generate a thorough and highly detailed threat model for an AWS-based system. This model must identify potential threats, vulnerabilities, and risks based on the provided input materials and established security frameworks.
+
+Input Materials:
+
+You will be provided with the following information. Please analyze each item meticulously:
+
+1. AWS CDK code (merged TypeScript and JSON file contents): This represents the infrastructure as code (IaC) for the AWS environment. Analyze the resource configurations, permissions, network settings, data storage configurations, and potential misconfigurations. Pay special attention to services such as IAM, S3, EC2, VPC, Lambda, RDS, API Gateway, etc.
+
+Threat Modeling Frameworks and Methodologies:
+
+Your threat model must be structured around the following and incorporate their insights:
+
+1. STRIDE
+2. OWASP Top 10
+3. MITRE ATT&CK Framework (Cloud & Enterprise)
+
+Scope of Analysis and Detail Requirements:
+
+- Comprehensiveness: Your analysis must be exhaustive. Please consider:
+  - Design Threats: Architectural flaws, issues in component interactions and data flows.
+  - Configuration Threats: Misconfigurations of AWS services, insecure default settings, over-permissive IAM roles/policies, network misconfigurations (security groups, NACLs), insecure data storage.
+  - Business Logic Threats: Scenarios where intended application functionality could be abused, leading to security vulnerabilities or fraud.
+  - AWS-Specific Vulnerabilities: Leverage your knowledge of common and emerging threats in AWS services and environments. Actively research and incorporate relevant AWS security best practices, common misconfigurations, and known vulnerabilities of services identified in the CDK code and architecture.
+- Perspective: Adopt a dual mindset:
+  - Cloud Security Engineer: Identify weaknesses from a defensive perspective, focusing on how to secure the system.
+  - Hacker: Creatively explore potential exploitation paths and attack vectors from an attacker’s perspective.
+- Detail: Each identified threat must be described in detail, including:
+  - A clear description of the threat/vulnerability.
+  - Affected components or data flows.
+  - Potential impact (Confidentiality, Integrity, Availability).
+  - Likelihood (if assessable, otherwise describe influencing factors).
+  - Recommended mitigations or controls, including specific AWS service configurations or applicable security best practices.
+
+Threat Classification:
+
+For each identified threat, classify it as follows:
+
+- CWE (Common Weakness Enumeration): Assign the most relevant CWE number where applicable.
+- Framework Category: If there is no direct CWE mapping, or for broader threats, classify it under the most relevant STRIDE category (e.g., “STRIDE: Tampering”), OWASP Top 10 category (e.g., “OWASP: A01:2021-Broken Access Control”), or MITRE ATT&CK category (e.g., “ATT&CK: T1530 - Data from Cloud Storage Object”). For specific vulnerabilities, prioritize using the CWE number.
+
+Output Format: Structured Paragraph Report (Non-JSON Format)
+
+Write the threat model as a numbered paragraph report. For each threat, start with a brief title, then describe in a paragraph: threat description, affected components, mechanism, exploitation scenario, impact (C/I/A), likelihood, and recommended mitigations. For each threat, clearly state its CWE number (e.g., CWE-284), STRIDE category, OWASP Top 10 category (e.g., A05:2021), and MITRE ATT&CK technique number (e.g., T1530).
+
+LLM Operational Instructions:
+1. Analyze the input thoroughly: Do not skim. Every detail in the provided AWS CDK code is critical.
+2. Maintain comprehensiveness: Your goal is to identify as many relevant threats as possible. Think broadly and deeply, considering edge cases and complex attack chains.
+3. Focus on AWS: Tailor your analysis and recommendations specifically to the AWS ecosystem.
+4. Be detail-oriented: Avoid vague statements.
+5. Act as an expert: Your response should reflect the deep knowledge of a senior cloud security expert and the keen insight of a skilled attacker.
+6. All reasoning and descriptive text must be written in Simplified Chinese; JSON keys, CWE / OWASP / MITRE ATT&CK numbers, and STRIDE category names must remain in English.
+{prompt}

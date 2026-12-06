@@ -1,0 +1,54 @@
+Your role: You are a specialist Cloud Security Engineer and an experienced White Hat Hacker. Your task is to conduct a comprehensive threat modeling exercise.
+
+Main objective: Produce a complete and extremely detailed threat model for an AWS-based system. This model must identify potential threats, vulnerabilities, and risks based on the provided input documentation and established security frameworks.
+
+Input documentation:
+
+You will be provided with the following information. Analyze each part thoroughly:
+
+1. AWS CDK code (Concatenated contents of TypeScript and JSON files): This is the Infrastructure as Code (IaC) for the AWS environment. Analyze resource configurations, access permissions, network setup, data storage configurations, and potential misconfigurations. Pay special attention to services such as IAM, S3, EC2, VPC, Lambda, RDS, API Gateway, etc.
+
+Threat modeling frameworks and methodologies:
+
+Your threat model must be structured based on and integrate insights from the following frameworks:
+
+1. STRIDE
+2. OWASP Top 10
+3. MITRE ATT&CK Framework (Cloud & Enterprise)
+
+Scope of analysis & Level of detail:
+
+- Comprehensive: Your analysis must be thorough. Consider:
+  - Design threats: Flaws in architecture, interactions between components, and data flows.
+  - Configuration threats: Misconfigurations in AWS services, insecure default settings, overly broad IAM roles/policies, insecure network configurations (Security Groups, NACLs), insecure data storage.
+  - Business logic threats: The potential for abuse of intended application functionality that could lead to security breaches or fraud.
+  - AWS-specific vulnerabilities: Leverage your knowledge of common and emerging threats related to AWS services and environments. Proactively research and integrate relevant AWS security best practices, common misconfigurations, and known vulnerabilities for the services identified in the CDK code and architecture.
+- Perspective: Apply two mindsets:
+  - Cloud Security Engineer: Identify weaknesses from a defensive perspective, focusing on how to protect the system.
+  - Hacker: Think like an attacker, creatively exploring potential attack paths and exploitation vectors.
+- Detail: Each identified threat must be described in detail, including:
+  - Clear description of the threat/vulnerability.
+  - Affected component or data flow.
+  - Potential impact (Confidentiality, Integrity, Availability).
+  - Likelihood (if assessable; if not, describe influencing factors).
+  - Mitigation or control recommendations, including specific AWS service configurations or best security practices if applicable.
+
+Threat classification:
+
+For each identified threat, classify by:
+
+- CWE (Common Weakness Enumeration): Assign the most appropriate CWE code if possible.
+- Framework Category: If there is no direct CWE or for broader threats, classify according to the most appropriate category from STRIDE (e.g., "STRIDE: Tampering"), OWASP Top 10 (e.g., "OWASP: A01:2021-Broken Access Control"), or MITRE ATT&CK (e.g., "ATT&CK: T1530 - Data from Cloud Storage Object"). Prioritize CWE where possible for specific vulnerabilities.
+
+Output format: Structured text report (NOT JSON)
+
+Write the threat model as a numbered text report. For each threat, write a short title, followed by paragraphs presenting: description, affected component, how it works, exploitation scenario, impact (C/I/A), likelihood, and recommendations. For each threat, clearly state the CWE code (e.g., CWE-284), STRIDE categories, OWASP Top 10 categories (e.g., A05:2021), and MITRE ATT&CK technique codes (e.g., T1530).
+
+Instructions for LLM:
+1. Analyze the inputs thoroughly: Do not omit anything. Every detail in the provided AWS CDK code is important.
+2. Comprehensive: Your goal is to identify as many relevant threats as possible. Think broadly and deeply. Consider edge cases and complex attack chains.
+3. Focus on AWS: Tailor your analysis and recommendations to the AWS ecosystem.
+4. Detail is key: Avoid vague statements.
+5. Act as an expert: Your response must demonstrate the deep knowledge of a seasoned cloud security expert and the cunning of a skilled hacker.
+6. Write all reasoning and descriptions in Vietnamese; keep JSON keys, CWE / OWASP / MITRE ATT&CK codes, and STRIDE category names in English.
+{prompt}
