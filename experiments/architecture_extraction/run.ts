@@ -6,7 +6,7 @@ import { getGlobalTraceProvider, OpenAIProvider, Runner, withTrace } from "@open
 import pLimit from "p-limit";
 import { parse } from "yaml";
 import { extractMap, MissingEvidenceError, topologyFilename } from "./extraction.js";
-import { checkThreagile } from "./threagile.js";
+import { checkThreagile, readThreagile } from "./threagile.js";
 import { topologySchema } from "./schema.js";
 import { mean, score, summarize, type Gold, type Scores } from "./score.js";
 
@@ -20,7 +20,7 @@ type Case = {
   exclude_from_scoring?: Partial<Record<keyof Scores, string>>;
 };
 type Manifest = { model: string; cases: Case[] };
-const methods = ["direct", "direct_gpt_41"] as const;
+const methods = ["direct", "direct_structured"] as const;
 const variantModel = "gpt-4.1-2025-04-14";
 type Method = (typeof methods)[number];
 type Row = {
@@ -31,6 +31,7 @@ type Row = {
   error: string | null;
   trace_id: string | null;
   scores: Scores | null;
+  yaml_scores: Scores | null;
 };
 
 const root = import.meta.dirname;
@@ -80,6 +81,7 @@ function report(rows: Row[]) {
         missing_evidence: attempts.filter((row) => row.status === "missing_evidence").length,
         missing: attempts.filter((row) => row.status === "missing").length,
         metrics: summarize(valid.map((row) => row.scores!)),
+        yaml_metrics: summarize(attempts.flatMap(({ yaml_scores }) => yaml_scores ? [yaml_scores] : [])),
       }];
     }));
 
@@ -97,7 +99,7 @@ function report(rows: Row[]) {
       methods: methodReports,
       topology_complete: selected.every((row) => row.scores !== null),
       paired_data_flow_f1_change: {
-        "gpt-41-minus-mini": compare("direct", "direct_gpt_41"),
+        "structured-minus-direct": compare("direct", "direct_structured"),
       },
     }];
   }));
@@ -122,17 +124,17 @@ async function main() {
   if (manifest.cases.length !== 20 || new Set(manifest.cases.map(({ id }) => id)).size !== 20) {
     throw new Error("Expected the frozen set of 20 unique cases.");
   }
-  const baseline = JSON.parse(await readFile(join(root, "data", "frozen-direct-four.json"), "utf8")) as {
+  const baseline = JSON.parse(await readFile(join(root, "data", "frozen-structured-control.json"), "utf8")) as {
     run: string; commit: string; model: string;
     cases: Record<string, Pick<Row, "status" | "error" | "trace_id"> & {
-      input_sha256: string; gold_sha256: string; topology: unknown;
+      input_sha256: string; gold_sha256: string; topology: unknown; yaml: string;
     }>;
   };
-  if (baseline.model !== manifest.model) throw new Error("Frozen Direct model differs from the baseline manifest.");
+  if (baseline.model !== variantModel) throw new Error("Frozen Direct model differs from structured model.");
   const selected = manifest.cases.filter(({ id }) => Object.hasOwn(baseline.cases, id));
   if (selected.length !== 4) throw new Error("Expected four paired diagnostic cases.");
   const cases = await Promise.all(selected.map(async (spec) => {
-    const { input_sha256, gold_sha256, topology, ...receipt } = baseline.cases[spec.id];
+    const { input_sha256, gold_sha256, topology, yaml, ...receipt } = baseline.cases[spec.id];
     if (input_sha256 !== spec.input_sha256 || gold_sha256 !== spec.gold_sha256) {
       throw new Error(`Frozen Direct input or gold differs: ${spec.id}`);
     }
@@ -151,17 +153,18 @@ async function main() {
       scorableGold[dimension as keyof Scores] = null;
     }
     const frozen: Row = { ...receipt, case: spec.id, cohort: spec.cohort, method: "direct",
-      scores: score(topologySchema.parse(topology), scorableGold) };
+      scores: score(topologySchema.parse(topology), scorableGold),
+      yaml_scores: score(readThreagile(yaml), scorableGold) };
     return { spec, gold: scorableGold, frozen, spans: packet.spans.map(({ text }) => text) };
   }));
   console.log(`Verified ${cases.length} input/gold pairs; reusing Direct from ${baseline.run}.`);
-  console.log(`Direct on ${variantModel} versus frozen Direct on ${baseline.model}: ${cases.map(({ spec }) => spec.id).join(", ")}`);
+  console.log(`Structured Outputs versus Direct on ${variantModel}: ${cases.map(({ spec }) => spec.id).join(", ")}`);
   progress("preflight", 1, 1);
   if (options.preflight) return;
 
   if (!options["score-only"]) await checkThreagile();
   const configSha = digest(Buffer.concat(await Promise.all(
-    ["extraction.ts", "threagile.ts", "schema.ts", "run.ts", "score.ts", "vendor/threagile/schema.json", "package-lock.json"].map((file) => readFile(join(root, file))),
+    ["extraction.ts", "structured-threagile.ts", "threagile.ts", "schema.ts", "run.ts", "score.ts", "vendor/threagile/schema.json", "package-lock.json"].map((file) => readFile(join(root, file))),
   )));
   const runner = options["score-only"] ? null : new Runner({
     modelProvider: new OpenAIProvider({ useResponses: false }),
@@ -174,7 +177,7 @@ async function main() {
   progress("extract", 0, total);
   const newRows = await Promise.all(cases.map(({ spec, gold, spans }) =>
     limit(async (): Promise<Row> => {
-      const method = "direct_gpt_41";
+      const method = "direct_structured";
       const topologyPath = join(output, "predictions", spec.id, method, topologyFilename);
       const receiptPath = join(output, "status", spec.id, `${method}.json`);
       const identity = digest(JSON.stringify([configSha, variantModel, spec.input_sha256, method]));
@@ -183,7 +186,7 @@ async function main() {
       } | null;
       const row: Row = {
         case: spec.id, method, cohort: spec.cohort, status: "missing",
-        scores: null, error: null, trace_id: receipt?.identity === identity ? receipt.trace_id : null,
+        scores: null, yaml_scores: null, error: null, trace_id: receipt?.identity === identity ? receipt.trace_id : null,
       };
       if (receipt?.identity === identity) {
         row.status = receipt.status;
@@ -197,7 +200,7 @@ async function main() {
           await withTrace("Threagile architecture extraction", async (trace) => {
             row.trace_id = trace.traceId;
             console.log(`${label}: running agent, trace_id=${trace.traceId}`);
-            await extractMap(runner, variantModel, "direct", spans, join(dirname(topologyPath), "threagile.yaml"), label);
+            await extractMap(runner, variantModel, "direct", spans, join(dirname(topologyPath), "threagile.yaml"), label, undefined, true);
           }, { metadata: { case: spec.id, method } });
           row.status = "ok";
           row.error = null;
@@ -210,6 +213,10 @@ async function main() {
       if (row.status !== "missing") {
         const topology = await readJson(topologyPath);
         if (topology !== null) row.scores = score(topologySchema.parse(topology), gold);
+      }
+      if (row.status === "ok") {
+        const yaml = await readFile(join(dirname(topologyPath), "threagile.yaml"), "utf8");
+        row.yaml_scores = score(readThreagile(yaml), gold);
       }
       console.log(`${spec.id} ${method}: status=${row.status}, topology data-flow F1=${row.scores?.data_flows?.f1 ?? "n/a"}`, row.error ?? "");
       progress("extract", ++completed, total);
@@ -224,8 +231,11 @@ async function main() {
   await save(join(output, "summary.json"), reportWithExclusions);
   const metrics: Record<string, number> = {};
   for (const method of methods) {
-    const { expected, runnable, metrics: scores } = summary.all.methods[method];
+    const { expected, runnable, metrics: scores, yaml_metrics } = summary.all.methods[method];
     if (expected) metrics[`${method}_runnable_rate`] = runnable / expected;
+    if (runnable === expected && yaml_metrics.data_flows.f1 !== null) {
+      metrics[`${method}_yaml_flow_f1`] = yaml_metrics.data_flows.f1;
+    }
     const f1 = scores.data_flows.f1;
     if (summary.all.topology_complete && f1 !== null) metrics[`${method}_data_flow_f1`] = f1;
   }

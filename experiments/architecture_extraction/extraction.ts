@@ -1,3 +1,4 @@
+import { serializeStructuredMap, structuredMapParameters } from "./structured-threagile.js";
 import { mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Agent, Runner, tool, type Model } from "@openai/agents";
@@ -47,6 +48,7 @@ export async function extractMap(
   outputPath: string,
   label: string = method,
   savedTopology?: Architecture,
+  structured = false,
 ) {
   const flowKey = ({ source, target, data }: z.infer<typeof flowSchema>) => JSON.stringify([source, target, data]);
   const checkedFlows = new Set(savedTopology?.data_flows.map(flowKey));
@@ -100,60 +102,77 @@ export async function extractMap(
     },
   });
 
-  const submitMap = tool({
+  async function submitYaml(yaml: string) {
+    if (!topologySubmitted) return { accepted: false, error: "Call submit_topology first." };
+    if (!yaml.trim()) {
+      console.log(`${label}: submit_map schema requested`);
+      return { accepted: false, schema: schemaForAgent() };
+    }
+
+    submissions += 1;
+    const staging = await mkdtemp(join(dirname(outputPath), ".submission-"));
+    let stage = "YAML or schema";
+    try {
+      const map = readThreagile(yaml);
+      if (method !== "direct") {
+        const unchecked = map.data_flows.filter((flow) => !checkedFlows.has(flowKey(flow)));
+        if (savedTopology) {
+          const submittedFlows = new Set(map.data_flows.map(flowKey));
+          const missing = savedTopology.data_flows.filter((flow) => !submittedFlows.has(flowKey(flow)));
+          if (unchecked.length || missing.length) {
+            lastRejection = {
+              stage: "topology comparison",
+              error: "YAML flows differ from the verified topology. Use the expected source and target asset IDs and payload keys exactly. Use null for unnamed payloads by leaving both payload lists empty.",
+            };
+            console.log(`${label}: submission ${submissions} rejected; ${unchecked.length} unexpected and ${missing.length} missing flows`);
+            return { accepted: false, ...lastRejection, unexpected: unchecked, missing };
+          }
+        }
+        if (unchecked.length) {
+          console.log(`${label}: submission ${submissions} rejected; ${unchecked.length} flows without checked quotes`);
+          return { accepted: false, error: "Flows without checked quotes.", flows: unchecked };
+        }
+      }
+      stage = "file staging";
+      const candidate = join(staging, "threagile.yaml");
+      await writeFile(candidate, yaml, "utf8");
+      stage = "Threagile CLI";
+      await analyzeThreagile(candidate, staging);
+      stage = "file publication";
+      await rename(candidate, outputPath);
+      submitted = true;
+      console.log(`${label}: submission ${submissions} accepted by Threagile`);
+      return { accepted: true };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      lastRejection = { stage, error: message };
+      console.log(`${label}: submission ${submissions} rejected at ${stage}: ${brief(message)}`);
+      return { accepted: false, ...lastRejection };
+    } finally {
+      await rm(staging, { recursive: true, force: true });
+    }
+  }
+
+
+  const submitMap = structured ? tool({
+    name: "submit_map",
+    description: "Submit a Threagile model. Encode each named YAML mapping as a list of name and value records.",
+    parameters: structuredMapParameters,
+    strict: true,
+    async execute(input) {
+      let yaml: string;
+      try {
+        yaml = serializeStructuredMap((input as { model: unknown }).model);
+      } catch (error) {
+        return { accepted: false, stage: "serialization", error: String(error) };
+      }
+      return submitYaml(yaml);
+    },
+  }) : tool({
     name: "submit_map",
     description: "Validate and write a native Threagile YAML model. Pass an empty string to inspect the official schema.",
     parameters: z.strictObject({ yaml: z.string() }),
-    async execute({ yaml }) {
-      if (!topologySubmitted) return { accepted: false, error: "Call submit_topology first." };
-      if (!yaml.trim()) {
-        console.log(`${label}: submit_map schema requested`);
-        return { accepted: false, schema: schemaForAgent() };
-      }
-
-      submissions += 1;
-      const staging = await mkdtemp(join(dirname(outputPath), ".submission-"));
-      let stage = "YAML or schema";
-      try {
-        const map = readThreagile(yaml);
-        if (method !== "direct") {
-          const unchecked = map.data_flows.filter((flow) => !checkedFlows.has(flowKey(flow)));
-          if (savedTopology) {
-            const submittedFlows = new Set(map.data_flows.map(flowKey));
-            const missing = savedTopology.data_flows.filter((flow) => !submittedFlows.has(flowKey(flow)));
-            if (unchecked.length || missing.length) {
-              lastRejection = {
-                stage: "topology comparison",
-                error: "YAML flows differ from the verified topology. Use the expected source and target asset IDs and payload keys exactly. Use null for unnamed payloads by leaving both payload lists empty.",
-              };
-              console.log(`${label}: submission ${submissions} rejected; ${unchecked.length} unexpected and ${missing.length} missing flows`);
-              return { accepted: false, ...lastRejection, unexpected: unchecked, missing };
-            }
-          }
-          if (unchecked.length) {
-            console.log(`${label}: submission ${submissions} rejected; ${unchecked.length} flows without checked quotes`);
-            return { accepted: false, error: "Flows without checked quotes.", flows: unchecked };
-          }
-        }
-        stage = "file staging";
-        const candidate = join(staging, "threagile.yaml");
-        await writeFile(candidate, yaml, "utf8");
-        stage = "Threagile CLI";
-        await analyzeThreagile(candidate, staging);
-        stage = "file publication";
-        await rename(candidate, outputPath);
-        submitted = true;
-        console.log(`${label}: submission ${submissions} accepted by Threagile`);
-        return { accepted: true };
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        lastRejection = { stage, error: message };
-        console.log(`${label}: submission ${submissions} rejected at ${stage}: ${brief(message)}`);
-        return { accepted: false, ...lastRejection };
-      } finally {
-        await rm(staging, { recursive: true, force: true });
-      }
-    },
+    execute: ({ yaml }) => submitYaml(yaml),
   });
 
   const reportMissingEvidence = tool({
@@ -173,6 +192,8 @@ export async function extractMap(
     : [extract, modelInstructions];
   if (!savedTopology && method !== "direct") instructions.push(aevs);
   if (!savedTopology && method === "aevs_stride") instructions.push(stride);
+
+  if (structured) instructions.push("Supply the model as the structured submit_map arguments. Use empty lists for empty YAML mappings. The harness serializes the arguments as YAML.");
 
   const agent = new Agent({
     name: method,

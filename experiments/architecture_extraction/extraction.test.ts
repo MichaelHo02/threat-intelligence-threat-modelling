@@ -160,6 +160,32 @@ test("YAML conversion returns missing and unexpected flows to the agent", async 
   }
 });
 
+test("strict structured submission serializes named record lists to native YAML", async () => {
+  const root = await mkdtemp(join(tmpdir(), "architecture-test-"));
+  try {
+    const output = join(root, "threagile.yaml");
+    const structuredModel = {
+      ...fixture,
+      data_assets: [],
+      shared_runtimes: [],
+      trust_boundaries: [],
+      technical_assets: Object.entries(fixture.technical_assets).map(([name, value]) => ({
+        name,
+        value: { ...value, communication_links: Object.entries(value.communication_links)
+          .map(([name, value]) => ({ name, value })) },
+      })),
+    };
+    const model = scriptedModel(
+      () => call("submit_topology", { map }, "topology"),
+      () => call("submit_map", { model: structuredModel }, "structured"),
+    );
+    assert.deepEqual(await extractMap(new Runner({ tracingDisabled: true }), model, "direct",
+      ["A sends to B."], output, "structured", undefined, true), map);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("A text claim does not count as a submitted map", async () => {
   const root = await mkdtemp(join(tmpdir(), "architecture-test-"));
   try {
