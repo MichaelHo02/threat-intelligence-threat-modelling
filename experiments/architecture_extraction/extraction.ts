@@ -37,10 +37,13 @@ export async function extractMap(
   method: Method,
   spans: string[],
   outputPath: string,
+  label: string = method,
 ) {
   const checkedFlows = new Set<string>();
   const flowKey = ({ source, target, data }: z.infer<typeof flowSchema>) => JSON.stringify([source, target, data]);
   let submitted = false;
+  let submissions = 0;
+  const brief = (message: string) => message.replace(/\s+/g, " ").trim().slice(0, 350);
 
   const checkEvidence = tool({
     name: "check_evidence",
@@ -67,23 +70,37 @@ export async function extractMap(
     description: "Validate and write a native Threagile YAML model. Pass an empty string to inspect the official schema.",
     parameters: z.strictObject({ yaml: z.string() }),
     async execute({ yaml }) {
-      if (!yaml.trim()) return { accepted: false, schema: schemaForAgent() };
+      if (!yaml.trim()) {
+        console.log(`${label}: submit_map schema requested`);
+        return { accepted: false, schema: schemaForAgent() };
+      }
 
+      submissions += 1;
       const staging = await mkdtemp(join(dirname(outputPath), ".submission-"));
+      let stage = "YAML or schema";
       try {
         const map = readThreagile(yaml);
         if (method !== "direct") {
           const unchecked = map.data_flows.filter((flow) => !checkedFlows.has(flowKey(flow)));
-          if (unchecked.length) return { accepted: false, error: "Flows without checked quotes.", flows: unchecked };
+          if (unchecked.length) {
+            console.log(`${label}: submission ${submissions} rejected; ${unchecked.length} flows without checked quotes`);
+            return { accepted: false, error: "Flows without checked quotes.", flows: unchecked };
+          }
         }
+        stage = "file staging";
         const candidate = join(staging, "threagile.yaml");
         await writeFile(candidate, yaml, "utf8");
+        stage = "Threagile CLI";
         await analyzeThreagile(candidate, staging);
+        stage = "file publication";
         await rename(candidate, outputPath);
         submitted = true;
+        console.log(`${label}: submission ${submissions} accepted by Threagile`);
         return { accepted: true };
       } catch (error) {
-        return { accepted: false, error: error instanceof Error ? error.message : String(error) };
+        const message = error instanceof Error ? error.message : String(error);
+        console.log(`${label}: submission ${submissions} rejected at ${stage}: ${brief(message)}`);
+        return { accepted: false, error: message };
       } finally {
         await rm(staging, { recursive: true, force: true });
       }
@@ -105,7 +122,15 @@ export async function extractMap(
       : { isFinalOutput: false, isInterrupted: undefined },
   });
 
-  await runner.run(agent, JSON.stringify({ document: spans.map((text, index) => ({ index, text })) }));
-  if (!submitted) throw new Error("Agent finished without a successful submit_map call.");
+  agent.on("agent_tool_start", (_context, startedTool) => {
+    console.log(`${label}: SDK tool started: ${startedTool.name}`);
+  });
+  const result = await runner.run(agent, JSON.stringify({ document: spans.map((text, index) => ({ index, text })) }));
+  console.log(`${label}: SDK completed ${result.rawResponses.length} model responses, ${submissions} YAML submissions`);
+  if (!submitted) {
+    const finalMessage = typeof result.finalOutput === "string" ? brief(result.finalOutput) : "";
+    throw new Error(`Agent finished without a successful submit_map call (${submissions} YAML submissions).`
+      + (finalMessage ? ` Agent message: ${JSON.stringify(finalMessage)}` : ""));
+  }
   return readThreagile(await readFile(outputPath, "utf8"));
 }

@@ -172,7 +172,7 @@ async function main() {
         await mkdir(dirname(outputPath), { recursive: true });
         console.log(`${spec.id} ${method}: running agent`);
         try {
-          row.scores = score(await extractMap(runner, manifest.model, method, spans, outputPath), gold);
+          row.scores = score(await extractMap(runner, manifest.model, method, spans, outputPath, `${spec.id} ${method}`), gold);
           row.status = "ok";
           row.error = null;
         } catch (error) {
