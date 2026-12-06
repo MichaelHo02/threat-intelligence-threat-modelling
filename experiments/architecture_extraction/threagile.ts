@@ -54,7 +54,7 @@ source technical asset and set target to the receiver ID. Associate named
 payloads using data_assets_sent or data_assets_received. Leave both arrays
 empty if the transfer is explicit but its payload is unnamed. Use native
 trust_boundaries objects with technical_assets_inside for explicit regions.
-The author field is an object. Use an empty object if the author is unknown.
+The author field is an object with a name. Use name: "unknown" if the author is unknown.
 Use only supported values. Use unknown-technology and unknown-protocol where
 applicable. If a required security property cannot be established from the
 source and the schema has no unknown value, call report_missing_evidence

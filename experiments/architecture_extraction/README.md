@@ -1,8 +1,21 @@
 # Threagile architecture extraction with AEVS and STRIDE
 
-Compare Direct, AEVS-style evidence checking, and the same evidence workflow
-with STRIDE guidance. All three methods use OpenAI Agents SDK and first submit
-source-supported facts in `topology.json`. The scorer reads that file even
+Compare the revised AEVS adaptation with frozen Direct and earlier AEVS
+outputs from run `5ca4bc2f-aaf9-4d9b-be84-49b6e14b0d4f`. Only revised
+AEVS calls the model. The frozen bundle records the parent commit, model,
+input and gold hashes, and original predicted topologies. Preflight
+checks those hashes and re-scores the original topologies.
+
+The revised pipeline discovers typed anchors with source positions, extracts
+directed transfer candidates, restores their elements independently, and
+sends partially restored candidates to a separate verification call.
+A supplement call uses unused anchors and passes through the same verification.
+Unlike the general knowledge-graph task in the paper, verification and
+supplementation here are scoped to directed data flows. The audit sidecar
+`topology-evidence.json` records anchors, restoration and candidate decisions.
+
+The revised method uses OpenAI Agents SDK and writes source-supported facts in
+`topology.json` before attempting native YAML. The scorer reads that file even
 when the subsequent native `threagile.yaml` cannot be completed. Native
 submission is accepted after AJV validates it against the upstream Threagile
 schema and the official CLI generates a technical-assets report. Rejecting

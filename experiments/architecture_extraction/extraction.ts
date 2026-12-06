@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Agent, Runner, tool, type Model } from "@openai/agents";
 import { z } from "zod";
-import { flowSchema, referenceErrors, topologySchema } from "./schema.js";
+import { flowSchema, referenceErrors, topologySchema, type Architecture } from "./schema.js";
 import { analyzeThreagile, modelInstructions, readThreagile, schemaForAgent } from "./threagile.js";
 
 export const methods = ["direct", "aevs", "aevs_stride"] as const;
@@ -46,11 +46,12 @@ export async function extractMap(
   spans: string[],
   outputPath: string,
   label: string = method,
+  savedTopology?: Architecture,
 ) {
-  const checkedFlows = new Set<string>();
   const flowKey = ({ source, target, data }: z.infer<typeof flowSchema>) => JSON.stringify([source, target, data]);
+  const checkedFlows = new Set(savedTopology?.data_flows.map(flowKey));
   let submitted = false;
-  let topologySubmitted = false;
+  let topologySubmitted = savedTopology !== undefined;
   let missingEvidence: string | undefined;
   let submissions = 0;
   const brief = (message: string) => message.replace(/\s+/g, " ").trim().slice(0, 350);
@@ -152,9 +153,11 @@ export async function extractMap(
     },
   });
 
-  const instructions = [extract, modelInstructions];
-  if (method !== "direct") instructions.push(aevs);
-  if (method === "aevs_stride") instructions.push(stride);
+  const instructions = savedTopology
+    ? ["Render the supplied verified topology as native Threagile YAML. Preserve its scope and directed flows.", modelInstructions]
+    : [extract, modelInstructions];
+  if (!savedTopology && method !== "direct") instructions.push(aevs);
+  if (!savedTopology && method === "aevs_stride") instructions.push(stride);
 
   const agent = new Agent({
     name: method,
@@ -162,7 +165,7 @@ export async function extractMap(
     instructions: instructions.join("\n\n"),
     modelSettings: { temperature: 0, parallelToolCalls: false, toolChoice: "required" },
     resetToolChoice: false,
-    tools: method === "direct"
+    tools: savedTopology ? [submitMap, reportMissingEvidence] : method === "direct"
       ? [submitTopology, submitMap, reportMissingEvidence]
       : [checkEvidence, submitTopology, submitMap, reportMissingEvidence],
     toolUseBehavior: () => submitted || missingEvidence
@@ -173,7 +176,10 @@ export async function extractMap(
   agent.on("agent_tool_start", (_context, startedTool) => {
     console.log(`${label}: SDK tool started: ${startedTool.name}`);
   });
-  const result = await runner.run(agent, JSON.stringify({ document: spans.map((text, index) => ({ index, text })) }));
+  const result = await runner.run(agent, JSON.stringify({
+    document: spans.map((text, index) => ({ index, text })),
+    ...(savedTopology && { topology: savedTopology }),
+  }));
   console.log(`${label}: SDK completed ${result.rawResponses.length} model responses, ${submissions} YAML submissions`);
   if (missingEvidence) throw new MissingEvidenceError(missingEvidence);
   if (!submitted) {
