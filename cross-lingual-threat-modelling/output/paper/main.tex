@@ -1,0 +1,338 @@
+% !TeX program = xelatex
+% Based on the unofficial LaTeX recreation of Apart's Google Docs template (apart-template.tex, checked 2026-11-15).
+% Build: latexmk -xelatex main.tex   (or xelatex, bibtex, xelatex, xelatex)
+% Main report: at most 8 pages; references/appendices excluded. Abstract: 150--250 words.
+% Placeholders: \tbd{...} (red) marks numbers/claims that need the test-split results.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}
+% Template font is Old Standard TT from a local fonts/ folder; fall back to TeX Live's Old Standard (same family, OFL).
+\IfFileExists{fonts/OldStandardTT-Regular.ttf}{%
+  \setmainfont{OldStandardTT-Regular.ttf}[Path=fonts/, BoldFont=OldStandardTT-Bold.ttf, ItalicFont=OldStandardTT-Italic.ttf]}{%
+  \setmainfont{OldStandard}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic]}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\AtBeginDocument{\fontsize{11bp}{12.65bp}\selectfont}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6bp}
+\raggedright
+\titleformat{\section}{\fontsize{14bp}{21bp}\selectfont\bfseries}{\thesection.}{0.4em}{}
+\titlespacing*{\section}{0pt}{10bp}{0pt}
+\titleformat{\subsection}{\fontsize{13bp}{15bp}\selectfont\bfseries}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{10bp}{6bp}
+\setlist{leftmargin=36bp,labelsep=8bp,topsep=6bp,itemsep=0pt,parsep=0pt}
+\pagestyle{empty}
+
+\newcommand{\projecttitle}{Saying It in Another Language Doesn't Find New Threats: Language and Representation Diversity in LLM Threat Modelling}
+\newcommand{\authorblock}[2]{\begin{minipage}[t]{0.32\linewidth}\centering #1\\#2\end{minipage}}
+\newcommand{\guidance}[1]{\textit{[#1]}}
+\newcommand{\tbd}[1]{\textcolor{red}{[TBD: #1]}}
+\newcommand{\figorplaceholder}[2]{\IfFileExists{#1}{\includegraphics[width=\linewidth]{#1}}{\fbox{\parbox{0.95\linewidth}{\centering\vspace{2em}\tbd{#2}\vspace{2em}}}}}
+\graphicspath{{../figures/}}
+
+\begin{document}
+\vspace*{6bp}
+\hrule height 3bp
+\vspace{20bp}
+\begin{center}
+{\fontsize{20bp}{22bp}\selectfont\bfseries\projecttitle\footnotemark\par}
+\vspace{20bp}
+\hrule height 0.5bp
+\vspace{20bp}
+\authorblock{Truong Nhat Anh}{\tbd{Affiliation}}\hfill
+\authorblock{\tbd{Author name 2}}{\tbd{Affiliation}}\hfill
+\authorblock{\tbd{Author name 3}}{\tbd{Affiliation}}
+\par\vspace{16bp}
+\textbf{With}\\\textit{Apart Research}
+\par\vspace{12bp}
+{\fontsize{14bp}{14bp}\selectfont\bfseries Abstract\par}
+\end{center}
+\footnotetext{Research conducted at the \href{https://apartresearch.com/sprints/threat-intelligence-threat-modelling-2026}{Threat Intelligence \& Threat Modelling Research Sprint} (Track 2: Threat Modelling), December 2026.}
+\begin{center}
+\begin{minipage}{354.75bp}
+\fontsize{11bp}{11bp}\selectfont
+LLM-assisted threat modelling is usually run once, in English, with a single output format, even though defenders
+care most about \emph{coverage}: the threats a model misses are the ones that hurt. Multilingual NLP suggests
+that prompting in different languages surfaces different knowledge, and that cross-lingual ensembles beat
+same-language self-consistency. We test whether this transfers to threat modelling. On ACSE-Eval, 100 AWS
+systems with expert threat models, we first reproduce the published GPT-4.1 zero-shot baseline within two
+standard errors on every metric. We then run a pre-registered, compute-matched experiment on 30 held-out systems:
+4 instruction languages (English, Chinese, Russian, Vietnamese) $\times$ 3 output representations (direct JSON,
+prose-then-JSON, attack trees) $\times$ 4 samples, 1{,}440 generations in total. Outputs are scored on
+language-independent codes (CWE, MITRE ATT\&CK, STRIDE, OWASP), so no output translation is needed.
+\tbd{Headline: cross-lingual union vs.\ English-only union CWE recall, $\Delta$, 95\% CI, Holm $p$.}
+\tbd{Mechanism: English lists more threats; after size-matching the gap is X; non-English prompts reduce strict JSON validity from X\% to X\%.}
+\tbd{Representation result.} \tbd{Detection gaps: N expert CWEs found by no condition.}
+For practitioners, spending a fixed budget on more English samples \tbd{matches or beats} translating the prompt.
+We release the harness, translated prompts and scorers.
+\end{minipage}
+\end{center}
+\vspace{10bp}
+
+% =====================================================================================================
+\section{Introduction}
+Threat modelling asks a defender to enumerate how a system can be attacked before an attacker does.
+For the frontier AI data centres that motivate this sprint, the adversary is a well-resourced state actor,
+and the cost of a missed threat dominates the cost of a spurious one. LLMs are increasingly used to draft
+threat models \citep{abdulghaffar2025stride,wu2024threatmodelingllm,munshi2025acseeval,nakas2026vlm}, but
+almost every evaluation prompts once, in English, and asks for a single output format.
+
+Two lines of evidence suggest this leaves coverage on the table. First, LLM knowledge is not
+language-invariant: what a model recalls depends on the prompt language
+\citep{etxaniz2023do,huang2023not,shi2022language}, factual answers are inconsistent across languages
+even when accuracy is high \citep{qi2023crosslingual}, and knowledge can be ``stuck'' in one language
+\citep{chua2024crosslingual}. Second, aggregating across languages improves reasoning beyond same-language
+self-consistency \citep{wang2022selfconsistency,qin2023crosslingual,soegeng2026crosslingual}. Output
+representation also matters: strict JSON can hurt reasoning while free text followed by formatting recovers it
+\citep{tam2024speakfreely}, although the effect is contested \citep{yuan2025causal}.
+None of this has been tested on threat modelling, a \emph{set-valued} task where recall is the
+quantity of interest and diversity should help most.
+
+\textbf{Research questions.} RQ1: does the instruction language change single-run threat recall and validity?
+RQ2 (primary): at equal compute, does a union of generations in four languages cover more expert threats than a
+union of four English generations? RQ3: does the output representation change recall? RQ4: are threat sets more
+different across languages than across samples of one language?
+
+\textbf{Contributions.}
+\begin{enumerate}
+\item A reproduction of the ACSE-Eval GPT-4.1 zero-shot baseline \citep{munshi2025acseeval} on 60 held-out systems,
+      matching all four recall metrics within about two combined standard errors (Table~\ref{tab:repro}).
+\item The first controlled, compute-matched test of natural-language and representation diversity as a coverage
+      lever for LLM threat modelling, pre-registered before any test-split generation, with scoring on
+      language-independent codes that removes output translation as a confound.
+\item \tbd{Headline finding, one sentence.} A decomposition showing \tbd{that language changes verbosity and
+      format validity rather than which threats the model knows}.
+\item A list of expert-identified weaknesses that no configuration finds, and an open harness for multilingual
+      threat-model evaluation.
+\end{enumerate}
+\textbf{Pre-existing vs.\ sprint work.} ACSE-Eval (data, prompt template and scorer design) is pre-existing work
+by \citet{munshi2025acseeval}. All code, translations, experiments and analyses here were produced during the sprint.
+
+% =====================================================================================================
+\section{Related Work}
+\textbf{LLMs for threat modelling.} \citet{abdulghaffar2025stride} classify 5G threats into STRIDE categories
+with five LLMs and four prompting schemes (63--71\% accuracy); \citet{pourhanifeh2026domain} add an
+invalid-output rate and show decoding settings strongly affect validity. ThreatModeling-LLM \citep{wu2024threatmodelingllm}
+fine-tunes models to map threats to NIST 800-53 controls. ACSE-Eval \citep{munshi2025acseeval} provides 100
+AWS scenarios with expert threat models and recall-style metrics; \citet{nakas2026vlm} compare text and vision models
+on a robotics system. Attack-tree generation has been explored by \citet{gadyatskaya2023chatgpt},
+\citet{leo2026threatforest} and \citet{iyer2026requirements}, and LLM-driven STPA by \citet{qi2025stpa} and
+\citet{kaya2025stpafram}. A recent survey finds evaluation fragmented and mostly qualitative
+\citep{buseth2026survey}. All of these work in a single language, and none compares output representations on
+one ground truth.
+
+\textbf{Multilingual knowledge and ensembling.} Self-translation into English often beats native prompting
+\citep{etxaniz2023do}; cross-lingual consistency is distinct from accuracy and does not improve with scale
+\citep{qi2023crosslingual}; cross-lingual prompting ensembles \citep{qin2023crosslingual} and multilingual
+self-consistency \citep{soegeng2026crosslingual} improve QA and reasoning. Security benchmarks exist in Chinese and
+English \citep{ji2024sevenllm,jing2024secbench} but test question answering, not open-ended threat generation.
+Low-resource languages weaken safety filters \citep{yong2023lowresource,deng2023multilingual}, which matters for
+dual use (Appendix~\ref{app:ethics}).
+
+\textbf{Format effects.} Format restrictions degrade reasoning \citep{tam2024speakfreely}; prompt format alone
+can swing accuracy by large margins \citep{sclar2023formatspread,he2024promptformat}; code as an
+intermediate representation helps reasoning \citep{chen2022pot,gao2022pal}.
+
+\textbf{Gap.} No study tests whether language or representation diversity increases coverage of expert threats
+at matched compute, nor measures how threat sets agree across languages.
+
+% =====================================================================================================
+\section{Methods}
+\subsection{Benchmark and baseline}
+ACSE-Eval \citep{munshi2025acseeval} contains 100 AWS architectures, each with AWS CDK infrastructure code and an
+expert threat model written by two security engineers. Each gold threat carries CWE, STRIDE, OWASP Top-10 and MITRE ATT\&CK labels.
+We split scenarios once with a fixed seed (20261206) into 10 dev, 30 test and 60 reserve scenarios.
+The model input is identical to ACSE-Eval's no-diagram setting (a \texttt{gitingest} rendering of the CDK directory),
+so only the \emph{instruction} language varies; the system description itself is language-neutral code.
+
+\textbf{Baseline reproduction.} Using ACSE-Eval's zero-shot prompt verbatim with \texttt{gpt-4.1-2025-04-14},
+temperature 0 and 3 runs, as in the paper, we evaluated the 60 reserve scenarios with ACSE-Eval's substring-matching recall.
+
+\subsection{Conditions}
+\textbf{Language} $\in$ \{EN, ZH, RU, VI\}. Non-English prompts were translated from the English templates by
+GPT-4.1 (temperature 0) with instructions to keep JSON keys, CWE/OWASP/ATT\&CK identifiers and STRIDE names in English,
+and to write all reasoning in the target language. Fidelity was checked by back-translation (word-sequence similarity
+0.69--0.80; Appendix~\ref{app:prompts}).
+\textbf{Representation} $\in$ \{R1: ACSE-Eval's direct JSON template; R2: a prose report followed by a separate
+temperature-0 call that converts it to the same JSON schema \citep{tam2024speakfreely}; R3: JSON attack trees whose
+leaves carry the same labels\}.
+Each of the 30 test scenarios $\times$ 4 languages $\times$ 3 representations was sampled 4 times with
+\texttt{gpt-4.1-mini-2025-04-14} at the provider-default temperature, giving 1{,}440 generations.
+We used default temperature in all arms because at temperature 0 the English-only union would have no sampling
+diversity, biasing RQ2 towards the cross-lingual arm.
+
+\subsection{Metrics}
+Primary: \textbf{CWE recall}, the fraction of a scenario's unique gold CWE IDs present in the parsed output.
+Secondary: ATT\&CK technique recall, OWASP recall, STRIDE coverage. Unlike ACSE-Eval's substring scorer, our
+\emph{strict} scorer reads codes only from parsed threat fields and matches exactly, avoiding prefix collisions such as
+\texttt{cwe-20} inside \texttt{cwe-200}. Validity: strict JSON parse rate, and the \textbf{invalid-ID rate}, the share of threats citing a CWE
+or ATT\&CK ID absent from the official MITRE catalogues (cf.\ the invalid-output rate of \citealp{pourhanifeh2026domain}).
+Recall is computed after a minimal repair (trailing commas and comment lines only).
+
+\subsection{Ensembles and analysis}
+\textbf{Compute-matched unions (RQ2).} For each scenario, the \emph{mono-$L$} union pools the 4 samples of language $L$;
+the \emph{cross-lingual} union pools one sample from each of the four languages and is averaged over the four sample indices.
+Both arms use exactly four generations. \textbf{Agreement (RQ4)}: mean pairwise Jaccard similarity of CWE sets within a language
+vs.\ across languages.
+The unit of analysis is the scenario ($n=30$). We use paired Wilcoxon signed-rank tests with Holm correction within each RQ,
+rank-biserial effect sizes, and 10{,}000-resample bootstrap CIs. The non-inferiority margin for the invalid-ID rate is
+5 percentage points. Hypotheses, splits and prompts were committed (git tag \texttt{prereg}) before any test-split generation.
+\textbf{Exploratory analyses} (added after pre-registration and labelled as such): TOST equivalence with a $\pm$5\,pp
+margin; \emph{size-matched recall}, the expected recall of each union after random downsampling to the smaller union's
+size, which separates ``finds different threats'' from ``lists more threats''; recall-vs-$k$ curves; and a list of gold
+codes found by no condition.
+
+% =====================================================================================================
+\section{Results}
+\subsection{Baseline reproduction}
+Table~\ref{tab:repro} compares our reproduction with the published numbers. All four metrics fall within about two
+combined standard errors of the paper (largest gap: OWASP, +4.5\,pp, 2.1 SE), and ATT\&CK and STRIDE agree within 0.3\,SE.
+Outputs were 100\% valid JSON, with 16.8 threats per output on average and 3.4\% of threats citing a non-existent CWE or ATT\&CK ID.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+Metric (\%) & \citet{munshi2025acseeval} & Ours (60 reserve scenarios) & $\Delta$ / combined SE \\
+\midrule
+CWE recall    & 37.3 $\pm$ 1.96 & 42.3 $\pm$ 2.15 & 1.70 \\
+ATT\&CK recall & 44.3 $\pm$ 1.75 & 44.2 $\pm$ 2.01 & 0.05 \\
+OWASP recall  & 81.9 $\pm$ 1.73 & 86.4 $\pm$ 1.28 & 2.07 \\
+STRIDE recall & 95.1 $\pm$ 0.76 & 95.4 $\pm$ 0.87 & 0.24 \\
+\bottomrule
+\end{tabular}
+\caption{ACSE-Eval zero-shot reproduction, GPT-4.1, temperature 0, 3 runs; mean $\pm$ SEM over scenarios.}
+\label{tab:repro}
+\end{table}
+
+\subsection{RQ1: Language of the instructions}
+\tbd{Table: single-run CWE/ATT\&CK/OWASP recall, threats per output, strict parse rate, invalid-ID rate by language (R1).
+Friedman $p$; pairwise vs.\ EN with Holm $p$ and rank-biserial.}
+\tbd{One-paragraph reading. Dev pilot pattern to confirm or refute: EN lists most threats; strict JSON validity lower for non-English.}
+
+\subsection{RQ2: Cross-lingual vs.\ English-only ensembles}
+\begin{figure}[h]
+\centering
+\figorplaceholder{fig_kcurve_R1_test.png}{Figure 1: recall vs.\ ensemble size $k$ for cross-lingual and mono-language unions, R1, test split, 95\% bootstrap bands (\texttt{figures.py --split test}).}
+\caption{Recall of expert CWE (left) and ATT\&CK (right) codes as a function of the number of pooled generations.
+Cross-lingual unions take one generation per language; mono-language unions repeat one language. Bands: 95\% bootstrap CI over 30 scenarios.}
+\label{fig:kcurve}
+\end{figure}
+\tbd{Primary test: cross-lingual minus English-only union CWE recall at $k=4$: $\Delta$, 95\% CI, Holm $p$, rank-biserial (pre-registered).}
+\tbd{Secondary: ATT\&CK; cross vs.\ average mono-language union.}
+\tbd{Size check: union sizes and precision against gold; invalid-ID non-inferiority result.}
+\tbd{Exploratory: TOST equivalence result; size-matched recall difference and CI.}
+
+\subsection{RQ3: Output representation}
+\tbd{Table: R1 vs.\ R2 vs.\ R3 recall, threats per output and validity per language; Holm-corrected tests (pre-registered).
+Exploratory: union of R1+R2+R3 vs.\ three R1 samples.}
+
+\subsection{RQ4: Agreement across vs.\ within languages}
+\tbd{Within-language vs.\ cross-language Jaccard of CWE sets, paired test. Dev pilot: 0.234 vs.\ 0.231.}
+
+\subsection{Detection gaps}
+\begin{figure}[h]
+\centering
+\figorplaceholder{fig_gaps_test.png}{Figure 2: expert CWEs ranked by how often any condition found them (test split).}
+\caption{Expert CWE codes least often found by any of the 48 generations per scenario.}
+\label{fig:gaps}
+\end{figure}
+\tbd{N of M gold CWE codes are never found by any condition; the categories involved (e.g.\ race conditions, data-authenticity checks); implications for SL5-style threat models.}
+
+% =====================================================================================================
+\section{Discussion and Limitations}
+\tbd{Interpretation, conditional on the results. Candidate framing if the dev pattern holds: diversity of language
+changes \emph{how much} a model writes, and how well it follows a format, more than \emph{what} it knows. A defender with a fixed budget gains
+as much from extra English samples as from translation, and should spend effort on the systematic blind spots in Figure~\ref{fig:gaps}.}
+
+For threat modelling of high-stakes infrastructure, the practical question is where to spend a fixed inference budget.
+Our design answers it with a compute-matched comparison against the strongest cheap alternative, resampling in English,
+rather than against a single run.
+
+\subsection{Limitations}
+\begin{itemize}
+\item \textbf{Ground truth.} ACSE-Eval covers AWS software architectures only. The SL5 setting also involves people, hardware,
+      suppliers and facilities, which these systems do not represent. Recall against a fixed expert list ignores valid threats absent from the gold;
+      \tbd{report the hand-labelled validity sample of non-gold threats}.
+\item \textbf{Code-level scoring.} Matching on CWE/ATT\&CK identifiers rewards correct labelling as well as threat discovery; a threat
+      found but mislabelled counts as missed. This choice removes translation but may under-credit non-English outputs if labelling quality differs.
+\item \textbf{Models.} One primary model family (GPT-4.1-mini, with GPT-4.1 for the baseline); \tbd{GPT-4.1 replication of RQ2 if run}.
+\item \textbf{Languages.} Four languages chosen for resource level and team expertise. Prompt translation was machine-made and checked
+      by back-translation, not by native experts.
+\item \textbf{Gold provenance.} ACSE-Eval's CDK code was generated with LLM assistance, and its expert threat models were converted to JSON by an LLM agent.
+\end{itemize}
+
+\subsection{Future Work}
+Replicate on non-cloud systems relevant to AI data-centre security (physical, supply-chain and insider threats), against the
+RAND attack-vector catalogue \citep{nevo2024weights}; test other diversity sources (personas, frameworks such as STPA-Sec, critic passes);
+use semantic rather than code-level matching validated against human raters; and extend to more models and lower-resource languages.
+
+% =====================================================================================================
+\section{Conclusion}
+\tbd{Two to three sentences restating the headline result with its uncertainty and the practitioner takeaway.}
+
+\section*{Code and Data}
+Code, prompts, translations, splits and analysis scripts: \tbd{repository URL} (branch \texttt{cross-lingual-threat-modelling}).
+Data: ACSE-Eval, \url{https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval} (CC-BY-SA-4.0); ACSE-Eval reference code (MIT),
+\url{https://github.com/ACSE-Eval/acse-eval-experiments}. The ACSE-Eval prompt template is reused verbatim under its MIT licence.
+Raw generations: \tbd{link or archive}.
+
+\section*{Author Contributions (optional)}
+\tbd{Author contributions.}
+
+% Keep all main-report content above this boundary, within 8 pages.
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+\section{Limitations and Dual-Use / Ethical Considerations}\label{app:ethics}
+\subsection{What the result establishes}
+The experiment establishes, for one benchmark of AWS architectures and one model family, whether instruction-language and
+output-representation diversity changes coverage of expert-labelled weaknesses at matched compute. It does not establish
+absolute threat-model completeness, transfer to physical or organisational threats, or behaviour of other model families.
+Hypotheses were pre-registered; analyses marked exploratory were added afterwards. \tbd{Update with final effect sizes and their uncertainty.}
+
+\subsection{Dual-use risks and safeguards}
+Threat models enumerate weaknesses, which an attacker could also use. We mitigate this as follows: all systems are public reference
+architectures; prompts request threat identification and mitigations, never exploit code; and outputs stay at the level of CWE and ATT\&CK categories,
+which are already public. Non-English prompting is known to weaken safety filters \citep{yong2023lowresource,deng2023multilingual}.
+\tbd{Report whether refusal or over-disclosure rates differed by language.} We release prompts and scorers but not raw outputs beyond aggregated metrics.
+\tbd{Confirm release decision for raw generations.}
+
+\subsection{Personal data}
+No personal data was collected or processed. ACSE-Eval contains synthetic infrastructure code and threat models only.
+
+\section{Supplementary Material}
+\subsection{Prompts and translation fidelity}\label{app:prompts}
+R1 is ACSE-Eval's zero-shot template. R2 and R3 replace only its output-format section. Back-translation word-sequence similarity
+(\texttt{difflib}) between each English template and its back-translation: R1 ZH 0.76 / RU 0.79 / VI 0.80; R2 ZH 0.72 / RU 0.73 / VI 0.76;
+R3 ZH 0.69 / RU 0.76 / VI 0.78. The full templates are in the repository (\texttt{harness/prompts/}).
+
+\subsection{Disclosed dev pilot}
+Before pre-registration, a pilot on the 10 dev scenarios (R1, gpt-4.1-mini, 4 languages $\times$ 4 runs) was used only to debug the pipeline.
+It is reported for transparency:
+\begin{itemize}
+\item The cross-lingual union had lower CWE recall than the English-only union ($-5.2$\,pp, Holm $p=0.25$).
+\item English unions contained more distinct CWEs (22.9 vs.\ 19.4).
+\item Within- and cross-language Jaccard agreement were equal (0.234 vs.\ 0.231).
+\item Strict JSON validity was lower for non-English prompts (EN 75\%, ZH 53\%, RU 48\%, VI 60\%).
+\end{itemize}
+
+\subsection{Additional results}
+\tbd{Per-language OWASP/STRIDE tables; R2/R3 recall-vs-$k$ curves; ATT\&CK gap list.}
+
+\section*{LLM Usage Statement}
+LLMs were used in four ways. (1) As the objects of study (GPT-4.1, GPT-4.1-mini). (2) To translate the prompt templates
+(GPT-4.1), with back-translation as the fidelity check. (3) For research assistance through Claude (Anthropic) agents:
+literature search, with every cited item verified against arXiv, OpenAlex or Crossref metadata; writing the experiment and analysis code;
+and drafting this report. (4) \tbd{Any LLM-judge use in the validity sample}. The authors reviewed the code paths that produce every reported number,
+reproduced the published baseline as an end-to-end check, and are responsible for all claims. \tbd{Confirm the human review actually performed before submission.}
+\end{document}

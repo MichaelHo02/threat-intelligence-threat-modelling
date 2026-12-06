@@ -1,3 +1,11 @@
 data/
 results/
 __pycache__/
+output/paper/*.aux
+output/paper/*.log
+output/paper/*.bbl
+output/paper/*.blg
+output/paper/*.fls
+output/paper/*.fdb_latexmk
+output/paper/*.xdv
+output/paper/*.out
