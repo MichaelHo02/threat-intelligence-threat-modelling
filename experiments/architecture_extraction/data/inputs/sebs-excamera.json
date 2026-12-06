@@ -1,0 +1,9 @@
+{
+  "document_id": "sebs-excamera",
+  "spans": [
+    {
+      "id": "S5.SS0.SSS0.Px4.p1.1",
+      "text": "ExCamera ( Fouladi et al., 2017 ) uses interdependent video-processing tasks to encode videos in parallel. A video with M total frames is processed in chunks of N frames by M N = T parallel functions. First, each frame is encoded, yielding one key frame and N − 1 interframes. Decode decodes all N frames again, calculating the final state. The final state from the first frame of the chunk is used for reencoding the other frames, resulting in one final state and N − 2 interframes. We derive our implementation from the original description of ExCamera ( Fouladi et al., 2017 ) and the available implementation ( Fouladi et al., 2019 ) . We use M = 30 total frames and a chunk size of N = 6 , resulting in five parallel functions."
+    }
+  ]
+}

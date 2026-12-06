@@ -1,0 +1,313 @@
+{
+  "document_id": "owasp-college-library",
+  "spans": [
+    {
+      "id": "owasp-college-library:l093",
+      "text": "This version frames the work as aimed at helping those not involved with the application's development gain an understanding of the application and how it interacts with external entities. This goal is achieved by information gathering and documentation. The information gathering process is carried out using a clearly defined structure, which ensures the correct information is collected."
+    },
+    {
+      "id": "owasp-college-library:l097",
+      "text": "Waterfall-style or consultant-delivered threat model documents typically includes the the following:"
+    },
+    {
+      "id": "owasp-college-library:l099",
+      "text": "Application Name: The name of the application examined."
+    },
+    {
+      "id": "owasp-college-library:l100",
+      "text": "Application Version: The version of the application examined."
+    },
+    {
+      "id": "owasp-college-library:l101",
+      "text": "Description: A high level description of the application."
+    },
+    {
+      "id": "owasp-college-library:l102",
+      "text": "Document Owner: The owner of the threat modeling document."
+    },
+    {
+      "id": "owasp-college-library:l103",
+      "text": "Participants: The participants involved in the threat modeling process for this application."
+    },
+    {
+      "id": "owasp-college-library:l104",
+      "text": "Reviewer: The reviewer(s) of the threat model."
+    },
+    {
+      "id": "owasp-college-library:l112",
+      "text": "The college library website is the first implementation of a website to provide librarians and library patrons (students and college staff) with online services. As this is the first implementation of the website, the functionality will be limited. There will be three users of the application:"
+    },
+    {
+      "id": "owasp-college-library:l114",
+      "text": "Students"
+    },
+    {
+      "id": "owasp-college-library:l115",
+      "text": "Staff"
+    },
+    {
+      "id": "owasp-college-library:l116",
+      "text": "Librarians"
+    },
+    {
+      "id": "owasp-college-library:l118",
+      "text": "Staff and students will be able to log in and search for books, and staff members can request books. Librarians will be able to log in, add books, add users, and search for books."
+    },
+    {
+      "id": "owasp-college-library:l128",
+      "text": "External dependencies are items external to the code of the application that may pose a threat to the application. These items are typically still within the control of the organization, but possibly not within the control of the development team. The first area to consider when investigating external dependencies is the production environment and requirements."
+    },
+    {
+      "id": "owasp-college-library:l130",
+      "text": "It is useful to understand how the application is or is not intended to be run. For example, if the application is expected to be run on a server that has been hardened to the organization's hardening standard and it is expected to sit behind a firewall, then this information should be documented in the external dependencies section."
+    },
+    {
+      "id": "owasp-college-library:l132",
+      "text": "External dependencies should be documented as follows:"
+    },
+    {
+      "id": "owasp-college-library:l134",
+      "text": "ID: A unique ID assigned to the external dependency."
+    },
+    {
+      "id": "owasp-college-library:l135",
+      "text": "Description: A textual description of the external dependency."
+    },
+    {
+      "id": "owasp-college-library:l143",
+      "text": "The college library website will run on a Linux server running Apache. This server will be hardened per the college's server hardening standard. This includes the installation of the latest operating system and application security patches."
+    },
+    {
+      "id": "owasp-college-library:l144",
+      "text": "The database server will be MySQL and it will run on a Linux server. This server will be hardened per the college's server hardening standard. This will include the installation of the latest operating system and application security patches."
+    },
+    {
+      "id": "owasp-college-library:l145",
+      "text": "The connection between the web server and the database server will be over a private network."
+    },
+    {
+      "id": "owasp-college-library:l146",
+      "text": "The web server is behind a firewall and the only communication available is TLS."
+    },
+    {
+      "id": "owasp-college-library:l150",
+      "text": "Entry points define the interfaces through which potential attackers can interact with the application or supply it with data. In order for a potential attacker to attack an application, entry points must exist. Entry points in an application can be layered. For example, each web page in a web application may contain multiple entry points."
+    },
+    {
+      "id": "owasp-college-library:l152",
+      "text": "Entry points show where data enters the system (i.e. input fields, methods) and exit points are where it leaves the system (i.e. dynamic output, methods), respectively. Entry and exit points define a trust boundary (see Trust Levels)."
+    },
+    {
+      "id": "owasp-college-library:l154",
+      "text": "Entry points should be documented as follows:"
+    },
+    {
+      "id": "owasp-college-library:l156",
+      "text": "ID: A unique ID assigned to the entry point. This will be used to cross-reference the entry point with any threats or"
+    },
+    {
+      "id": "owasp-college-library:l157",
+      "text": "vulnerabilities that are identified. In the case of layered entry points, a major.minor notation should be used."
+    },
+    {
+      "id": "owasp-college-library:l158",
+      "text": "Name: A descriptive name identifying the entry point and its purpose."
+    },
+    {
+      "id": "owasp-college-library:l159",
+      "text": "Description: A textual description detailing the interaction or processing that occurs at the entry point."
+    },
+    {
+      "id": "owasp-college-library:l160",
+      "text": "Trust Levels: The level of access required at the entry point. These will be cross-referenced with the trust levels defined later in the document."
+    },
+    {
+      "id": "owasp-college-library:l168",
+      "text": "The college library website will be only be accessible via TLS. All pages within the college library website are layered on this entry point."
+    },
+    {
+      "id": "owasp-college-library:l169",
+      "text": "The splash page for the college library website is the entry point for all users."
+    },
+    {
+      "id": "owasp-college-library:l170",
+      "text": "Students, faculty members and librarians must log in to the college library website before they can carry out any of the use cases."
+    },
+    {
+      "id": "owasp-college-library:l171",
+      "text": "The login function accepts user supplied credentials and compares them with those in the database."
+    },
+    {
+      "id": "owasp-college-library:l172",
+      "text": "The page used to enter a search query."
+    },
+    {
+      "id": "owasp-college-library:l176",
+      "text": "Exit points might prove useful when attacking the client: for example, cross-site-scripting vulnerabilities and information disclosure vulnerabilities both require an exit point for the attack to complete."
+    },
+    {
+      "id": "owasp-college-library:l178",
+      "text": "In the case of exit points from components handling confidential data (e.g. data access components), exit points lacking security controls to protect confidentiality and integrity can lead to disclosure of such confidential information to an unauthorized user."
+    },
+    {
+      "id": "owasp-college-library:l180",
+      "text": "In many cases threats enabled by exit points are related to the threats of the corresponding entry point. In the login example, error messages returned to the user via the exit point (the log in page) might allow for entry point attacks, such as account harvesting (e.g. username not found), or SQL injection (e.g. SQL exception errors)."
+    },
+    {
+      "id": "owasp-college-library:l184",
+      "text": "Many have something that one or more attackers are interested in; these items or areas of interest are often labelled \"assets.\"   Assets can be both physical assets and abstract assets. For example, an asset of an application might be a list of clients and their personal information; this is a physical asset. An abstract asset might be the reputation of an organization. It is unclear how talking about the reputation of the organization aids in threat modeling."
+    },
+    {
+      "id": "owasp-college-library:l186",
+      "text": "Assets are documented in this sample threat model as follows:"
+    },
+    {
+      "id": "owasp-college-library:l188",
+      "text": "ID: A unique ID is assigned to identify each asset. This will be used to cross-reference the asset with any threats or vulnerabilities that are identified."
+    },
+    {
+      "id": "owasp-college-library:l189",
+      "text": "Name: A descriptive name that clearly identifies the asset."
+    },
+    {
+      "id": "owasp-college-library:l190",
+      "text": "Description: A textual description of what the asset is and why it needs to be protected."
+    },
+    {
+      "id": "owasp-college-library:l191",
+      "text": "Trust Levels: The level of access required to access the entry point is documented here. These will be cross-referenced with the trust levels defined in the next step."
+    },
+    {
+      "id": "owasp-college-library:l199",
+      "text": "Assets relating to students, faculty members, and librarians."
+    },
+    {
+      "id": "owasp-college-library:l200",
+      "text": "The login credentials that a student or a faculty member will use to log into the College Library website."
+    },
+    {
+      "id": "owasp-college-library:l201",
+      "text": "The login credentials that a Librarian will use to log into the College Library website."
+    },
+    {
+      "id": "owasp-college-library:l202",
+      "text": "The College Library website will store personal information relating to the students, faculty members, and librarians."
+    },
+    {
+      "id": "owasp-college-library:l203",
+      "text": "Assets relating to the underlying system."
+    },
+    {
+      "id": "owasp-college-library:l204",
+      "text": "The College Library website should be available 24 hours a day and can be accessed by all students, college faculty members, and librarians."
+    },
+    {
+      "id": "owasp-college-library:l205",
+      "text": "This is the ability to execute source code on the web server as a web server user."
+    },
+    {
+      "id": "owasp-college-library:l206",
+      "text": "This is the ability to execute SQL select queries on the database, and thus retrieve any information stored within the College Library database."
+    },
+    {
+      "id": "owasp-college-library:l207",
+      "text": "This is the ability to execute SQL. Select, insert, and update queries on the database and thus have read and write access to any information stored within the College Library database."
+    },
+    {
+      "id": "owasp-college-library:l208",
+      "text": "Assets relating to the College Library website."
+    },
+    {
+      "id": "owasp-college-library:l209",
+      "text": "This is the login session of a user to the College Library website. This user could be a student, a member of the college faculty, or a Librarian."
+    },
+    {
+      "id": "owasp-college-library:l210",
+      "text": "Access to the database server allows you to administer the database, giving you full access to the database users and all data contained within the database."
+    },
+    {
+      "id": "owasp-college-library:l211",
+      "text": "The ability to create users would allow an individual to create new users on the system. These could be student users, faculty member users, and librarian users."
+    },
+    {
+      "id": "owasp-college-library:l212",
+      "text": "The audit data shows all audit-able events that occurred within the College Library application by students, staff, and librarians."
+    },
+    {
+      "id": "owasp-college-library:l216",
+      "text": "Trust levels represent the access rights that the application will grant to external entities. The trust levels are cross-referenced with the entry points and assets. This allows us to define the access rights or privileges required at each entry point, and those required to interact with each asset."
+    },
+    {
+      "id": "owasp-college-library:l218",
+      "text": "Trust levels are documented in the threat model as follows:"
+    },
+    {
+      "id": "owasp-college-library:l220",
+      "text": "ID: A unique number is assigned to each trust level. This is used to cross-reference the trust level with the entry points and"
+    },
+    {
+      "id": "owasp-college-library:l221",
+      "text": "assets."
+    },
+    {
+      "id": "owasp-college-library:l222",
+      "text": "Name: A descriptive name that allows you to identify the external entities that have been granted this trust level."
+    },
+    {
+      "id": "owasp-college-library:l223",
+      "text": "Description: A textual description of the trust level detailing the external entity who has been granted the trust level."
+    },
+    {
+      "id": "owasp-college-library:l231",
+      "text": "A user who has connected to the college library website but has not provided valid credentials."
+    },
+    {
+      "id": "owasp-college-library:l232",
+      "text": "A user who has connected to the college library website and has logged in using valid login credentials."
+    },
+    {
+      "id": "owasp-college-library:l233",
+      "text": "A user who has connected to the college library website and is attempting to log in using invalid login credentials."
+    },
+    {
+      "id": "owasp-college-library:l234",
+      "text": "The librarian can create users on the library website and view their personal information."
+    },
+    {
+      "id": "owasp-college-library:l235",
+      "text": "The database server administrator has read and write access to the database that is used by the college library website."
+    },
+    {
+      "id": "owasp-college-library:l236",
+      "text": "The Website administrator can configure the college library website."
+    },
+    {
+      "id": "owasp-college-library:l237",
+      "text": "This is the process/user that the web server executes code as and authenticates itself against the database server as."
+    },
+    {
+      "id": "owasp-college-library:l238",
+      "text": "The database user account used to access the database for read access."
+    },
+    {
+      "id": "owasp-college-library:l239",
+      "text": "The database user account used to access the database for read and write access."
+    },
+    {
+      "id": "owasp-college-library:l243",
+      "text": "All of the information collected allows us to accurately model the application through the use of Data Flow Diagrams (DFDs). The DFDs will allow us to gain a better understanding of the application by providing a visual representation of how the application processes data."
+    },
+    {
+      "id": "owasp-college-library:l245",
+      "text": "Data flows show how data flows logically through the application, end to end. They allow the identification of affected components through critical points (e.g. data entering or leaving the system, storage of data) and the flow of control through these components."
+    },
+    {
+      "id": "owasp-college-library:l247",
+      "text": "The focus of the DFDs is on how data moves through the application and what happens to the data as it moves. DFDs are hierarchical in structure, so they can be used to decompose the application into subsystems and lower-level subsystems. The high-level DFD will allow us to clarify the scope of the application being modeled. The lower level iterations will allow us to focus on the specific processes involved when processing specific data."
+    },
+    {
+      "id": "owasp-college-library:l249",
+      "text": "There are a number of symbols that are used in DFDs for threat modeling. These are described below:"
+    }
+  ]
+}

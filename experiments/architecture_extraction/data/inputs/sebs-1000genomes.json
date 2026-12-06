@@ -1,0 +1,9 @@
+{
+  "document_id": "sebs-1000genomes",
+  "spans": [
+    {
+      "id": "S5.SS0.SSS0.Px6.p1.1",
+      "text": "This is a scientific workflow that identifies mutational overlaps using data from the 1000 Genomes project ( 100, 2025 ) . It consists of five tasks and three phases: First, N individuals functions parse the data for their chunk of the input file of size M and then upload their results to the cloud storage. While individuals_merge merges the results to one, sifting computes the Sorting Intolerant from Tolerant (SIFT) scores. In the last phase, mutation_overlap measures the overlap in Single Nucleotide Polymorphisms (SNP) variants and frequency measures the frequency of mutation overlapping, both by population P . The benchmark has the number of lines as input M , number of parallel individuals functions N , and number of populations P as input variables. We use M = 1250 lines, N = 5 parallel individuals function, and P = 6 populations."
+    }
+  ]
+}
