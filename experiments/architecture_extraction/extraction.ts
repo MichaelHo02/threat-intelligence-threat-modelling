@@ -50,6 +50,7 @@ export async function extractMap(
   savedTopology?: Architecture,
   structured = false,
   decomposition?: unknown,
+  temperature = 0,
 ) {
   const flowKey = ({ source, target, data }: z.infer<typeof flowSchema>) => JSON.stringify([source, target, data]);
   const checkedFlows = new Set(savedTopology?.data_flows.map(flowKey));
@@ -202,7 +203,7 @@ export async function extractMap(
     name: method,
     model,
     instructions: instructions.join("\n\n"),
-    modelSettings: { temperature: 0, parallelToolCalls: false, toolChoice: "required" },
+    modelSettings: { temperature, parallelToolCalls: false, toolChoice: "required" },
     resetToolChoice: false,
     tools: savedTopology ? [submitMap, reportMissingEvidence] : method === "direct"
       ? [submitTopology, submitMap, reportMissingEvidence]

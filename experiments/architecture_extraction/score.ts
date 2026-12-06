@@ -29,7 +29,7 @@ export function mean(values: number[]): number | null {
   return values.length ? values.reduce((total, value) => total + value, 0) / values.length : null;
 }
 
-function normalize(value: string): string {
+export function normalize(value: string): string {
   return (caseFold(value.normalize("NFKC")).match(/[\p{L}\p{N}]+/gu) ?? []).join(" ");
 }
 

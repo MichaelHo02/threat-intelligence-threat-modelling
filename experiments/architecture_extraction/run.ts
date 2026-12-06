@@ -1,4 +1,3 @@
-import { decomposeArchitecture } from "./decompose.js";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -8,33 +7,26 @@ import pLimit from "p-limit";
 import { parse } from "yaml";
 import { extractMap, MissingEvidenceError, topologyFilename } from "./extraction.js";
 import { checkThreagile, readThreagile } from "./threagile.js";
-import { topologySchema } from "./schema.js";
 import { mean, score, summarize, type Gold, type Scores } from "./score.js";
+import { vote } from "./thinktwice.js";
 
 type Case = {
   id: string;
-  cohort: string;
   input: string;
   input_sha256: string;
   gold: string;
   gold_sha256: string;
   exclude_from_scoring?: Partial<Record<keyof Scores, string>>;
 };
-type Manifest = { model: string; cases: Case[] };
-const methods = ["direct_structured", "decomposed"] as const;
-const variantModel = "gpt-4.1-2025-04-14";
-type Method = (typeof methods)[number];
-type Row = {
-  case: string;
-  method: Method;
-  cohort: string;
-  status: "ok" | "failed" | "missing_evidence" | "missing";
-  error: string | null;
-  trace_id: string | null;
-  scores: Scores | null;
-  yaml_scores: Scores | null;
+type Manifest = { cases: Case[] };
+type Receipt = { identity: string; status: "ok" | "failed" | "missing_evidence"; error: string | null; trace_id: string | null };
+type Frozen = {
+  run: string; commit: string; model: string;
+  cases: Record<string, { status: string; input_sha256: string; gold_sha256: string; yaml: string }>;
 };
-
+const variantModel = "gpt-4.1-2025-04-14";
+const temperature = 0.7;
+const samples = 3;
 const root = import.meta.dirname;
 const digest = (data: string | Buffer) => createHash("sha256").update(data).digest("hex");
 
@@ -63,42 +55,6 @@ function progress(phase: string, step: number, of: number, metrics?: Record<stri
   console.log("::orx:: " + JSON.stringify({ phase, step, of, m: metrics }));
 }
 
-function report(selected: Row[]) {
-  const methodReports = Object.fromEntries(methods.map((method) => {
-    const attempts = selected.filter((row) => row.method === method);
-    const valid = attempts.filter((row) => row.scores !== null);
-    return [method, {
-      expected: attempts.length,
-      runnable: attempts.filter(({ status }) => status === "ok").length,
-      topology_scored: valid.length,
-      failed: attempts.filter((row) => row.status === "failed").length,
-      missing_evidence: attempts.filter((row) => row.status === "missing_evidence").length,
-      missing: attempts.filter((row) => row.status === "missing").length,
-      metrics: summarize(valid.map((row) => row.scores!)),
-      yaml_metrics: summarize(attempts.flatMap(({ yaml_scores }) => yaml_scores ? [yaml_scores] : [])),
-    }];
-  }));
-
-  function compare(key: "scores" | "yaml_scores") {
-    const direct = new Map(selected.filter(({ method }) => method === "direct_structured")
-      .map((row) => [row.case, row[key]?.data_flows?.f1]));
-    const changes = selected.flatMap((row) => {
-      const baseline = direct.get(row.case);
-      const variant = row[key]?.data_flows?.f1;
-      return row.method === "decomposed" && baseline != null && variant != null
-        ? [variant - baseline] : [];
-    });
-    return { f1_change: mean(changes), paired_cases: changes.length };
-  }
-
-  return {
-    methods: methodReports,
-    topology_complete: selected.every((row) => row.scores !== null),
-    paired_data_flow_f1_change: compare("scores"),
-    paired_yaml_data_flow_f1_change: compare("yaml_scores"),
-  };
-}
-
 async function main() {
   const { values: options } = parseArgs({ options: {
     inputs: { type: "string", default: process.env.ARCHITECTURE_INPUT_DIR || join(root, "data", "inputs") },
@@ -118,16 +74,10 @@ async function main() {
   if (manifest.cases.length !== 20 || new Set(manifest.cases.map(({ id }) => id)).size !== 20) {
     throw new Error("Expected the frozen set of 20 unique cases.");
   }
-  type Frozen = {
-    run: string; commit: string; model: string;
-    cases: Record<string, Pick<Row, "status" | "error" | "trace_id"> & {
-      input_sha256: string; gold_sha256: string; topology: unknown; yaml: string;
-    }>;
-  };
-  const baseline: Frozen = JSON.parse(await readFile(join(root, "data", "frozen-decomposition-control.json"), "utf8"));
+  const baseline = JSON.parse(await readFile(join(root, "data", "frozen-structured-four.json"), "utf8")) as Frozen;
   const selected = manifest.cases.filter(({ id }) => Object.hasOwn(baseline.cases, id));
   if (selected.length !== 4 || Object.keys(baseline.cases).length !== 4 || baseline.model !== variantModel) {
-    throw new Error("Expected four frozen Structured Outputs controls on the current model.");
+    throw new Error("Expected four frozen Direct Structured controls on the specified model.");
   }
   const cases = await Promise.all(selected.map(async (spec) => {
     const [gold, packet] = await Promise.all([
@@ -144,105 +94,128 @@ async function main() {
       if (!reason.trim()) throw new Error(`Missing exclusion reason: ${spec.id}/${dimension}`);
       scorableGold[dimension as keyof Scores] = null;
     }
-    const { input_sha256, gold_sha256, topology, yaml, ...receipt } = baseline.cases[spec.id];
+    const { input_sha256, gold_sha256, yaml, ...receipt } = baseline.cases[spec.id];
     if (input_sha256 !== spec.input_sha256 || gold_sha256 !== spec.gold_sha256) {
       throw new Error(`Frozen Structured Outputs input or gold differs: ${spec.id}`);
     }
-    const frozen: Row = { ...receipt, case: spec.id, cohort: spec.cohort, method: "direct_structured",
-      scores: score(topologySchema.parse(topology), scorableGold),
-      yaml_scores: score(readThreagile(yaml), scorableGold) };
-    return { spec, gold: scorableGold, frozen, spans: packet.spans.map(({ text }) => text) };
+    if (!scorableGold.data_flows?.length) throw new Error(`Missing positive flow gold: ${spec.id}`);
+    if (receipt.status !== "ok") throw new Error(`Frozen control did not produce a runnable YAML: ${spec.id}`);
+    return {
+      spec, gold: scorableGold, frozen: readThreagile(yaml),
+      spans: packet.spans.map(({ text }) => text),
+    };
   }));
-  console.log(`Verified ${cases.length} input/gold pairs; reusing Structured Outputs from ${baseline.run}.`);
-  console.log(`Structured Decomposition on ${variantModel}: ${cases.map(({ spec }) => spec.id).join(", ")}`);
+  console.log(`ThinkTwice on ${variantModel}: ${cases.map(({ spec }) => spec.id).join(", ")}`);
+  console.log(`Frozen Direct Structured: ${baseline.run} at ${baseline.commit}. ${samples} samples per case, temperature=${temperature}.`);
   progress("preflight", 1, 1);
   if (options.preflight) return;
 
   if (!options["score-only"]) await checkThreagile();
   const configSha = digest(Buffer.concat(await Promise.all(
-    ["decompose.ts", "extraction.ts", "structured-threagile.ts", "threagile.ts", "schema.ts", "run.ts", "score.ts", "vendor/threagile/schema.json", "package-lock.json"].map((file) => readFile(join(root, file))),
+    ["thinktwice.ts", "extraction.ts", "structured-threagile.ts", "threagile.ts", "schema.ts", "run.ts", "score.ts",
+      "vendor/threagile/schema.json", "package-lock.json"].map((file) => readFile(join(root, file))),
   )));
   const runner = options["score-only"] ? null : new Runner({
     modelProvider: new OpenAIProvider({ useResponses: false }),
     traceIncludeSensitiveData: false,
   });
   const limit = pLimit(concurrency);
-  const total = cases.length;
+  const total = cases.length * samples;
   let completed = 0;
-  console.log(`Concurrent case-method attempts: ${concurrency}`);
   progress("extract", 0, total);
-  const newRows = await Promise.all(cases.map(({ spec, gold, spans }) =>
-    limit(async (): Promise<Row> => {
-      const method = "decomposed";
-      const topologyPath = join(output, "predictions", spec.id, method, topologyFilename);
-      const receiptPath = join(output, "status", spec.id, `${method}.json`);
-      const identity = digest(JSON.stringify([configSha, variantModel, spec.input_sha256, method]));
-      const receipt = await readJson(receiptPath) as {
-        identity: string; status: Row["status"]; error: string | null; trace_id: string | null;
-      } | null;
-      const row: Row = {
-        case: spec.id, method, cohort: spec.cohort, status: "missing",
-        scores: null, yaml_scores: null, error: null, trace_id: receipt?.identity === identity ? receipt.trace_id : null,
-      };
-      if (receipt?.identity === identity) {
-        row.status = receipt.status;
-        row.error = receipt.error;
-      }
-      if (runner && row.status !== "ok") {
-        await mkdir(dirname(topologyPath), { recursive: true });
-        await rm(topologyPath, { force: true });
-        const label = `${spec.id} ${method}`;
+  const pools = await Promise.all(cases.map(async ({ spec, spans }) => Promise.all(
+    Array.from({ length: samples }, (_, slot) => limit(async () => {
+      const sample = slot + 1;
+      const directory = join(output, "predictions", spec.id, `sample-${sample}`);
+      const yamlPath = join(directory, "threagile.yaml");
+      const receiptPath = join(directory, "receipt.json");
+      const identity = digest(JSON.stringify([configSha, variantModel, temperature, spec.input_sha256, sample]));
+      const cached = await readJson(receiptPath) as Receipt | null;
+      let receipt = cached?.identity === identity ? cached : null;
+      if (runner && receipt?.status !== "ok") {
+        await Promise.all([yamlPath, receiptPath, join(directory, topologyFilename)].map((path) => rm(path, { force: true })));
+        await mkdir(directory, { recursive: true });
+        const label = `${spec.id} sample ${sample}`;
+        let traceId: string | null = null;
         try {
-          await withTrace("Threagile architecture extraction", async (trace) => {
-            row.trace_id = trace.traceId;
-            console.log(`${label}: running agent, trace_id=${trace.traceId}`);
-            const decomposition = await decomposeArchitecture(runner, variantModel, spans);
-            await save(join(dirname(topologyPath), "decomposition.json"), decomposition);
-            await extractMap(runner, variantModel, "direct", spans, join(dirname(topologyPath), "threagile.yaml"),
-              label, undefined, true, decomposition.grounded);
-          }, { metadata: { case: spec.id, method } });
-          row.status = "ok";
-          row.error = null;
+          await withTrace("ThinkTwice Direct Structured sample", async (trace) => {
+            traceId = trace.traceId;
+            await extractMap(runner, variantModel, "direct", spans, yamlPath, label, undefined, true, undefined, temperature);
+          }, { metadata: { case: spec.id, sample: String(sample) } });
+          receipt = { identity, status: "ok", error: null, trace_id: traceId };
         } catch (error) {
-          row.status = error instanceof MissingEvidenceError ? "missing_evidence" : "failed";
-          row.error = error instanceof Error ? error.message : String(error);
+          receipt = { identity, status: error instanceof MissingEvidenceError ? "missing_evidence" : "failed",
+            error: error instanceof Error ? error.message : String(error), trace_id: traceId };
         }
-        await save(receiptPath, { identity, status: row.status, error: row.error, trace_id: row.trace_id });
+        await save(receiptPath, receipt);
       }
-      if (row.status !== "missing") {
-        const topology = await readJson(topologyPath);
-        if (topology !== null) row.scores = score(topologySchema.parse(topology), gold);
-      }
-      if (row.status === "ok") {
-        const yaml = await readFile(join(dirname(topologyPath), "threagile.yaml"), "utf8");
-        row.yaml_scores = score(readThreagile(yaml), gold);
-      }
-      console.log(`${spec.id} ${method}: status=${row.status}, topology data-flow F1=${row.scores?.data_flows?.f1 ?? "n/a"}`, row.error ?? "");
+      const map = receipt?.status === "ok" ? readThreagile(await readFile(yamlPath, "utf8")) : null;
+      console.log(`${spec.id} sample ${sample}: ${receipt?.status ?? "missing"}`, receipt?.error ?? "");
       progress("extract", ++completed, total);
-      return row;
-    }),
-  ));
-  const rows = [...cases.map(({ frozen }) => frozen), ...newRows];
+      return { sample, yamlPath, receipt, map };
+    })),
+  )));
+
   progress("score", 0, 1);
-  const summary = report(rows);
-  const reportWithExclusions = { ...summary, model: variantModel, baseline_model: baseline.model, baseline_run: baseline.run, baseline_commit: baseline.commit };
-  await save(join(output, "scores.json"), rows);
-  await save(join(output, "summary.json"), reportWithExclusions);
-  const metrics: Record<string, number> = {};
-  for (const method of methods) {
-    const { expected, runnable, metrics: scores, yaml_metrics } = summary.methods[method];
-    if (expected) metrics[`${method}_runnable_rate`] = runnable / expected;
-    if (runnable === expected && yaml_metrics.data_flows.f1 !== null) {
-      metrics[`${method}_yaml_flow_f1`] = yaml_metrics.data_flows.f1;
+  const rows = await Promise.all(cases.map(async ({ spec, gold, frozen }, index) => {
+    const pool = pools[index];
+    const maps = pool.flatMap(({ map }) => map ? [map] : []);
+    const selection = maps.length === samples ? vote(maps) : null;
+    const selectedPath = join(output, "predictions", spec.id, "thinktwice.yaml");
+    if (selection) {
+      await writeFile(selectedPath, await readFile(pool[selection.index].yamlPath));
+    } else {
+      await rm(selectedPath, { force: true });
     }
-    const f1 = scores.data_flows.f1;
-    if (summary.topology_complete && f1 !== null) metrics[`${method}_data_flow_f1`] = f1;
+    return {
+      case: spec.id, selection,
+      samples: pool.map(({ sample, receipt, map }) => ({ sample, receipt, scores: map ? score(map, gold) : null })),
+      direct: score(frozen, gold),
+      thinktwice: selection ? score(maps[selection.index], gold) : null,
+    };
+  }));
+  const paired = rows.filter(({ thinktwice }) => thinktwice !== null);
+  const direct = summarize(paired.map((row) => row.direct)).data_flows;
+  const thinktwice = summarize(paired.map((row) => row.thinktwice!)).data_flows;
+  // For a uniform choice, averaging the three possible scores is the exact expected score.
+  const uniform = summarize(paired.flatMap((row) => row.samples.map((sample) => sample.scores!))).data_flows;
+  const differences = paired.map((row) => {
+    const selected = row.thinktwice!.data_flows!.f1!;
+    const all = row.samples.map((sample) => sample.scores!.data_flows!.f1!);
+    return { case: row.case, vote_minus_uniform: selected - mean(all)!,
+      vote_minus_direct: selected - row.direct.data_flows!.f1!,
+      oracle_minus_vote: Math.max(...all) - selected };
+  });
+  const statuses = rows.flatMap(({ samples }) => samples.map(({ receipt }) => receipt?.status ?? "missing"));
+  const summary = {
+    model: variantModel, temperature, samples_per_case: samples,
+    case_ids: cases.map(({ spec }) => spec.id),
+    baseline_run: baseline.run, baseline_commit: baseline.commit,
+    expected_cases: cases.length, paired_cases: paired.length, expected_samples: total,
+    runnable_samples: statuses.filter((status) => status === "ok").length,
+    failed_samples: statuses.filter((status) => status === "failed").length,
+    missing_evidence_samples: statuses.filter((status) => status === "missing_evidence").length,
+    missing_samples: statuses.filter((status) => status === "missing").length,
+    direct, thinktwice, uniform, differences,
+    vote_minus_uniform: mean(differences.map((row) => row.vote_minus_uniform)),
+    vote_minus_direct: mean(differences.map((row) => row.vote_minus_direct)),
+    oracle_minus_vote: mean(differences.map((row) => row.oracle_minus_vote)),
+  };
+  await save(join(output, "scores.json"), rows);
+  await save(join(output, "summary.json"), summary);
+  const metrics: Record<string, number> = {
+    thinktwice_paired_cases: paired.length,
+    thinktwice_runnable_samples: summary.runnable_samples,
+  };
+  if (paired.length === cases.length && summary.vote_minus_uniform !== null && summary.vote_minus_direct !== null) {
+    metrics.thinktwice_minus_uniform_yaml_flow_f1 = summary.vote_minus_uniform;
+    metrics.thinktwice_minus_direct_yaml_flow_f1 = summary.vote_minus_direct;
+    metrics.thinktwice_yaml_flow_f1 = thinktwice.f1!;
+    metrics.thinktwice_uniform_yaml_flow_f1 = uniform.f1!;
+    metrics.thinktwice_frozen_direct_yaml_flow_f1 = direct.f1!;
   }
-  const pairedYaml = summary.paired_yaml_data_flow_f1_change;
-  if (pairedYaml.f1_change !== null) metrics.paired_decomposition_yaml_flow_f1_change = pairedYaml.f1_change;
-  metrics.paired_decomposition_yaml_cases = pairedYaml.paired_cases;
   progress("score", 1, 1, metrics);
-  console.log(JSON.stringify(reportWithExclusions));
+  console.log(JSON.stringify(summary));
   if (runner) await getGlobalTraceProvider().forceFlush();
 }
 
