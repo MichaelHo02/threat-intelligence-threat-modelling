@@ -1,5 +1,7 @@
 import json
 
+from agents import Agent, ModelSettings, Runner
+
 from .prompts import EXTRACT, GENERIC, STRIDE
 from .schema import Architecture, Asset, Boundary, DataFlow, Membership, Record
 
@@ -31,26 +33,19 @@ class Verdict(Record):
     supported_indices: list[int]
 
 
-def request(client, model, schema, instructions, payload, *, label, validate=None):
-    messages = [
-        {"role": "system", "content": instructions},
-        {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
-    ]
-    print(f"{label}: requesting structured output", flush=True)
-    with client.chat.completions.stream(
+def run_agent(model, run_config, schema, instructions, payload, *, label, validate=None):
+    agent = Agent(
+        name=label,
+        instructions=instructions,
         model=model,
-        temperature=0,
-        messages=messages,
-        response_format=schema,
-    ) as stream:
-        response = stream.get_final_completion()
-
-    message = response.choices[0].message
-    if message.parsed is None:
-        raise ValueError(f"{schema.__name__}: {message.refusal or 'no structured result'}")
+        model_settings=ModelSettings(temperature=0),
+        output_type=schema,
+    )
+    print(f"{label}: running agent", flush=True)
+    result = Runner.run_sync(agent, json.dumps(payload, ensure_ascii=False), run_config=run_config)
     if validate is not None:
-        validate(message.parsed)
-    return message.parsed
+        validate(result.final_output)
+    return result.final_output
 
 
 def direct(stage, spans):

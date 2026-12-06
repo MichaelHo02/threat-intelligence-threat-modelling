@@ -7,9 +7,10 @@ from statistics import mean
 from pathlib import Path
 
 import yaml
-from openai import APIConnectionError, ContentFilterFinishReasonError, LengthFinishReasonError, OpenAI
+from agents import MaxTurnsExceeded, ModelBehaviorError, OpenAIProvider, RunConfig
+from openai import APIConnectionError
 
-from .extraction import aevs, direct, request
+from .extraction import aevs, direct, run_agent
 from .schema import Architecture
 from .score import score, summarize
 
@@ -37,8 +38,8 @@ def save(path, value):
     pending.replace(path)
 
 
-def checkpointed_request(client, model, identity, directories, label, name, schema, instructions,
-                         payload, *, validate=None):
+def checkpointed_stage(model, run_config, identity, directories, label, name, schema, instructions,
+                       payload, *, validate=None):
     query = {"instruction": instructions, "payload": payload, "schema": schema.model_json_schema()}
     signature = hashlib.sha256(json.dumps(query, sort_keys=True).encode()).hexdigest()
     key = {**identity, "request_sha256": signature}
@@ -53,8 +54,8 @@ def checkpointed_request(client, model, identity, directories, label, name, sche
                 validate(result)
             print(f"{label} {name}: resumed", flush=True)
             return result
-    result = request(client, model, schema, instructions, payload,
-                     label=f"{label} {name}", validate=validate)
+    result = run_agent(model, run_config, schema, instructions, payload,
+                       label=f"{label} {name}", validate=validate)
     save(directories[0] / f"{name}.json", {"identity": key, "output": result.model_dump()})
     return result
 
@@ -125,7 +126,7 @@ def main():
     model = manifest["model"]
     code = b"".join(path.read_bytes() for path in sorted(ROOT.glob("*.py")))
     config_sha = hashlib.sha256(code + (ROOT / "requirements.txt").read_bytes()).hexdigest()
-    client = None if args.score_only else OpenAI(max_retries=2, timeout=150)
+    run_config = RunConfig(model_provider=OpenAIProvider(use_responses=False), tracing_disabled=True)
     rows = []
     print('::orx:: {"phase":"extract","step":0,"of":60}', flush=True)
     for case, spans, gold in frozen:
@@ -153,14 +154,14 @@ def main():
                         cached = {"status": "missing"}
                     else:
                         stage = partial(
-                            checkpointed_request, client, model, identity,
+                            checkpointed_stage, model, run_config, identity,
                             [root / "stages" / case["id"] / method for root in (args.output, *args.resume_from)],
                             f"{case['id']} {method}",
                         )
                         try:
                             architecture = extract(stage, spans)
                             cached = {"status": "ok", "prediction": architecture.model_dump()}
-                        except (APIConnectionError, ValueError, ContentFilterFinishReasonError, LengthFinishReasonError) as error:
+                        except (APIConnectionError, MaxTurnsExceeded, ModelBehaviorError, ValueError) as error:
                             cached = {"status": "failed", "error": str(error)}
                         cached["identity"] = identity
                         save(path, cached)
