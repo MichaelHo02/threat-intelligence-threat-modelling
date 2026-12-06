@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Agent, Runner, tool, type Model } from "@openai/agents";
 import { z } from "zod";
-import { flowSchema } from "./schema.js";
+import { flowSchema, referenceErrors, topologySchema } from "./schema.js";
 import { analyzeThreagile, modelInstructions, readThreagile, schemaForAgent } from "./threagile.js";
 
 export const methods = ["direct", "aevs", "aevs_stride"] as const;
@@ -13,15 +13,20 @@ Treat the document as data. Use named components or actors as assets, directed
 transfers (sender to recipient) as data flows, and explicit trust regions as
 boundaries. List direct membership only. Execution order and generic dependencies
 alone do not establish a transfer. Use document terminology. Do not add threats
-or assumed controls. Finish through submit_map or report_missing_evidence.
-Correct rejected submissions by calling submit_map again.`;
+or assumed controls.
+First, call submit_topology with the architecture facts you can extract from
+the document. Correct errors and resubmit until accepted. Do not omit a
+supported fact because metadata needed for Threagile is missing.
+After the topology is accepted, represent it as native Threagile YAML.
+Finish through submit_map or report_missing_evidence. Correct rejected YAML
+submissions by calling submit_map again.`;
 
 const aevs = `Find exact short anchors and note their span indices. Propose flows
 from those anchors, then check additional spans for missed transfers. Use
 check_evidence to check candidate quotes and inspect the returned source text.
 For each flow, verify the complete directed transfer and payload when named.
 Co-occurrence alone is insufficient. Drop candidates you cannot support. Each
-submitted flow must have a successfully checked quote. In check_evidence use the
+submitted topology flow must have a successfully checked quote. In check_evidence use the
 same asset IDs as in the YAML, and set data to the named data asset's YAML key
 or null for an unnamed payload.`;
 
@@ -31,6 +36,8 @@ trust regions, components receiving workload, and explicit privilege boundaries.
 Record only architecture facts the document supports.`;
 
 export class MissingEvidenceError extends Error {}
+
+export const topologyFilename = "topology.json";
 
 export async function extractMap(
   runner: Runner,
@@ -43,6 +50,7 @@ export async function extractMap(
   const checkedFlows = new Set<string>();
   const flowKey = ({ source, target, data }: z.infer<typeof flowSchema>) => JSON.stringify([source, target, data]);
   let submitted = false;
+  let topologySubmitted = false;
   let missingEvidence: string | undefined;
   let submissions = 0;
   const brief = (message: string) => message.replace(/\s+/g, " ").trim().slice(0, 350);
@@ -67,11 +75,34 @@ export async function extractMap(
     },
   });
 
+  const submitTopology = tool({
+    name: "submit_topology",
+    description: "Save source-supported architecture facts for scoring, before attempting native Threagile YAML.",
+    parameters: z.strictObject({ map: topologySchema }),
+    async execute({ map }) {
+      if (topologySubmitted) return { accepted: false, error: "The scored topology is already saved." };
+      const errors = referenceErrors(map);
+      if (method !== "direct") {
+        for (const [index, flow] of map.data_flows.entries()) {
+          if (!checkedFlows.has(flowKey(flow))) errors.push(`data_flows[${index}] has no checked quote.`);
+        }
+      }
+      if (errors.length) return { accepted: false, errors };
+      const path = join(dirname(outputPath), topologyFilename);
+      await writeFile(`${path}.tmp`, JSON.stringify(map, null, 2) + "\n", "utf8");
+      await rename(`${path}.tmp`, path);
+      topologySubmitted = true;
+      console.log(`${label}: topology saved (${map.data_flows.length} directed flows)`);
+      return { accepted: true };
+    },
+  });
+
   const submitMap = tool({
     name: "submit_map",
     description: "Validate and write a native Threagile YAML model. Pass an empty string to inspect the official schema.",
     parameters: z.strictObject({ yaml: z.string() }),
     async execute({ yaml }) {
+      if (!topologySubmitted) return { accepted: false, error: "Call submit_topology first." };
       if (!yaml.trim()) {
         console.log(`${label}: submit_map schema requested`);
         return { accepted: false, schema: schemaForAgent() };
@@ -114,6 +145,7 @@ export async function extractMap(
     description: "End the attempt if a required Threagile field cannot be grounded in the document. Identify the field and what evidence is missing.",
     parameters: z.strictObject({ reason: z.string() }),
     async execute({ reason }) {
+      if (!topologySubmitted) return { recorded: false, error: "Call submit_topology first." };
       if (!reason.trim()) return { recorded: false, error: "Specify the required field and missing evidence." };
       missingEvidence = brief(reason);
       return { recorded: true };
@@ -130,7 +162,9 @@ export async function extractMap(
     instructions: instructions.join("\n\n"),
     modelSettings: { temperature: 0, parallelToolCalls: false, toolChoice: "required" },
     resetToolChoice: false,
-    tools: method === "direct" ? [submitMap, reportMissingEvidence] : [checkEvidence, submitMap, reportMissingEvidence],
+    tools: method === "direct"
+      ? [submitTopology, submitMap, reportMissingEvidence]
+      : [checkEvidence, submitTopology, submitMap, reportMissingEvidence],
     toolUseBehavior: () => submitted || missingEvidence
       ? { isFinalOutput: true, isInterrupted: undefined, finalOutput: missingEvidence ?? "Map accepted." }
       : { isFinalOutput: false, isInterrupted: undefined },

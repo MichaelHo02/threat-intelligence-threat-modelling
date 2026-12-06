@@ -1,11 +1,12 @@
 # Threagile architecture extraction with AEVS and STRIDE
 
 Compare Direct, AEVS-style evidence checking, and the same evidence workflow
-with STRIDE guidance. All three methods use OpenAI Agents SDK and submit a
-native `threagile.yaml`. The SDK runs the tool loop. A submission is accepted
-after AJV validates it against the upstream Threagile schema and the official
-CLI generates a technical-assets report. Rejected submissions return validation
-feedback. The scorer reads the accepted YAML back from disk.
+with STRIDE guidance. All three methods use OpenAI Agents SDK and first submit
+source-supported facts in `topology.json`. The scorer reads that file even
+when the subsequent native `threagile.yaml` cannot be completed. Native
+submission is accepted after AJV validates it against the upstream Threagile
+schema and the official CLI generates a technical-assets report. Rejecting
+a YAML submission returns validation feedback to the agent.
 
 This project uses the schema from Threagile release
 [v0.9.1](https://github.com/Threagile/threagile/tree/86a99b1e4aa72f6dad71c015abfd1c3c3b91a85c).
@@ -46,10 +47,10 @@ Threagile property. An agent can report an evidence gap when a required field
 has no supported value. Model validity and output coverage do not establish
 correctness against the source.
 
-The deterministic scorer projects the written Threagile models into assets,
-directed flows, and region memberships. It applies the existing alias and
-payload rules. Temporary exclusions are listed per case under
+The deterministic scorer compares submitted assets, directed flows, and region
+memberships with the gold and applies the existing alias and payload rules.
+Temporary exclusions are listed per case under
 `exclude_from_scoring` in the manifest. Each entry gives a reason and is
 reported in `summary.json`. The original gold stays available for review.
-Reports give coverage and paired data-flow F1. Headline F1 requires the full
-matrix.
+Reports give topology coverage, paired data-flow F1, and the separate
+Threagile runnable rate. Headline F1 requires complete topology coverage.

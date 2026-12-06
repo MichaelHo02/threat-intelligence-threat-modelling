@@ -8,13 +8,14 @@ export const flowSchema = z.strictObject({
 
 export type Flow = z.infer<typeof flowSchema>;
 
-// Scorer input projected from the upstream Threagile model.
-export type Architecture = {
-  assets: { id: string; name: string }[];
-  data_flows: Flow[];
-  trust_boundaries: { name: string; zones: string[] }[];
-  memberships: { asset_id: string; zone: string }[];
-};
+export const topologySchema = z.strictObject({
+  assets: z.array(z.strictObject({ id: z.string(), name: z.string() })),
+  data_flows: z.array(flowSchema),
+  trust_boundaries: z.array(z.strictObject({ name: z.string(), zones: z.array(z.string()) })),
+  memberships: z.array(z.strictObject({ asset_id: z.string(), zone: z.string() })),
+});
+
+export type Architecture = z.infer<typeof topologySchema>;
 
 export function referenceErrors(map: Architecture): string[] {
   const ids = new Set(map.assets.map(({ id }) => id));

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { Runner, Usage, type Model, type ModelResponse } from "@openai/agents";
 import { stringify } from "yaml";
-import { extractMap, MissingEvidenceError } from "./extraction.js";
+import { extractMap, MissingEvidenceError, topologyFilename } from "./extraction.js";
 
 const flow = { source: "a", target: "b", data: null };
 const map = {
@@ -87,7 +87,10 @@ test("Direct repairs a rejected submission through the SDK tool loop", async () 
     const output = join(root, "threagile.yaml");
     const model = scriptedModel(
       (_, tools) => {
-        assert.deepEqual(tools, ["submit_map", "report_missing_evidence"]);
+        assert.deepEqual(tools, ["submit_topology", "submit_map", "report_missing_evidence"]);
+        return call("submit_topology", { map }, "topology");
+      },
+      () => {
         return call("submit_map", { yaml: stringify({ ...fixture, technical_assets: { A: fixture.technical_assets.A } }) }, "first");
       },
       (input) => {
@@ -109,16 +112,19 @@ for (const method of ["aevs", "aevs_stride"] as const) {
       const output = join(root, "threagile.yaml");
       const model = scriptedModel(
         (_, tools) => {
-          assert.deepEqual(tools, ["check_evidence", "submit_map", "report_missing_evidence"]);
-          return call("submit_map", submission, "unchecked");
+          assert.deepEqual(tools, ["check_evidence", "submit_topology", "submit_map", "report_missing_evidence"]);
+          return call("submit_topology", { map }, "unchecked");
         },
         (input) => {
-          assert.match(input, /Flows without checked quotes/);
+          assert.match(input, /has no checked quote/);
           return call("check_evidence", { citations: [{ flow, span: 0, quote: "A sends to B" }] }, "check");
         },
         (input) => {
           assert.match(input, /matched.*true/);
-          return call("submit_map", submission, "checked");
+          return call("submit_topology", { map }, "checked");
+        },
+        () => {
+          return call("submit_map", submission, "yaml");
         },
       );
       assert.deepEqual(await extractMap(new Runner({ tracingDisabled: true }), model, method, ["A sends to B."], output), map);
@@ -158,6 +164,7 @@ test("a schema-valid model must also pass the official Threagile CLI", async () 
       },
     };
     const model = scriptedModel(
+      () => call("submit_topology", { map }, "topology"),
       () => call("submit_map", { yaml: stringify(invalid) }, "invalid-reference"),
       (input) => {
         assert.match(input, /missing-payload/);
@@ -174,13 +181,17 @@ test("missing source evidence ends the attempt without creating a YAML file", as
   const root = await mkdtemp(join(tmpdir(), "architecture-test-"));
   try {
     const output = join(root, "threagile.yaml");
-    const model = scriptedModel(() => call("report_missing_evidence", {
-      reason: "The document does not specify authentication for A to B.",
-    }, "missing-evidence"));
+    const model = scriptedModel(
+      () => call("submit_topology", { map }, "topology"),
+      () => call("report_missing_evidence", {
+        reason: "The document does not specify authentication for A to B.",
+      }, "missing-evidence"),
+    );
     await assert.rejects(
       extractMap(new Runner({ tracingDisabled: true }), model, "direct", ["A sends to B."], output),
       MissingEvidenceError,
     );
+    assert.deepEqual(JSON.parse(await readFile(join(root, topologyFilename), "utf8")), map);
     await assert.rejects(readFile(output), { code: "ENOENT" });
   } finally {
     await rm(root, { recursive: true, force: true });

@@ -1,12 +1,13 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { getGlobalTraceProvider, OpenAIProvider, Runner, withTrace } from "@openai/agents";
 import pLimit from "p-limit";
 import { parse } from "yaml";
-import { extractMap, methods, MissingEvidenceError, type Method } from "./extraction.js";
-import { checkThreagile, readThreagile } from "./threagile.js";
+import { extractMap, methods, MissingEvidenceError, topologyFilename, type Method } from "./extraction.js";
+import { topologySchema } from "./schema.js";
+import { checkThreagile } from "./threagile.js";
 import { dimensions, mean, score, summarize, type Gold, type Scores } from "./score.js";
 
 type Case = {
@@ -70,7 +71,8 @@ function report(rows: Row[]) {
       })));
       return [method, {
         expected: attempts.length,
-        valid: valid.length,
+        topology_scored: valid.length,
+        runnable: attempts.filter((row) => row.status === "ok").length,
         failed: attempts.filter((row) => row.status === "failed").length,
         missing_evidence: attempts.filter((row) => row.status === "missing_evidence").length,
         missing: attempts.filter((row) => row.status === "missing").length,
@@ -90,7 +92,7 @@ function report(rows: Row[]) {
 
     return [cohort, {
       methods: methodReports,
-      complete: selected.every((row) => row.status === "ok"),
+      topology_complete: selected.every((row) => row.scores !== null),
       paired_data_flow_f1_change: {
         "aevs-minus-direct": compare("direct", "aevs"),
         "aevs_stride-minus-aevs": compare("aevs", "aevs_stride"),
@@ -163,6 +165,7 @@ async function main() {
   const rows = await Promise.all(cases.flatMap(({ spec, gold, spans }) =>
     methods.map((method) => limit(async (): Promise<Row> => {
       const outputPath = join(output, "predictions", spec.id, method, "threagile.yaml");
+      const topologyPath = join(dirname(outputPath), topologyFilename);
       const receiptPath = join(output, "status", spec.id, `${method}.json`);
       const identity = digest(JSON.stringify([configSha, manifest.model, spec.input_sha256, method]));
       const receipt = await readJson(receiptPath) as {
@@ -172,27 +175,20 @@ async function main() {
         case: spec.id, method, cohort: spec.cohort, status: "missing",
         scores: null, error: null, trace_id: receipt?.identity === identity ? receipt.trace_id : null,
       };
-      if (receipt?.identity === identity && receipt.status === "ok") {
-        try {
-          row.scores = score(readThreagile(await readFile(outputPath, "utf8")), gold);
-          row.status = "ok";
-        } catch (error) {
-          row.error = error instanceof Error ? error.message : String(error);
-        }
-      } else if (receipt?.identity === identity && (receipt.status === "failed" || receipt.status === "missing_evidence")) {
+      if (receipt?.identity === identity) {
         row.status = receipt.status;
         row.error = receipt.error;
       }
       if (runner && row.status !== "ok") {
         await mkdir(dirname(outputPath), { recursive: true });
+        await rm(topologyPath, { force: true });
         const label = `${spec.id} ${method}`;
         try {
-          const map = await withTrace("Threagile architecture extraction", async (trace) => {
+          await withTrace("Threagile architecture extraction", async (trace) => {
             row.trace_id = trace.traceId;
             console.log(`${label}: running agent, trace_id=${trace.traceId}`);
             return extractMap(runner, manifest.model, method, spans, outputPath, label);
           }, { metadata: { case: spec.id, method } });
-          row.scores = score(map, gold);
           row.status = "ok";
           row.error = null;
         } catch (error) {
@@ -201,7 +197,11 @@ async function main() {
         }
         await save(receiptPath, { identity, status: row.status, error: row.error, trace_id: row.trace_id });
       }
-      console.log(`${spec.id} ${method}: ${row.status}, data-flow F1=${row.scores?.data_flows?.f1 ?? "n/a"}`, row.error ?? "");
+      if (row.status !== "missing") {
+        const topology = await readJson(topologyPath);
+        if (topology !== null) row.scores = score(topologySchema.parse(topology), gold);
+      }
+      console.log(`${spec.id} ${method}: Threagile=${row.status}, topology data-flow F1=${row.scores?.data_flows?.f1 ?? "n/a"}`, row.error ?? "");
       progress("extract", ++completed, total);
       return row;
     })),
@@ -213,10 +213,10 @@ async function main() {
   await save(join(output, "summary.json"), reportWithExclusions);
   const metrics: Record<string, number> = {};
   for (const method of methods) {
-    const { valid, expected, metrics: scores } = summary.all.methods[method];
-    if (expected > 0) metrics[`${method}_runnable_rate`] = valid / expected;
+    const { runnable, expected, metrics: scores } = summary.all.methods[method];
+    if (expected > 0) metrics[`${method}_runnable_rate`] = runnable / expected;
     const f1 = scores.data_flows.f1;
-    if (summary.all.complete && f1 !== null) metrics[`${method}_data_flow_f1`] = f1;
+    if (summary.all.topology_complete && f1 !== null) metrics[`${method}_data_flow_f1`] = f1;
   }
   progress("score", 1, 1, metrics);
   console.log(JSON.stringify(reportWithExclusions));
