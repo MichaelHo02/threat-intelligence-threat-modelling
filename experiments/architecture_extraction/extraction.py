@@ -1,5 +1,8 @@
 import json
 
+from openai import LengthFinishReasonError
+from pydantic import ValidationError
+
 from .prompts import EXTRACT, GENERIC, STRIDE
 from .schema import Architecture, Asset, Boundary, DataFlow, Membership, Record
 
@@ -32,20 +35,40 @@ class Verdict(Record):
 
 
 def request(client, model, schema, instructions, payload, limit):
-    response = client.beta.chat.completions.parse(
-        model=model,
-        temperature=0,
-        max_completion_tokens=limit,
-        messages=[
-            {"role": "system", "content": instructions},
-            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
-        ],
-        response_format=schema,
-    )
-    parsed = response.choices[0].message.parsed
-    if parsed is None:
-        raise ValueError("Model did not return a structured result")
-    return parsed
+    messages = [
+        {"role": "system", "content": instructions},
+        {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+    ]
+    token_cap = limit
+    for attempt in range(3):
+        try:
+            response = client.beta.chat.completions.parse(
+                model=model,
+                temperature=0,
+                max_completion_tokens=token_cap,
+                messages=messages,
+                response_format=schema,
+            )
+            parsed = response.choices[0].message.parsed
+            if parsed is None:
+                raise ValueError(f"{schema.__name__}: no structured result")
+            return parsed
+        except LengthFinishReasonError:
+            if attempt == 2:
+                raise
+            token_cap = min(token_cap * 2, 26000)
+            print(f"Retry {schema.__name__}: truncated output, cap={token_cap}", flush=True)
+        except ValidationError as error:
+            if attempt == 2:
+                raise
+            details = error.errors(include_input=False, include_context=False, include_url=False)
+            messages = messages[:2] + [{
+                "role": "user",
+                "content": "Correct these validation errors. Preserve the original task, "
+                           "use only the source text and return the same schema. "
+                           + json.dumps(details),
+            }]
+            print(f"Retry {schema.__name__}: {json.dumps(details)}", flush=True)
 
 
 def direct(client, model, spans):
@@ -104,9 +127,23 @@ unnamed data), and assign zero-based supporting span indices."""
         candidates=[flow.model_dump() for flow in ambiguous],
     )
     accepted.extend(ambiguous[i] for i in sorted(set(verdict.supported_indices)) if 0 <= i < len(ambiguous))
-    return Architecture(
-        assets=list(assets.values()),
-        data_flows=[DataFlow(source=f.source, target=f.target, data=f.relation or None) for f in accepted],
-        trust_boundaries=initial.trust_boundaries + extra.trust_boundaries,
-        memberships=initial.memberships + extra.memberships,
-    )
+    graph = {
+        "assets": [asset.model_dump() for asset in assets.values()],
+        "data_flows": [
+            DataFlow(source=f.source, target=f.target, data=f.relation or None).model_dump()
+            for f in accepted
+        ],
+        "trust_boundaries": [b.model_dump() for b in initial.trust_boundaries + extra.trust_boundaries],
+        "memberships": [m.model_dump() for m in initial.memberships + extra.memberships],
+    }
+    try:
+        return Architecture.model_validate(graph)
+    except ValidationError as error:
+        details = error.errors(include_input=False, include_context=False, include_url=False)
+        print(f"Repair assembled graph references: {json.dumps(details)}", flush=True)
+        return stage(
+            Architecture,
+            "Repair invalid asset references in this graph using the supplied document. "
+            "Preserve valid nodes and edges. Do not add new flows, memberships, or boundaries.",
+            6500, graph=graph, validation_errors=details,
+        )

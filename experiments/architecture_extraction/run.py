@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parent
 DEFAULT_INPUTS = (
     Path.home() / ".local/share/openresearch/private-packets/eb43131f-9af8-4d3a-8df1-b62d477ab209"
 )
+PARENT_RUN = "e8aff48d-336a-46ff-b23e-3bc1721114fa"
+PARENT_ROOT = Path.home() / ".local/share/openresearch/local-runs" / PARENT_RUN / "repo"
 METHODS = {
     "direct": direct,
     "aevs": lambda client, model, spans: aevs(client, model, spans, guided=False),
@@ -88,6 +90,14 @@ def main():
     model = manifest["model"]
     code = b"".join(path.read_bytes() for path in sorted(ROOT.glob("*.py")))
     config_sha = hashlib.sha256(code + (ROOT / "requirements.txt").read_bytes()).hexdigest()
+    parent_code = b"".join(
+        path.read_bytes() for path in sorted((PARENT_ROOT / "experiments/architecture_extraction").glob("*.py"))
+    )
+    parent_requirements = PARENT_ROOT / "experiments/architecture_extraction/requirements.txt"
+    parent_config = hashlib.sha256(parent_code + parent_requirements.read_bytes()).hexdigest()
+    parent_manifest = PARENT_ROOT / "experiments/architecture_extraction/data/manifest.yaml"
+    if parent_manifest.read_bytes() != (ROOT / "data/manifest.yaml").read_bytes():
+        raise ValueError("Recovery requires the original frozen manifest")
     client = None if args.score_only else OpenAI(max_retries=2, timeout=150)
     rows = []
     print('::orx:: {"phase":"extract","step":0,"of":60}', flush=True)
@@ -99,20 +109,28 @@ def main():
             if cached.get("identity") != identity:
                 if args.score_only:
                     raise ValueError(f"Missing compatible output: {path}")
-                try:
-                    architecture = extract(client, model, spans)
-                    cached = {"status": "ok", "prediction": architecture.model_dump()}
-                except (AuthenticationError, APIConnectionError, RateLimitError):
-                    raise
-                except (ValueError, ContentFilterFinishReasonError, LengthFinishReasonError) as error:
-                    cached = {"status": "failed", "error": str(error).splitlines()[0]}
+                parent_path = PARENT_ROOT / "architecture-results" / "predictions" / case["id"] / path.name
+                parent_row = json.loads(parent_path.read_text())
+                if parent_row["identity"] != {**identity, "config_sha256": parent_config}:
+                    raise ValueError(f"Parent output does not match frozen configuration: {parent_path}")
+                if parent_row["status"] == "ok":
+                    cached = {**parent_row, "reused_from": PARENT_RUN}
+                else:
+                    print(f'Recovering {case["id"]} {method}', flush=True)
+                    try:
+                        architecture = extract(client, model, spans)
+                        cached = {"status": "ok", "prediction": architecture.model_dump()}
+                    except (AuthenticationError, APIConnectionError, RateLimitError):
+                        raise
+                    except (ValueError, ContentFilterFinishReasonError, LengthFinishReasonError) as error:
+                        cached = {"status": "failed", "error": str(error)}
                 cached["identity"] = identity
                 save(path, cached)
             architecture = Architecture.model_validate(cached["prediction"]) if cached["status"] == "ok" else None
             scores = score(architecture, gold)
             rows.append({
                 "case": case["id"], "method": method, "cohort": case["cohort"],
-                "status": cached["status"], "scores": scores,
+                "status": cached["status"], "reused_from": cached.get("reused_from"), "scores": scores,
             })
             print(f'{case["id"]} {method}: {cached["status"]}, data-flow F1={scores["data_flows"]["f1"]}', flush=True)
             print("::orx:: " + json.dumps({"phase": "extract", "step": len(rows), "of": 60}), flush=True)
