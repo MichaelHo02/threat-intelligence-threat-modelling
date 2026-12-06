@@ -63,7 +63,7 @@ def kcurve(model, rep, split):
     axes[0].set_ylabel("Recall of expert codes (mean over scenarios)")
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, frameon=False, fontsize=7.5, loc="lower center", ncol=5, bbox_to_anchor=(0.5, 0.0))
-    fig.suptitle(f"Compute-matched ensembles, {REP_NAME[rep]}, {split} split ({len(ps)} scenarios); bands = 95% bootstrap CI",
+    fig.suptitle(f"Generation-matched ensembles, {REP_NAME[rep]}, {split} split ({len(ps)} scenarios); bands = 95% bootstrap CI",
                  color=TEXT2, fontsize=8, x=0.01, ha="left")
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     out = FIGS / f"fig_kcurve_{rep}_{split}.png"

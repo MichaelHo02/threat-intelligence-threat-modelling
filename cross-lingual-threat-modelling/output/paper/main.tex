@@ -69,7 +69,7 @@ systems from ACSE-Eval, after reproducing the published GPT-4.1 zero-shot baseli
 with GPT-4.1-mini: 4 languages $\times$ 3 output formats $\times$ 4 samples (1{,}440 generations), scored on exact CWE and
 ATT\&CK codes. With direct JSON output, the cross-lingual pool did not outperform the English pool: the CWE recall
 difference was \res{primDelta}\,pp (95\% CI \res{primCI}), within an exploratory $\pm$5\,pp equivalence margin. In the
-two other output formats and in a GPT-4.1 replication (\res{repDelta}\,pp, CI \res{repCI}), English pools scored higher.
+two other output formats and in a GPT-4.1 replication, English pools scored higher (GPT-4.1: by \res{repAbs}\,pp).
 Additional samples were a stronger lever than additional languages: English CWE recall rose from \res{kOneEN}\% with
 one generation to \res{kFourEN}\% with four. At a fixed number of generations, translating the prompt did not increase
 coverage of expert-labelled codes in this setting.
@@ -112,8 +112,7 @@ mostly qualitative \citep{buseth2026survey}. All of these studies work in a sing
 representations against one ground truth. In multilingual NLP, cross-lingual consistency is distinct from accuracy and
 does not improve with scale \citep{qi2023crosslingual}, self-translation into English often outperforms native prompting
 \citep{etxaniz2023do}, and cross-lingual ensembles improve question answering and reasoning
-\citep{qin2023crosslingual,soegeng2026crosslingual}. Prompt format alone can shift accuracy by large margins
-\citep{sclar2023formatspread}. No study has tested whether language or representation diversity increases coverage of
+\citep{qin2023crosslingual,soegeng2026crosslingual}. No study has tested whether language or representation diversity increases coverage of
 expert-labelled weaknesses at a matched number of generations, or measured how threat sets agree across languages.
 
 % =====================================================================================================
@@ -164,12 +163,13 @@ registration and labelled exploratory are a TOST equivalence test, recall-vs-$k$
 codes found by no configuration, and a GPT-4.1 replication of the primary contrast on direct JSON. We deviated from the
 registration in three ways: we did not run the planned mixed-effects logistic regression on per-code hits for lack of time;
 the validity judge was checked against a second model rater rather than a human rater; and we implemented the size check,
-registered as a matched-count comparison, as hypergeometric downsampling of distinct codes. The equivalence margin of
-$\pm$5\,pp is close to the gain from a fourth English sample (\res{kThreeEN}\% to \res{kFourEN}\%) and well below the gain
-from a second one (\res{kOneEN}\% to \res{kTwoEN}\%); a smaller difference would not change which strategy a practitioner
-should choose, although a stricter margin may be appropriate for safety-critical systems. TOST at $\alpha=0.05$ corresponds
-to a 90\% CI, which we report for equivalence tests; all other intervals are 95\% CIs. Synthetic test cases check the
-parser, code extraction, pooling, size matching (against Monte Carlo subsampling) and the statistical routines.
+registered as a matched-count comparison, as hypergeometric downsampling of distinct codes. The $\pm$5\,pp equivalence
+margin was chosen after the primary result was known. It is close to the gain from a fourth English sample (\res{kThreeEN}\%
+to \res{kFourEN}\%) and well below the gain from a second one (\res{kOneEN}\% to \res{kTwoEN}\%), but because it was not
+pre-specified, we also report the test at $\pm$2, $\pm$3 and $\pm$4\,pp (Section~\ref{sec:results}). TOST at $\alpha=0.05$
+corresponds to a 90\% CI, which we report for equivalence tests; all other intervals are 95\% CIs. The parser, code
+extraction, pooling, size matching (against Monte Carlo subsampling) and statistical routines were checked on synthetic
+test cases; the analysis scripts, tests, raw generations and per-call token logs are available from the authors on request.
 
 % =====================================================================================================
 \section{Results}\label{sec:results}
@@ -221,20 +221,21 @@ Cross-lingual pools take one generation per language; single-language pools repe
 \end{figure}
 With four generations, cross-lingual pools reached \res{crosscwe}\% CWE recall and English-only pools \res{monoENcwe}\%, a
 difference of \res{primDelta}\,pp (95\% CI \res{primCI}; $p=$\,\res{primPraw}; rank-biserial \res{primRB}). The exploratory
-equivalence test places the difference within $\pm$5\,pp (90\% CI \res{tostCI}; $p=$\,\res{tostP}). Secondary contrasts were
+equivalence test places the difference within $\pm$5\,pp (90\% CI \res{tostCI}; $p=$\,\res{tostP}); equivalence also
+holds at $\pm$4\,pp ($p=$\,\res{tostMFour}) and $\pm$3\,pp ($p=$\,\res{tostMThree}) but not at $\pm$2\,pp ($p=$\,\res{tostMTwo}). Secondary contrasts were
 also non-significant: ATT\&CK \res{attDelta}\,pp (CI \res{attCI}; $p_{\text{Holm}}=$\,\res{attP}) and, against the average single-language
 pool, CWE \res{avgCweDelta}\,pp (CI \res{avgCweCI}). The invalid-ID rate met the non-inferiority criterion (\res{invDelta}\,pp,
 CI \res{invCI}). At every pool size, the cross-lingual curve lies within the band of the single-language curves
 (Figure~\ref{fig:kcurve}).
 
-This equivalence does not generalise. With GPT-4.1 on direct JSON, English-only pools were ahead by \res{repDelta}\,pp
-(CI \res{repCI}; $p=$\,\res{repPraw}), and the arms are not equivalent within $\pm$5\,pp (TOST $p=$\,\res{repTostP}). With
-GPT-4.1-mini, English was also ahead for prose then JSON, \res{rawCrossR2}\,pp (90\% CI \res{rawCrossR2CI}; TOST
-$p=$\,\res{rawCrossR2Tost}), and for attack trees, \res{rawCrossR3}\,pp (90\% CI \res{rawCrossR3CI}; TOST
+This equivalence does not generalise. With GPT-4.1 on direct JSON, cross-lingual pools scored \res{repAbs}\,pp lower than
+English-only pools (difference \res{repDelta}\,pp, CI \res{repCI}; $p=$\,\res{repPraw}), and the arms are not equivalent within $\pm$5\,pp (TOST $p=$\,\res{repTostP}). With
+GPT-4.1-mini, cross-lingual pools also scored lower for prose then JSON, by \res{rawCrossR2Abs}\,pp (90\% CI of the difference
+\res{rawCrossR2CI}; TOST $p=$\,\res{rawCrossR2Tost}), and for attack trees, by \res{rawCrossR3Abs}\,pp (90\% CI \res{rawCrossR3CI}; TOST
 $p=$\,\res{rawCrossR3Tost}); both intervals exclude zero. In no condition did the cross-lingual pool achieve higher recall at a
-fixed number of generations. The arms are also close in token cost: cross-lingual pools used \res{tokTotR1}\% total tokens
-and \res{tokOutR1}\% output tokens relative to English pools (direct JSON; \res{tokTotR2}\% and \res{tokTotR3}\% total for
-the other formats), so the English advantage does not come from a larger token budget.
+fixed number of generations. Total token use differed only modestly (cross-lingual pools: \res{tokTotR1}\% relative to
+English pools for direct JSON; \res{tokTotR2}\% and \res{tokTotR3}\% for the other formats), but English pools generated more
+output tokens (cross-lingual: \res{tokOutR1}\%). Output length may therefore partly explain the recall differences.
 
 The English advantage is consistent with a difference in volume. English pools contain more distinct CWE codes than cross-lingual pools
 (\res{sizeDelta} per scenario, CI \res{sizeCI}; \res{repSizeDelta} with GPT-4.1), while the share of pooled codes that match
@@ -284,10 +285,9 @@ mislabelled ones requires manual review of the outputs, which we leave to future
 At a fixed number of generations, the prompt language changed how many threats the model listed and, slightly, which
 techniques it named, but it did not increase coverage of expert-labelled codes. The cross-lingual pool matched the English
 pool only for direct JSON with GPT-4.1-mini; in the other two formats and in the GPT-4.1 replication, English pools scored
-higher. A pipeline that requests a fixed number of threats in every language might recover the size-matched ATT\&CK gain;
-we did not test this. For practitioners, the relevant comparison is against the cheapest alternative, resampling in English,
+higher. For practitioners, the relevant comparison is against the cheapest alternative, resampling in English,
 rather than against a single run, and in our data resampling was at least as effective. Future work should replicate the
-test on other system types and models, test a corrected direct-JSON template and schema-constrained decoding, compare other
+test on other system types and models, fix the number of threats requested per language, test a corrected direct-JSON template and schema-constrained decoding, compare other
 diversity sources such as personas or critic passes, and add semantic matching so that mislabelled but correct threats are
 credited.
 
@@ -300,14 +300,15 @@ credited.
 \item \textbf{Validity of non-gold threats.} An LLM judge (GPT-4.1) rated 40 sampled non-gold threats per language as
       valid / plausible / invalid: EN \res{valENvalid}/\res{valENplausible}/\res{valENinvalid}\%,
       ZH \res{valZHvalid}/\res{valZHplausible}/\res{valZHinvalid}\%, RU \res{valRUvalid}/\res{valRUplausible}/\res{valRUinvalid}\%,
-      VI \res{valVIvalid}/\res{valVIplausible}/\res{valVIinvalid}\%. Non-gold threats are therefore mostly not hallucinations,
-      and recall under-counts useful output; the higher invalid counts for Vietnamese and Chinese (5/40 and 4/40 vs.\ 1/40)
+      VI \res{valVIvalid}/\res{valVIplausible}/\res{valVIinvalid}\%. Most sampled non-gold threats were thus rated valid or
+      plausible by the judge, which suggests that recall under-counts useful output, although this assessment has not been
+      validated by human experts; the higher invalid counts for Vietnamese and Chinese (5/40 and 4/40 vs.\ 1/40)
       are too small to interpret. Because the judge may share model-family biases with GPT-4.1-mini, a second rater from a
       different family (Claude), blind to language and to the judge's labels, following the same codebook with access to the
       infrastructure code, labelled a random subsample of 20 items. Agreement was 75\% (Cohen's $\kappa=0.40$, bootstrap
       95\% CI $[-0.08, 0.78]$; Gwet's AC1 $=0.69$, robust to the skewed label distribution), and 19 of 20 on invalid vs.\ not
-      invalid. The wide $\kappa$ interval means that agreement on the three-way label is uncertain; the binary
-      invalid-vs.-not judgement is more stable.
+      invalid. The wide $\kappa$ interval means that agreement on the three-way label is uncertain. Agreement between two
+      models does not establish correctness, and human expert validation of the codebook has not yet been performed.
 \item \textbf{Models, languages and reproduction.} We used one model family: GPT-4.1-mini for the full grid and GPT-4.1 for the
       baseline and a direct-JSON replication. We chose four languages for resource level and team expertise; prompts were
       machine-translated and checked by back-translation, not by native experts. Our 60 reserve scenarios differ from those

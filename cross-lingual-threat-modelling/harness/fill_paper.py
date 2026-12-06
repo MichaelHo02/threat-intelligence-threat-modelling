@@ -32,6 +32,7 @@ def pval(p):
 
 def test_macros(prefix, t, out):
     out[f"{prefix}Delta"] = pp(t["mean_diff"])
+    out[f"{prefix}Abs"] = f"{abs(100 * t['mean_diff']):.1f}"
     out[f"{prefix}CI"] = f"[{pp(t['ci95'][0])}, {pp(t['ci95'][1])}]"
     if "p_holm" in t:
         out[f"{prefix}P"] = pval(t["p_holm"])
@@ -125,9 +126,18 @@ def main(split):
                 test_macros(f"sm{rep}Cwe", exa[rep]["sizematched_cross_vs_monoEN"]["cwe"], m)
                 test_macros(f"sm{rep}Att", exa[rep]["sizematched_cross_vs_monoEN"]["att"], m)
                 m[f"rawCross{rep}"] = pp(exa[rep]["tost_cross_vs_monoEN_cwe"]["mean_diff"])
+                m[f"rawCross{rep}Abs"] = f"{abs(100 * exa[rep]['tost_cross_vs_monoEN_cwe']['mean_diff']):.1f}"
                 tr = exa[rep]["tost_cross_vs_monoEN_cwe"]
                 m[f"rawCross{rep}CI"] = f"[{pp(tr['ci90'][0])}, {pp(tr['ci90'][1])}]"
                 m[f"rawCross{rep}Tost"] = pval(tr["p_tost"])
+    # TOST sensitivity to the equivalence margin (margin chosen after the primary result was known)
+    pcsv = RESULTS / MAIN / f"explore_R1_{split}.csv"
+    if pcsv.exists():
+        import explore
+        ps = pd.read_csv(pcsv)
+        for name, mg in [("Two", 0.02), ("Three", 0.03), ("Four", 0.04), ("Five", 0.05)]:
+            r = explore.tost(ps.k4_cross_cwe, ps.k4_mono_EN_cwe, margin=mg)
+            m[f"tostM{name}"] = pval(r["p_tost"])
     gaps = RESULTS / MAIN / "gaps_cwe.csv"
     if gaps.exists():
         g = pd.read_csv(gaps)
