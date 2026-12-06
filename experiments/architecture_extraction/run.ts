@@ -1,3 +1,4 @@
+import { gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -5,10 +6,12 @@ import { parseArgs } from "node:util";
 import { getGlobalTraceProvider, OpenAIProvider, Runner, withTrace } from "@openai/agents";
 import pLimit from "p-limit";
 import { parse } from "yaml";
-import { extractMap, MissingEvidenceError, topologyFilename } from "./extraction.js";
+import { MissingEvidenceError, topologyFilename } from "./extraction.js";
 import { checkThreagile, readThreagile } from "./threagile.js";
 import { topologySchema } from "./schema.js";
 import { mean, score, summarize, type Gold, type Scores } from "./score.js";
+
+import { methods, runVariant, type Method } from "./variants.js";
 
 type Case = {
   id: string;
@@ -20,11 +23,11 @@ type Case = {
   exclude_from_scoring?: Partial<Record<keyof Scores, string>>;
 };
 type Manifest = { model: string; cases: Case[] };
-const methods = ["direct", "direct_structured"] as const;
 const variantModel = "gpt-4.1-2025-04-14";
-type Method = (typeof methods)[number];
 type Row = {
   case: string;
+  repeat: number;
+  control_run: string;
   method: Method;
   cohort: string;
   status: "ok" | "failed" | "missing_evidence" | "missing";
@@ -32,6 +35,9 @@ type Row = {
   trace_id: string | null;
   scores: Scores | null;
   yaml_scores: Scores | null;
+  uniform_sample_f1?: number;
+  direct: Scores;
+  direct_structured: Scores;
 };
 
 const root = import.meta.dirname;
@@ -63,40 +69,23 @@ function progress(phase: string, step: number, of: number, metrics?: Record<stri
 }
 
 function report(rows: Row[]) {
-  return Object.fromEntries(["all", "architecture", "sebs-flow"].map((cohort) => {
-    const selected = rows.filter((row) => cohort === "all" || row.cohort === cohort);
-    const methodReports = Object.fromEntries(methods.map((method) => {
-      const attempts = selected.filter((row) => row.method === method);
-      const valid = attempts.filter((row) => row.scores !== null);
-      return [method, {
-        expected: attempts.length,
-        runnable: attempts.filter(({ status }) => status === "ok").length,
-        topology_scored: valid.length,
-        failed: attempts.filter((row) => row.status === "failed").length,
-        missing_evidence: attempts.filter((row) => row.status === "missing_evidence").length,
-        missing: attempts.filter((row) => row.status === "missing").length,
-        metrics: summarize(valid.map((row) => row.scores!)),
-        yaml_metrics: summarize(attempts.flatMap(({ yaml_scores }) => yaml_scores ? [yaml_scores] : [])),
-      }];
-    }));
-
-    function compare(key: "scores" | "yaml_scores") {
-      const direct = new Map(selected.filter(({ method }) => method === "direct")
-        .map((row) => [row.case, row[key]?.data_flows?.f1]));
-      const changes = selected.flatMap((row) => {
-        const baseline = direct.get(row.case);
-        const variant = row[key]?.data_flows?.f1;
-        return row.method === "direct_structured" && baseline != null && variant != null
-          ? [variant - baseline] : [];
-      });
-      return { f1_change: mean(changes), paired_cases: changes.length };
-    }
-
-    return [cohort, {
-      methods: methodReports,
-      topology_complete: selected.every((row) => row.scores !== null),
-      paired_data_flow_f1_change: { "structured-minus-direct": compare("scores") },
-      paired_yaml_data_flow_f1_change: compare("yaml_scores"),
+  return Object.fromEntries(methods.map((method) => {
+    const attempts = rows.filter((row) => row.method === method);
+    const paired = attempts.filter((row) => row.yaml_scores !== null);
+    return [method, {
+      expected: attempts.length,
+      runnable: paired.length,
+      failed: attempts.filter(({ status }) => status === "failed").length,
+      missing_evidence: attempts.filter(({ status }) => status === "missing_evidence").length,
+      missing: attempts.filter(({ status }) => status === "missing").length,
+      topology: summarize(attempts.flatMap(({ scores }) => scores ? [scores] : [])),
+      final_yaml: summarize(paired.map(({ yaml_scores }) => yaml_scores!)),
+      paired_direct_yaml: summarize(paired.map(({ direct }) => direct)),
+      paired_structured_yaml: summarize(paired.map(({ direct_structured }) => direct_structured)),
+      thinktwice_delta_vs_uniform: method === "thinktwice" ? mean(paired.flatMap((row) =>
+        row.uniform_sample_f1 === undefined ? [] : [row.yaml_scores!.data_flows!.f1! - row.uniform_sample_f1])) : undefined,
+      f1_delta_vs_direct: mean(paired.map((row) => row.yaml_scores!.data_flows!.f1! - row.direct.data_flows!.f1!)),
+      f1_delta_vs_structured: mean(paired.map((row) => row.yaml_scores!.data_flows!.f1! - row.direct_structured.data_flows!.f1!)),
     }];
   }));
 }
@@ -107,7 +96,7 @@ async function main() {
     output: { type: "string", default: "architecture-results" },
     preflight: { type: "boolean" },
     "score-only": { type: "boolean" },
-    concurrency: { type: "string", default: "4" },
+    concurrency: { type: "string", default: "6" },
   } });
   const concurrency = Number(options.concurrency);
   if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
@@ -119,6 +108,15 @@ async function main() {
   const manifest = parse(await readFile(join(root, "data", "manifest.yaml"), "utf8")) as Manifest;
   if (manifest.cases.length !== 20 || new Set(manifest.cases.map(({ id }) => id)).size !== 20) {
     throw new Error("Expected the frozen set of 20 unique cases.");
+  }
+  type Control = { input_sha256: string; gold_sha256: string; direct: { yaml: string }; direct_structured: { yaml: string } };
+  const controlFile = await readFile(join(root, "data/frozen-replicate-controls.json.gz"));
+  const controlBundle = JSON.parse(gunzipSync(controlFile).toString("utf8")) as {
+    model: string; runs: { id: string; commit: string; cases: Record<string, Control> }[];
+  };
+  if (controlBundle.model !== variantModel || controlBundle.runs.length !== 3 ||
+      new Set(controlBundle.runs.map(({ id }) => id)).size !== 3) {
+    throw new Error("Expected three fresh compatible control runs");
   }
   const cases = await Promise.all(manifest.cases.map(async (spec) => {
     const [gold, packet] = await Promise.all([
@@ -135,35 +133,47 @@ async function main() {
       if (!reason.trim()) throw new Error(`Missing exclusion reason: ${spec.id}/${dimension}`);
       scorableGold[dimension as keyof Scores] = null;
     }
-    return { spec, gold: scorableGold, spans: packet.spans.map(({ text }) => text) };
+    const controls = controlBundle.runs.map((run) => {
+      const c = run.cases[spec.id];
+      if (c?.input_sha256 !== spec.input_sha256 || c.gold_sha256 !== spec.gold_sha256) {
+        throw new Error(`Incompatible control ${run.id} for ${spec.id}`);
+      }
+      const direct = score(readThreagile(c.direct.yaml), scorableGold);
+      const direct_structured = score(readThreagile(c.direct_structured.yaml), scorableGold);
+      if (direct.data_flows?.f1 == null || direct_structured.data_flows?.f1 == null) throw new Error(`Missing flow gold for ${spec.id}`);
+      return { id: run.id, draft: c.direct_structured.yaml, direct, direct_structured };
+    });
+    return { spec, gold: scorableGold, controls, spans: packet.spans.map(({ text }) => text) };
   }));
-  console.log(`Fresh Direct YAML versus Direct Structured on ${variantModel}, temperature=0: ${cases.length} live pairs.`);
+  console.log(`Three repeats of ${methods.length} variant arms on ${cases.length} inputs using ${variantModel}. Control snapshots ${controlBundle.runs.map(({ id }) => id).join(", ")}.`);
   progress("preflight", 1, 1);
   if (options.preflight) return;
 
   if (!options["score-only"]) await checkThreagile();
   const configSha = digest(Buffer.concat(await Promise.all(
-    ["extraction.ts", "structured-threagile.ts", "threagile.ts", "schema.ts", "run.ts", "score.ts", "vendor/threagile/schema.json", "package-lock.json"].map((file) => readFile(join(root, file))),
+    ["variants.ts", "aevs.ts", "edc.ts", "thinktwice.ts", "decompose.ts", "flow-review.ts", "extraction.ts", "structured-threagile.ts", "threagile.ts", "schema.ts", "run.ts", "score.ts", "vendor/threagile/schema.json", "package-lock.json"].map((file) => readFile(join(root, file))),
   )));
   const runner = options["score-only"] ? null : new Runner({
     modelProvider: new OpenAIProvider({ useResponses: false }),
     traceIncludeSensitiveData: false,
   });
   const limit = pLimit(concurrency);
-  const total = cases.length * methods.length;
+  const total = cases.length * methods.length * controlBundle.runs.length;
   let completed = 0;
   console.log(`Concurrent case-method attempts: ${concurrency}`);
   progress("extract", 0, total);
-  const rows = await Promise.all(cases.flatMap(({ spec, gold, spans }) => methods.map((method) =>
+  const rows = await Promise.all(controlBundle.runs.flatMap((_, repeat) => cases.flatMap(({ spec, gold, spans, controls }) => methods.map((method) =>
     limit(async (): Promise<Row> => {
-      const topologyPath = join(output, "predictions", spec.id, method, topologyFilename);
-      const receiptPath = join(output, "status", spec.id, `${method}.json`);
-      const identity = digest(JSON.stringify([configSha, variantModel, spec.input_sha256, method]));
+      const control = controls[repeat];
+      const topologyPath = join(output, `repeat-${repeat + 1}`, "predictions", spec.id, method, topologyFilename);
+      const receiptPath = join(dirname(topologyPath), "receipt.json");
+      const identity = digest(JSON.stringify([configSha, variantModel, spec.input_sha256, method, control.id, digest(control.draft)]));
       const receipt = await readJson(receiptPath) as {
         identity: string; status: Row["status"]; error: string | null; trace_id: string | null;
       } | null;
       const row: Row = {
-        case: spec.id, method, cohort: spec.cohort, status: "missing",
+        case: spec.id, method, cohort: spec.cohort, repeat: repeat + 1, control_run: control.id, status: "missing",
+        direct: control.direct, direct_structured: control.direct_structured,
         scores: null, yaml_scores: null, error: null, trace_id: receipt?.identity === identity ? receipt.trace_id : null,
       };
       if (receipt?.identity === identity) {
@@ -173,13 +183,13 @@ async function main() {
       if (runner && row.status !== "ok") {
         await mkdir(dirname(topologyPath), { recursive: true });
         await rm(topologyPath, { force: true });
-        const label = `${spec.id} ${method}`;
+        const label = `repeat ${repeat + 1} ${spec.id} ${method}`;
         try {
           await withTrace("Threagile architecture extraction", async (trace) => {
             row.trace_id = trace.traceId;
             console.log(`${label}: running agent, trace_id=${trace.traceId}`);
-            await extractMap(runner, variantModel, "direct", spans, join(dirname(topologyPath), "threagile.yaml"), label, undefined, method === "direct_structured");
-          }, { metadata: { case: spec.id, method } });
+            await runVariant(runner, variantModel, method, spans, control.draft, dirname(topologyPath), label);
+          }, { metadata: { case: spec.id, method, repeat: String(repeat + 1) } });
           row.status = "ok";
           row.error = null;
         } catch (error) {
@@ -195,34 +205,37 @@ async function main() {
       if (row.status === "ok") {
         const yaml = await readFile(join(dirname(topologyPath), "threagile.yaml"), "utf8");
         row.yaml_scores = score(readThreagile(yaml), gold);
+        if (method === "thinktwice") {
+          const draws = await Promise.all([1, 2, 3].map(async (sample) => {
+            const candidate = await readFile(join(dirname(topologyPath), `sample-${sample}`, "threagile.yaml"), "utf8");
+            return score(readThreagile(candidate), gold).data_flows!.f1!;
+          }));
+          row.uniform_sample_f1 = mean(draws)!;
+        }
       }
       console.log(`${spec.id} ${method}: status=${row.status}, topology data-flow F1=${row.scores?.data_flows?.f1 ?? "n/a"}`, row.error ?? "");
       progress("extract", ++completed, total);
       return row;
     }),
-  )));
+  ))));
   progress("score", 0, 1);
-  const summary = report(rows);
-  const reportWithExclusions = { ...summary, model: variantModel, temperature: 0, fresh_pairs: cases.length };
+  const summary = {
+    model: variantModel, expected_attempts: total, source_controls: controlBundle.runs.map(({ id, commit }) => ({ id, commit })),
+    repeats: controlBundle.runs.map((_, repeat) => report(rows.filter((row) => row.repeat === repeat + 1))),
+    aggregate: report(rows),
+  };
   await save(join(output, "scores.json"), rows);
-  await save(join(output, "summary.json"), reportWithExclusions);
+  await save(join(output, "summary.json"), summary);
   const metrics: Record<string, number> = {};
   for (const method of methods) {
-    const { expected, runnable, metrics: scores, yaml_metrics } = summary.all.methods[method];
-    if (expected) metrics[`${method}_runnable_rate`] = runnable / expected;
-    if (runnable === expected && yaml_metrics.data_flows.f1 !== null) {
-      metrics[`${method}_yaml_flow_f1`] = yaml_metrics.data_flows.f1;
+    const result = summary.aggregate[method];
+    metrics[`${method}_replicated_runnable_rate`] = result.runnable / result.expected;
+    if (result.runnable === result.expected && result.f1_delta_vs_structured !== null) {
+      metrics[`${method}_replicated_flow_delta`] = result.f1_delta_vs_structured;
     }
-    const f1 = scores.data_flows.f1;
-    if (summary.all.topology_complete && f1 !== null) metrics[`${method}_data_flow_f1`] = f1;
   }
-  const pairedYaml = summary.all.paired_yaml_data_flow_f1_change;
-  if (pairedYaml.paired_cases === cases.length && pairedYaml.f1_change !== null) {
-    metrics.replicate_yaml_flow_f1_delta = pairedYaml.f1_change;
-  }
-  metrics.replicate_paired_yaml_cases = pairedYaml.paired_cases;
   progress("score", 1, 1, metrics);
-  console.log(JSON.stringify(reportWithExclusions));
+  console.log(JSON.stringify({ ...summary, repeats: undefined }));
   if (runner) await getGlobalTraceProvider().forceFlush();
 }
 
