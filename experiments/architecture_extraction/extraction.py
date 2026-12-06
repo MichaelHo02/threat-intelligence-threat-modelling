@@ -64,6 +64,16 @@ def request(client, model, schema, instructions, payload, limit):
             if attempt == 2:
                 raise
             token_cap = min(token_cap * 2, 26000)
+            if schema is Anchors and not any(
+                message["content"].startswith("The anchor list exceeded") for message in messages[2:]
+            ):
+                messages.append({
+                    "role": "user",
+                    "content": "The anchor list exceeded the output limit. Return at most "
+                               "160 distinct anchors, each at most 12 words. Prefer short, "
+                               "exact quotes that support different architecture facts. "
+                               "Include the full document in your search and follow the same guidance.",
+                })
             print(f"Retry {schema.__name__}: truncated output, cap={token_cap}", flush=True)
         except ValidationError as error:
             if attempt == 2:
