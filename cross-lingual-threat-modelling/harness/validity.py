@@ -97,9 +97,17 @@ def main(a):
     jf = OUT / f"judged_{a.split}.jsonl"
     sheet = OUT / f"human_sheet_{a.split}.csv"
     if a.agreement:
-        h = pd.read_csv(sheet).dropna(subset=["human_label"])
+        if a.rater_file:  # an independent second rater's sheet: columns id, <label column>
+            h = pd.read_csv(a.rater_file).rename(columns={a.label_col: "human_label"})
+        else:
+            h = pd.read_csv(sheet)
+        h = h.dropna(subset=["human_label"])
         j = {r["id"]: r["judge_label"] for r in map(json.loads, jf.read_text().splitlines())}
         hl, jl = list(h.human_label.str.strip().str.lower()), [j[i] for i in h.id]
+        print(pd.crosstab(pd.Series(hl, name="rater2"), pd.Series(jl, name="judge")).to_string())
+        # Binary collapse used in the paper: invalid vs. not invalid (hallucination check)
+        hb, jb = ["invalid" if x == "invalid" else "valid" for x in hl], ["invalid" if x == "invalid" else "valid" for x in jl]
+        print(json.dumps({"binary_raw_agreement": sum(x == y for x, y in zip(hb, jb)) / len(hb)}))
         print(json.dumps({"n": len(hl), "raw_agreement": sum(x == y for x, y in zip(hl, jl)) / len(hl),
                           "cohen_kappa": kappa(hl, jl)}, indent=1))
         return
@@ -126,4 +134,6 @@ if __name__ == "__main__":
     ap.add_argument("--per-lang", type=int, default=40)
     ap.add_argument("--human-n", type=int, default=20)
     ap.add_argument("--agreement", action="store_true")
+    ap.add_argument("--rater-file", default="")
+    ap.add_argument("--label-col", default="rater2_label")
     main(ap.parse_args())
