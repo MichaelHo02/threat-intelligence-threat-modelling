@@ -3,9 +3,9 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { getGlobalTraceProvider, OpenAIProvider, Runner, withTrace } from "@openai/agents";
 import { parse } from "yaml";
-import { analyzeThreagile, checkThreagile, readThreagile } from "./threagile.js";
+import { readThreagile } from "./threagile.js";
 import { canonicalizer, score, type Gold } from "./score.js";
-import { applyReview, discoverFlows, reviewFlows } from "./flow-review.js";
+import { discoverFlows } from "./flow-review.js";
 
 type Case = {
   id: string;
@@ -67,51 +67,54 @@ async function main() {
     throw new Error("Expected two audited misses with both endpoints already present");
   }
   console.log(`MediaStore diagnostic using ${variantModel}; draft from ${frozen.draft_run} at ${frozen.draft_commit}`);
+  const webhook = JSON.parse(await readFile(join(root, "data/webhook-direction-check.json"), "utf8")) as {
+    id: string;
+    assets: { id: string; name: string }[];
+    sources: { text: string }[];
+    targets: { source: string; target: string; span: number }[];
+  };
+  const pairKey = (source: string, target: string) => key([source, target]);
+  const cases = [
+    { id: caseId, scope: "development", spans, assets: draft.assets,
+      targets: targets.map(([source, target]) => ({ source, target, span: null as number | null })),
+      normalizeId: (id: string) => names.get(id)! },
+    { id: webhook.id, scope: "new diagnostic", spans: webhook.sources.map(({ text }) => text), assets: webhook.assets,
+      targets: webhook.targets, normalizeId: (id: string) => id },
+  ];
+  if (webhook.targets.length !== 2 || webhook.targets.some(({ source, target, span }) =>
+    !webhook.assets.some(({ id }) => id === source) || !webhook.assets.some(({ id }) => id === target) ||
+    !webhook.sources[span]?.text.trim())) throw new Error("Invalid webhook references");
   progress("preflight", 1, 1);
   if (process.argv.includes("--preflight")) return;
-
-  await checkThreagile();
-  await mkdir(output, { recursive: true });
-  await writeFile(join(output, "draft.yaml"), frozen.yaml, "utf8");
   const runner = new Runner({ modelProvider: new OpenAIProvider({ useResponses: false }), traceIncludeSensitiveData: false });
-  let traceId: string | null = null;
+  const arms = ["original", "direction_check"] as const;
+  const total = cases.length * arms.length;
+  let completed = 0;
+  progress("extract", 0, total);
   try {
-    await withTrace("Independent source-first MediaStore diagnostic", async (trace) => {
-      traceId = trace.traceId;
-      progress("extract", 0, 2);
-      const discovery = await discoverFlows(runner, variantModel, spans, draft.assets);
-      await save(join(output, "discovery.json"), discovery);
-      progress("extract", 1, 2);
-      const observed = new Set(discovery.checked.map(({ source, target }) => key([names.get(source)!, names.get(target)!])));
-      const review = await reviewFlows(runner, variantModel, "odr_review", frozen.yaml, spans, discovery.checked);
-      const applied = applyReview(frozen.yaml, spans, review);
-      await save(join(output, "review.json"), { review, outcomes: applied.outcomes });
-      const yamlPath = join(output, "threagile.yaml");
-      await writeFile(yamlPath, applied.yaml, "utf8");
-      let validationError: string | null = null;
-      try {
-        await analyzeThreagile(yamlPath, output);
-      } catch (error) {
-        validationError = error instanceof Error ? error.message : String(error);
-      }
-      progress("extract", 2, 2);
-      progress("score", 0, 1);
-      const final = validationError === null ? score(readThreagile(applied.yaml), gold).data_flows! : null;
-      const finalMisses = new Set(final?.missed.map((flow) => JSON.stringify(flow)));
-      const targetResults = targets.map((flow) => ({
-        flow, discovered_with_matching_quote: observed.has(key(flow)),
-        present_in_runnable_yaml: final === null ? null : !finalMisses.has(key(flow)),
-      }));
-      const summary = { case: caseId, model: variantModel, trace_id: traceId, baseline_run: frozen.draft_run,
-        baseline_commit: frozen.draft_commit, quote_check: "verbatim only", target_results: targetResults,
-        initial, final, validation_error: validationError };
-      await save(join(output, "summary.json"), summary);
-      console.log(JSON.stringify(summary));
-      progress("score", 1, 1, {
-        independent_targets_discovered: targetResults.filter((row) => row.discovered_with_matching_quote).length,
-        ...(final && { independent_targets_in_runnable_yaml: targetResults.filter((row) => row.present_in_runnable_yaml).length }),
-      });
-    });
+    const results = await Promise.all(cases.flatMap((testCase) => arms.map(async (arm) => {
+      return withTrace("Source-first direction comparison", async (trace) => {
+        const { id, scope, spans, assets, targets, normalizeId } = testCase;
+        const result = await discoverFlows(runner, variantModel, spans, assets, arm === "direction_check");
+        const matched = targets.map((target) => ({
+          ...target,
+          matches: result.checked.filter((flow) =>
+            pairKey(normalizeId(flow.source), normalizeId(flow.target)) === pairKey(target.source, target.target) &&
+            (target.span === null || flow.span === target.span)),
+        }));
+        const row = { id, scope, arm, trace_id: trace.traceId, ...result, targets: matched,
+          matched_targets: matched.filter(({ matches }) => matches.length).length };
+        await save(join(output, id, `${arm}.json`), row);
+        progress("extract", ++completed, total);
+        return row;
+      }, { metadata: { case: testCase.id, arm } });
+    })));
+    progress("score", 0, 1);
+    const summary = results.map(({ id, scope, arm, matched_targets, targets }) => ({ id, scope, arm, matched_targets, targets }));
+    await save(join(output, "summary.json"), { model: variantModel, summary });
+    console.log(JSON.stringify({ model: variantModel, summary }));
+    progress("score", 1, 1, Object.fromEntries(summary.map(({ id, arm, matched_targets }) =>
+      [`${id === caseId ? "mediastore" : "webhook"}_${arm}_flow_matches`, matched_targets])));
   } finally {
     await getGlobalTraceProvider().forceFlush();
   }

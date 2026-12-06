@@ -1,0 +1,22 @@
+{
+  "id": "github-webhook-delivery",
+  "scope": "A direct webhook delivery and its HTTP acknowledgement. Endpoint inventory is supplied.",
+  "assets": [
+    {"id":"github","name":"GitHub"},
+    {"id":"webhook-server","name":"Webhook receiver server"}
+  ],
+  "sources": [
+    {
+      "url":"https://docs.github.com/en/webhooks/about-webhooks#about-webhooks-on-github",
+      "text":"GitHub will send an HTTP request with data about the event to the URL that you specified."
+    },
+    {
+      "url":"https://docs.github.com/en/webhooks/using-webhooks/handling-webhook-deliveries#ruby-example-explanation",
+      "text":"Your server should respond with a 2XX response within 10 seconds of receiving a webhook delivery."
+    }
+  ],
+  "targets": [
+    {"source":"github","target":"webhook-server","kind":"event HTTP request","span":0},
+    {"source":"webhook-server","target":"github","kind":"HTTP acknowledgement","span":1}
+  ]
+}
