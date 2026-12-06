@@ -8,7 +8,7 @@ import { extractAevs } from "./aevs.js";
 
 test("restores complete transfers, verifies partial ones and supplements unused anchors", async () => {
   const first = {
-    source: "Alpha", relation: "transfer", target: "Beta", data: null,
+    source: "/span[0]/tok[0]", relation: "transfer", target: "Beta", data: null,
     sourceAnchor: 0, relationAnchor: 1, targetAnchor: 2, dataAnchor: null,
   };
   const partial = {
@@ -42,6 +42,9 @@ test("restores complete transfers, verifies partial ones and supplements unused 
       judgments: [{ index: 1, verdict: "supported", evidence: [0, 1] }],
     } },
     { check: /unused.*publishes to/, value: { flows: [first, supplement] } },
+    { check: /candidates.*Gamma/, value: {
+      judgments: [{ index: 0, verdict: "supported", evidence: [2] }],
+    } },
   ];
 
   const model: Model = {
@@ -73,7 +76,7 @@ test("restores complete transfers, verifies partial ones and supplements unused 
     const evidence = JSON.parse(await readFile(join(directory, "topology-evidence.json"), "utf8"));
     assert.equal(evidence.anchors.length, 5);
     assert.deepEqual(evidence.candidates.map(({ phase, decision }: { phase: string; decision: string }) => [phase, decision]),
-      [["initial", "restored"], ["initial", "verified"], ["supplement", "restored"]]);
+      [["initial", "restored"], ["initial", "verified"], ["supplement", "verified"]]);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

@@ -21,7 +21,7 @@ type Case = {
   exclude_from_scoring?: Partial<Record<keyof Scores, string>>;
 };
 type Manifest = { model: string; cases: Case[] };
-const methods = ["direct", "aevs_previous", "aevs"] as const;
+const methods = ["direct", "aevs"] as const;
 type Method = (typeof methods)[number];
 type Row = {
   case: string;
@@ -31,19 +31,7 @@ type Row = {
   error: string | null;
   trace_id: string | null;
   scores: Scores | null;
-};
-
-type FrozenArm = Pick<Row, "status" | "error" | "trace_id"> & { topology: unknown };
-type FrozenBaselines = {
-  run_id: string;
-  commit: string;
-  model: string;
-  cases: Record<string, {
-    input_sha256: string;
-    gold_sha256: string;
-    direct: FrozenArm;
-    aevs_previous: FrozenArm;
-  }>;
+  initial_candidate_recall: number | null;
 };
 
 const root = import.meta.dirname;
@@ -92,6 +80,8 @@ function report(rows: Row[]) {
         failed: attempts.filter((row) => row.status === "failed").length,
         missing_evidence: attempts.filter((row) => row.status === "missing_evidence").length,
         missing: attempts.filter((row) => row.status === "missing").length,
+        initial_candidate_recall: mean(attempts.flatMap(({ initial_candidate_recall }) =>
+          initial_candidate_recall === null ? [] : [initial_candidate_recall])),
         metrics: summarize(valid.map((row) => row.scores!)),
       }];
     }));
@@ -111,7 +101,6 @@ function report(rows: Row[]) {
       topology_complete: selected.every((row) => row.scores !== null),
       paired_data_flow_f1_change: {
         "aevs-minus-direct": compare("direct", "aevs"),
-        "aevs-minus-previous": compare("aevs_previous", "aevs"),
       },
     }];
   }));
@@ -136,13 +125,11 @@ async function main() {
   if (manifest.cases.length !== 20 || new Set(manifest.cases.map(({ id }) => id)).size !== 20) {
     throw new Error("Expected the frozen set of 20 unique cases.");
   }
-  const baseline = JSON.parse(await readFile(join(root, "data", "frozen-baselines.json"), "utf8")) as FrozenBaselines;
-  if (baseline.model !== manifest.model) throw new Error("Frozen baseline uses a different model.");
-  const cases = await Promise.all(manifest.cases.map(async (spec) => {
-    const frozen = baseline.cases[spec.id];
-    if (frozen?.input_sha256 !== spec.input_sha256 || frozen.gold_sha256 !== spec.gold_sha256) {
-      throw new Error(`Frozen baseline has a different input or gold: ${spec.id}`);
-    }
+  const diagnosticIds = new Set(["sebs-mapreduce", "sebs-machine-learning", "sebs-video-analysis"]);
+  const selected = [...manifest.cases.filter(({ cohort }) => cohort === "architecture").slice(0, 7),
+    ...manifest.cases.filter(({ id }) => diagnosticIds.has(id))];
+  if (selected.length !== 10) throw new Error("Expected ten paired diagnostic cases.");
+  const cases = await Promise.all(selected.map(async (spec) => {
     const [gold, packet] = await Promise.all([
       verifiedJson<Gold>(join(root, "data", spec.gold), spec.gold_sha256),
       verifiedJson<{ document_id: string; spans: { text: string }[] }>(
@@ -161,19 +148,14 @@ async function main() {
       }
       scorableGold[key] = null;
     }
-    const frozenRows = (["direct", "aevs_previous"] as const).map((method): Row => {
-      const { topology, ...result } = frozen[method];
-      return { ...result, method, case: spec.id, cohort: spec.cohort,
-        scores: score(topologySchema.parse(topology), scorableGold) };
-    });
-    return { spec, gold: scorableGold, exclusions, frozenRows, spans: packet.spans.map(({ text }) => text) };
+    return { spec, gold: scorableGold, exclusions, spans: packet.spans.map(({ text }) => text) };
   }));
   const scoring_exclusions = cases.flatMap(({ spec, exclusions }) =>
     exclusions.map(([dimension, reason]) => ({ case: spec.id, dimension, reason })),
   );
   console.log(`Verified ${cases.length} input/gold pairs.`);
   console.log(`Disabled ${scoring_exclusions.length} case/dimension annotations for scoring.`);
-  console.log(`Re-scored 20 Direct and 20 previous AEVS outputs from run ${baseline.run_id}; only revised AEVS calls the model.`);
+  console.log(`Paired Direct and AEVS on ${manifest.model}: ${cases.map(({ spec }) => spec.id).join(", ")}`);
   progress("preflight", 1, 1);
   if (options.preflight) return;
 
@@ -186,13 +168,12 @@ async function main() {
     traceIncludeSensitiveData: false,
   });
   const limit = pLimit(concurrency);
-  const total = cases.length;
+  const total = cases.length * methods.length;
   let completed = 0;
   console.log(`Concurrent case-method attempts: ${concurrency}`);
   progress("extract", 0, total);
-  const newRows = await Promise.all(cases.map(({ spec, gold, spans }) =>
+  const rows = await Promise.all(cases.flatMap(({ spec, gold, spans }) => methods.map((method) =>
     limit(async (): Promise<Row> => {
-      const method = "aevs";
       const outputPath = join(output, "predictions", spec.id, method, "threagile.yaml");
       const topologyPath = join(dirname(outputPath), topologyFilename);
       const receiptPath = join(output, "status", spec.id, `${method}.json`);
@@ -202,7 +183,7 @@ async function main() {
       } | null;
       const row: Row = {
         case: spec.id, method, cohort: spec.cohort, status: "missing",
-        scores: null, error: null, trace_id: receipt?.identity === identity ? receipt.trace_id : null,
+        scores: null, initial_candidate_recall: null, error: null, trace_id: receipt?.identity === identity ? receipt.trace_id : null,
       };
       if (receipt?.identity === identity) {
         row.status = receipt.status;
@@ -216,7 +197,9 @@ async function main() {
           await withTrace("Threagile architecture extraction", async (trace) => {
             row.trace_id = trace.traceId;
             console.log(`${label}: running agent, trace_id=${trace.traceId}`);
-            const topology = await extractAevs(runner, manifest.model, spans, label, topologyPath);
+            const topology = method === "aevs"
+              ? await extractAevs(runner, manifest.model, spans, label, topologyPath)
+              : undefined;
             return extractMap(runner, manifest.model, method, spans, outputPath, label, topology);
           }, { metadata: { case: spec.id, method } });
           row.status = "ok";
@@ -231,15 +214,27 @@ async function main() {
         const topology = await readJson(topologyPath);
         if (topology !== null) row.scores = score(topologySchema.parse(topology), gold);
       }
+      if (method === "aevs" && row.scores) {
+        const evidence = await readJson(topologyPath.replace(/\.json$/, "-evidence.json")) as {
+          initial_candidates?: import("./schema.js").Flow[];
+        } | null;
+        if (evidence?.initial_candidates) {
+          const flows = evidence.initial_candidates;
+          const names = new Set(flows.flatMap(({ source, target }) => [source, target]));
+          row.initial_candidate_recall = score({
+            assets: [...names].map((name) => ({ id: name, name })),
+            data_flows: flows, trust_boundaries: [], memberships: [],
+          }, gold).data_flows?.recall ?? null;
+        }
+      }
       console.log(`${spec.id} ${method}: Threagile=${row.status}, topology data-flow F1=${row.scores?.data_flows?.f1 ?? "n/a"}`, row.error ?? "");
       progress("extract", ++completed, total);
       return row;
     }),
-  ));
-  const rows = [...cases.flatMap(({ frozenRows }) => frozenRows), ...newRows];
+  )));
   progress("score", 0, 1);
   const summary = report(rows);
-  const reportWithExclusions = { ...summary, baseline_run: baseline.run_id, baseline_commit: baseline.commit, scoring_exclusions };
+  const reportWithExclusions = { ...summary, model: manifest.model, scoring_exclusions };
   await save(join(output, "scores.json"), rows);
   await save(join(output, "summary.json"), reportWithExclusions);
   const metrics: Record<string, number> = {};
