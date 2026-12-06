@@ -27,6 +27,7 @@ SERIES = [  # (column key, label, colour, marker) - fixed order, colour follows 
     ("mono_RU", "Russian only", "#f2a600", "D"),
     ("mono_VI", "Vietnamese only", "#ee7fac", "v"),
 ]
+REP_NAME = {"R1": "direct JSON", "R2": "prose then JSON", "R3": "attack trees"}
 METRIC = {"cwe": "CWE recall", "att": "ATT&CK technique recall"}
 rng = np.random.default_rng(2)
 
@@ -46,13 +47,14 @@ def kcurve(model, rep, split):
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.4), sharey=True)
     ks = [1, 2, 3, 4]
     for ax, (m, title) in zip(axes, METRIC.items()):
-        for key, label, col, mk in SERIES:
+        for j, (key, label, col, mk) in enumerate(SERIES):
+            xs = [k + 0.035 * (j - 2) for k in ks]  # small dodge so overlapping series stay visible
             stats_ = [boot_ci(ps[f"k{k}_{key}_{m}"]) for k in ks]
             mu = [s[0] for s in stats_]
             lw = 2.0 if key == "cross" else 1.2
             ax.fill_between(ks, [s[1] for s in stats_], [s[2] for s in stats_], color=col, alpha=0.12, lw=0)
-            ax.plot(ks, mu, color=col, lw=lw, marker=mk, ms=4.5, label=label,
-                    markeredgecolor="white", markeredgewidth=0.8, zorder=3 if key == "cross" else 2)
+            ax.plot(xs, mu, color=col, lw=lw, marker=mk, ms=4.5, label=label,
+                    markeredgecolor="white", markeredgewidth=0.8, zorder=2 if key == "cross" else 3)  # thin series drawn over the thick one stay visible
         ax.set_title(title, color=TEXT, fontsize=9.5, loc="left")
         ax.set_xticks(ks)
         ax.set_xlim(0.8, 4.2)
@@ -61,7 +63,7 @@ def kcurve(model, rep, split):
     axes[0].set_ylabel("Recall of expert codes (mean over scenarios)")
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, frameon=False, fontsize=7.5, loc="lower center", ncol=5, bbox_to_anchor=(0.5, 0.0))
-    fig.suptitle(f"Compute-matched ensembles, {rep}, {split} split ({len(ps)} scenarios); bands = 95% bootstrap CI",
+    fig.suptitle(f"Compute-matched ensembles, {REP_NAME[rep]}, {split} split ({len(ps)} scenarios); bands = 95% bootstrap CI",
                  color=TEXT2, fontsize=8, x=0.01, ha="left")
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     out = FIGS / f"fig_kcurve_{rep}_{split}.png"
@@ -70,21 +72,27 @@ def kcurve(model, rep, split):
     return out
 
 
-def gaps(model, split, top=12):
+def gaps(model, split, top=15, min_n=2):
+    """Lowest find rates among expert CWEs present in >= min_n scenarios (single-scenario codes are too noisy)."""
     g = pd.read_csv(RESULTS / model / "gaps_cwe.csv")
-    g = g[g.n_scenarios_in_gold >= 1].sort_values(["find_rate", "n_scenarios_in_gold"], ascending=[True, False]).head(top)
+    g = g[g.n_scenarios_in_gold >= min_n].sort_values(["find_rate", "n_scenarios_in_gold"], ascending=[True, False]).head(top)
     g = g.iloc[::-1]
-    fig, ax = plt.subplots(figsize=(7.2, 0.22 * len(g) + 0.9))
+    fig, ax = plt.subplots(figsize=(7.2, 0.16 * len(g) + 0.75))
     labels = [f"{c.upper()}  {n[:55]}" for c, n in zip(g.code, g.name.fillna(""))]
     ax.barh(labels, g.find_rate, color="#257de0", height=0.7)
     for y, (r, n, f) in enumerate(zip(g.find_rate, g.n_scenarios_in_gold, g.n_found_by_any_arm)):
-        ax.annotate(f"{f}/{n}", (r, y), xytext=(4, 0), textcoords="offset points", va="center", fontsize=7, color=TEXT2)
+        if f == 0:  # a zero-length bar is invisible: mark it explicitly
+            ax.plot(0, y, marker="o", ms=5, mfc="white", mec="#257de0", mew=1.2, clip_on=False, zorder=3)
+            ax.annotate(f"never found (0/{n})", (0, y), xytext=(7, 0), textcoords="offset points", va="center",
+                        fontsize=7, color=TEXT2)
+        else:
+            ax.annotate(f"{f}/{n}", (r, y), xytext=(4, 0), textcoords="offset points", va="center", fontsize=7, color=TEXT2)
     ax.set_xlim(0, 1.05)
-    ax.set_xlabel("Share of scenarios where any arm found the expert CWE")
+    ax.set_xlabel("Share of scenarios in which any generation found the code")
     ax.tick_params(axis="y", labelsize=7, length=0)
     ax.grid(axis="x", color=GRID, lw=0.6)
     ax.set_axisbelow(True)
-    fig.suptitle(f"Detection gaps: expert CWEs least often found by any condition ({split} split)", color=TEXT,
+    fig.suptitle(f"Detection gaps: expert CWEs (in \u2265{min_n} scenarios) least often found by any generation ({split} split)", color=TEXT,
                  fontsize=9.5, x=0.01, ha="left")
     fig.tight_layout()
     out = FIGS / f"fig_gaps_{split}.png"

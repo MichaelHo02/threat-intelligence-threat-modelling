@@ -249,7 +249,7 @@ of outputs parsed. No generation was a refusal, and 16 of 1{,}440 (English 2, Ch
 \centering
 \figorplaceholder{fig_kcurve_R1_test.png}{Figure 1}
 \caption{Recall of expert CWE (left) and ATT\&CK (right) codes against the number of pooled generations (direct JSON).
-Cross-lingual pools take one generation per language; single-language pools repeat one language. Bands: 95\% bootstrap CI over 30 scenarios.}
+Cross-lingual pools take one generation per language; single-language pools repeat one language. Bands: 95\% bootstrap CI over 30 scenarios. Points are offset slightly along $k$ so that overlapping series stay visible.}
 \label{fig:kcurve}
 \end{figure}
 \textbf{Primary result.} With four generations, cross-lingual pools reached \res{crosscwe}\% CWE recall and English-only pools
@@ -292,7 +292,7 @@ language did not significantly beat three direct-JSON samples (largest gain: Eng
 \begin{figure}[!t]
 \centering
 \figorplaceholder{fig_gaps_test.png}{Figure 2}
-\caption{Expert CWE codes least often found by any of the 48 generations per scenario.}
+\caption{The 15 expert CWE codes (among those in at least two test scenarios) least often found by any of the 48 generations per scenario. Open circles mark codes never found; labels give scenarios found over scenarios where the experts listed the code.}
 \label{fig:gaps}
 \end{figure}
 Sampling is the strongest lever we observed: English CWE recall rises from \res{kOneEN}\% with one generation to \res{kFourEN}\% with four
