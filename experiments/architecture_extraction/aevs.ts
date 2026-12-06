@@ -149,25 +149,45 @@ export async function extractAevs(runner: Runner, model: string | Model, spans: 
     flows = unique([...flows, ...accepted.map(({ flow }) => flow)]);
   }
 
-  const assets = new Map(draft.assets.map((asset) => [normalize(asset.name), asset]));
-  const ids = new Set(draft.assets.map(({ id }) => id));
-  function assetId(name: string) {
+  const assets = new Map<string, Architecture["assets"][number]>();
+  const ids = new Set<string>();
+  const reservedIds = new Set(draft.assets.map(({ id }) => id).filter((id) => id.trim()));
+  const aliases = new Map<string, Set<string>>();
+  function assetId(name: string, preferredId?: string) {
     const key = normalize(name);
     const existing = assets.get(key);
     if (existing) return existing.id;
-    let id = name;
-    while (ids.has(id)) id += "_";
+    let id = preferredId?.trim() && !ids.has(preferredId) ? preferredId : name.trim() || "asset";
+    if (id !== preferredId) {
+      while (ids.has(id) || reservedIds.has(id)) id += "_";
+    }
     ids.add(id);
     assets.set(key, { id, name });
     return id;
   }
+
+  for (const asset of draft.assets) {
+    const id = assetId(asset.name, asset.id);
+    if (!asset.id.trim()) continue;
+    const targets = aliases.get(asset.id) ?? new Set<string>();
+    targets.add(id);
+    aliases.set(asset.id, targets);
+  }
+  const memberships = draft.memberships.flatMap((membership) => {
+    const targets = aliases.get(membership.asset_id);
+    if (targets?.size !== 1) return [];
+    const [asset_id] = targets;
+    return [{ ...membership, asset_id: asset_id! }];
+  });
+  const droppedMemberships = draft.memberships.length - memberships.length;
+  if (droppedMemberships) console.log(`${label}: skipped ${droppedMemberships} memberships with unknown or ambiguous asset IDs`);
 
   const data_flows = flows.map(({ source, target, data }) => ({ source: assetId(source), target: assetId(target), data }));
   const topology: Architecture = {
     assets: [...assets.values()],
     data_flows,
     trust_boundaries: draft.trust_boundaries,
-    memberships: draft.memberships,
+    memberships,
   };
   const errors = referenceErrors(topology);
   if (errors.length) throw new Error(errors.join("\n"));

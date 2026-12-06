@@ -29,8 +29,14 @@ test("restores complete transfers, verifies partial ones and supplements unused 
       { kind: "entity", span: 2, text: "Invented", relationType: null },
     ] } },
     { check: /Anchor|anchor/, value: {
-      assets: [{ id: "a", name: "Alpha" }, { id: "b", name: "Beta" }],
-      trust_boundaries: [], memberships: [], flows: [first, partial],
+      assets: [
+        { id: "a", name: "Alpha" }, { id: "b", name: "Beta" },
+        { id: "alias-b", name: "Beta" }, { id: "a", name: "Delta" },
+        { id: "", name: "Epsilon" },
+      ],
+      trust_boundaries: [{ name: "Internal", zones: ["Private"] }],
+      memberships: ["missing", "a", "alias-b"].map((asset_id) => ({ asset_id, zone: "Private" })),
+      flows: [first, partial],
     } },
     { check: /candidates.*acknowledgment/, value: {
       judgments: [{ index: 1, verdict: "supported", evidence: [0, 1] }],
@@ -57,6 +63,8 @@ test("restores complete transfers, verifies partial ones and supplements unused 
     const topology = await extractAevs(new Runner({ tracingDisabled: true }), model,
       ["Alpha forwards to Beta.", "Beta acknowledges Alpha.", "Beta publishes to Gamma."], "fixture", output);
     assert.equal(steps.length, 0);
+    assert.deepEqual(topology.assets.map(({ id }) => id), ["a", "b", "Delta", "Epsilon", "Gamma"]);
+    assert.deepEqual(topology.memberships, [{ asset_id: "b", zone: "Private" }]);
     assert.deepEqual(topology.data_flows, [
       { source: "a", target: "b", data: null },
       { source: "b", target: "a", data: null },
