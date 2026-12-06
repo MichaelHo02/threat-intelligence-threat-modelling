@@ -120,6 +120,21 @@ def main(model: str, rep: str, split: str):
     out["RQ4"] = {"within_lang_jaccard": float(np.nanmean(jw)), "cross_lang_jaccard": float(np.nanmean(jx)),
                   "test": wilcoxon(jw, jx)}
 
+    # RQ3 (pre-registered in design doc §2, implemented here): representation effect, per language, single-run recall
+    full = pd.read_csv(RESULTS / model / "scores.csv")
+    full = full[full.scenario.isin(data.splits()[split])]
+    if {"R1", "R2", "R3"} <= set(full.rep):
+        rq3 = {}
+        for L in LANGS:
+            t = full[full.lang == L].groupby(["scenario", "rep"])[["cwe", "att"]].mean().unstack("rep")
+            for m in ["cwe", "att"]:
+                tt = t[m].dropna()
+                rq3[f"{L}_R2_vs_R1_{m}"] = wilcoxon(tt["R2"], tt["R1"])
+                rq3[f"{L}_R3_vs_R1_{m}"] = wilcoxon(tt["R3"], tt["R1"])
+        out["RQ3"] = holm(rq3)
+        out["RQ3_means"] = full.groupby(["rep", "lang"])[["cwe", "att", "n_threats", "parse_strict", "invalid_id_rate"]] \
+            .mean().round(4).reset_index().to_dict("records")
+
     path = RESULTS / model / f"analysis_{rep}_{split}.json"
     path.write_text(json.dumps(out, indent=1, default=float))
     print(json.dumps(out, indent=1, default=float))
