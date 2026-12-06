@@ -1,3 +1,4 @@
+import { decomposeArchitecture } from "./decompose.js";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -20,7 +21,7 @@ type Case = {
   exclude_from_scoring?: Partial<Record<keyof Scores, string>>;
 };
 type Manifest = { model: string; cases: Case[] };
-const methods = ["direct", "direct_structured"] as const;
+const methods = ["direct_structured", "decomposed"] as const;
 const variantModel = "gpt-4.1-2025-04-14";
 type Method = (typeof methods)[number];
 type Row = {
@@ -62,45 +63,40 @@ function progress(phase: string, step: number, of: number, metrics?: Record<stri
   console.log("::orx:: " + JSON.stringify({ phase, step, of, m: metrics }));
 }
 
-function report(rows: Row[], diagnosticIds: Set<string>) {
-  return Object.fromEntries(["all", "new_cases", "diagnostic_cases", "architecture", "sebs-flow"].map((cohort) => {
-    const selected = rows.filter((row) => cohort === "all" || row.cohort === cohort ||
-      (cohort === "new_cases" && !diagnosticIds.has(row.case)) ||
-      (cohort === "diagnostic_cases" && diagnosticIds.has(row.case)));
-    const methodReports = Object.fromEntries(methods.map((method) => {
-      const attempts = selected.filter((row) => row.method === method);
-      const valid = attempts.filter((row) => row.scores !== null);
-      return [method, {
-        expected: attempts.length,
-        runnable: attempts.filter(({ status }) => status === "ok").length,
-        topology_scored: valid.length,
-        failed: attempts.filter((row) => row.status === "failed").length,
-        missing_evidence: attempts.filter((row) => row.status === "missing_evidence").length,
-        missing: attempts.filter((row) => row.status === "missing").length,
-        metrics: summarize(valid.map((row) => row.scores!)),
-        yaml_metrics: summarize(attempts.flatMap(({ yaml_scores }) => yaml_scores ? [yaml_scores] : [])),
-      }];
-    }));
-
-    function compare(key: "scores" | "yaml_scores") {
-      const direct = new Map(selected.filter(({ method }) => method === "direct")
-        .map((row) => [row.case, row[key]?.data_flows?.f1]));
-      const changes = selected.flatMap((row) => {
-        const baseline = direct.get(row.case);
-        const variant = row[key]?.data_flows?.f1;
-        return row.method === "direct_structured" && baseline != null && variant != null
-          ? [variant - baseline] : [];
-      });
-      return { f1_change: mean(changes), paired_cases: changes.length };
-    }
-
-    return [cohort, {
-      methods: methodReports,
-      topology_complete: selected.every((row) => row.scores !== null),
-      paired_data_flow_f1_change: { "structured-minus-direct": compare("scores") },
-      paired_yaml_data_flow_f1_change: compare("yaml_scores"),
+function report(selected: Row[]) {
+  const methodReports = Object.fromEntries(methods.map((method) => {
+    const attempts = selected.filter((row) => row.method === method);
+    const valid = attempts.filter((row) => row.scores !== null);
+    return [method, {
+      expected: attempts.length,
+      runnable: attempts.filter(({ status }) => status === "ok").length,
+      topology_scored: valid.length,
+      failed: attempts.filter((row) => row.status === "failed").length,
+      missing_evidence: attempts.filter((row) => row.status === "missing_evidence").length,
+      missing: attempts.filter((row) => row.status === "missing").length,
+      metrics: summarize(valid.map((row) => row.scores!)),
+      yaml_metrics: summarize(attempts.flatMap(({ yaml_scores }) => yaml_scores ? [yaml_scores] : [])),
     }];
   }));
+
+  function compare(key: "scores" | "yaml_scores") {
+    const direct = new Map(selected.filter(({ method }) => method === "direct_structured")
+      .map((row) => [row.case, row[key]?.data_flows?.f1]));
+    const changes = selected.flatMap((row) => {
+      const baseline = direct.get(row.case);
+      const variant = row[key]?.data_flows?.f1;
+      return row.method === "decomposed" && baseline != null && variant != null
+        ? [variant - baseline] : [];
+    });
+    return { f1_change: mean(changes), paired_cases: changes.length };
+  }
+
+  return {
+    methods: methodReports,
+    topology_complete: selected.every((row) => row.scores !== null),
+    paired_data_flow_f1_change: compare("scores"),
+    paired_yaml_data_flow_f1_change: compare("yaml_scores"),
+  };
 }
 
 async function main() {
@@ -128,19 +124,12 @@ async function main() {
       input_sha256: string; gold_sha256: string; topology: unknown; yaml: string;
     }>;
   };
-  async function loadFrozen(filename: string): Promise<Frozen> {
-    return JSON.parse(await readFile(join(root, "data", filename), "utf8"));
+  const baseline: Frozen = JSON.parse(await readFile(join(root, "data", "frozen-decomposition-control.json"), "utf8"));
+  const selected = manifest.cases.filter(({ id }) => Object.hasOwn(baseline.cases, id));
+  if (selected.length !== 4 || Object.keys(baseline.cases).length !== 4 || baseline.model !== variantModel) {
+    throw new Error("Expected four frozen Structured Outputs controls on the current model.");
   }
-  const [baseline, structured] = await Promise.all([
-    loadFrozen("frozen-structured-control.json"), loadFrozen("frozen-structured-four.json"),
-  ]);
-  const diagnosticIds = new Set(Object.keys(baseline.cases));
-  if (diagnosticIds.size !== 4 || Object.keys(structured.cases).length !== 4 ||
-      baseline.model !== variantModel || structured.model !== variantModel ||
-      manifest.cases.filter(({ id }) => diagnosticIds.has(id) && Object.hasOwn(structured.cases, id)).length !== 4) {
-    throw new Error("Expected four matching frozen pairs on the current model.");
-  }
-  const cases = await Promise.all(manifest.cases.map(async (spec) => {
+  const cases = await Promise.all(selected.map(async (spec) => {
     const [gold, packet] = await Promise.all([
       verifiedJson<Gold>(join(root, "data", spec.gold), spec.gold_sha256),
       verifiedJson<{ document_id: string; spans: { text: string }[] }>(
@@ -155,39 +144,36 @@ async function main() {
       if (!reason.trim()) throw new Error(`Missing exclusion reason: ${spec.id}/${dimension}`);
       scorableGold[dimension as keyof Scores] = null;
     }
-    const frozen = diagnosticIds.has(spec.id) ? methods.map((method): Row => {
-      const source = method === "direct" ? baseline : structured;
-      const { input_sha256, gold_sha256, topology, yaml, ...receipt } = source.cases[spec.id];
-      if (input_sha256 !== spec.input_sha256 || gold_sha256 !== spec.gold_sha256) {
-        throw new Error(`Frozen ${method} input or gold differs: ${spec.id}`);
-      }
-      return { ...receipt, case: spec.id, cohort: spec.cohort, method,
-        scores: score(topologySchema.parse(topology), scorableGold),
-        yaml_scores: score(readThreagile(yaml), scorableGold) };
-    }) : [];
+    const { input_sha256, gold_sha256, topology, yaml, ...receipt } = baseline.cases[spec.id];
+    if (input_sha256 !== spec.input_sha256 || gold_sha256 !== spec.gold_sha256) {
+      throw new Error(`Frozen Structured Outputs input or gold differs: ${spec.id}`);
+    }
+    const frozen: Row = { ...receipt, case: spec.id, cohort: spec.cohort, method: "direct_structured",
+      scores: score(topologySchema.parse(topology), scorableGold),
+      yaml_scores: score(readThreagile(yaml), scorableGold) };
     return { spec, gold: scorableGold, frozen, spans: packet.spans.map(({ text }) => text) };
   }));
-  const newCases = cases.filter(({ frozen }) => !frozen.length);
-  console.log(`Verified ${cases.length} input/gold pairs; reusing four paired outputs from ${baseline.run} and ${structured.run}.`);
-  console.log(`Structured Outputs versus Direct on ${variantModel}: ${newCases.length} live pairs.`);
+  console.log(`Verified ${cases.length} input/gold pairs; reusing Structured Outputs from ${baseline.run}.`);
+  console.log(`Structured Decomposition on ${variantModel}: ${cases.map(({ spec }) => spec.id).join(", ")}`);
   progress("preflight", 1, 1);
   if (options.preflight) return;
 
   if (!options["score-only"]) await checkThreagile();
   const configSha = digest(Buffer.concat(await Promise.all(
-    ["extraction.ts", "structured-threagile.ts", "threagile.ts", "schema.ts", "run.ts", "score.ts", "vendor/threagile/schema.json", "package-lock.json"].map((file) => readFile(join(root, file))),
+    ["decompose.ts", "extraction.ts", "structured-threagile.ts", "threagile.ts", "schema.ts", "run.ts", "score.ts", "vendor/threagile/schema.json", "package-lock.json"].map((file) => readFile(join(root, file))),
   )));
   const runner = options["score-only"] ? null : new Runner({
     modelProvider: new OpenAIProvider({ useResponses: false }),
     traceIncludeSensitiveData: false,
   });
   const limit = pLimit(concurrency);
-  const total = newCases.length * methods.length;
+  const total = cases.length;
   let completed = 0;
   console.log(`Concurrent case-method attempts: ${concurrency}`);
   progress("extract", 0, total);
-  const newRows = await Promise.all(newCases.flatMap(({ spec, gold, spans }) => methods.map((method) =>
+  const newRows = await Promise.all(cases.map(({ spec, gold, spans }) =>
     limit(async (): Promise<Row> => {
+      const method = "decomposed";
       const topologyPath = join(output, "predictions", spec.id, method, topologyFilename);
       const receiptPath = join(output, "status", spec.id, `${method}.json`);
       const identity = digest(JSON.stringify([configSha, variantModel, spec.input_sha256, method]));
@@ -210,7 +196,10 @@ async function main() {
           await withTrace("Threagile architecture extraction", async (trace) => {
             row.trace_id = trace.traceId;
             console.log(`${label}: running agent, trace_id=${trace.traceId}`);
-            await extractMap(runner, variantModel, "direct", spans, join(dirname(topologyPath), "threagile.yaml"), label, undefined, method === "direct_structured");
+            const decomposition = await decomposeArchitecture(runner, variantModel, spans);
+            await save(join(dirname(topologyPath), "decomposition.json"), decomposition);
+            await extractMap(runner, variantModel, "direct", spans, join(dirname(topologyPath), "threagile.yaml"),
+              label, undefined, true, decomposition.grounded);
           }, { metadata: { case: spec.id, method } });
           row.status = "ok";
           row.error = null;
@@ -232,26 +221,26 @@ async function main() {
       progress("extract", ++completed, total);
       return row;
     }),
-  )));
-  const rows = [...cases.flatMap(({ frozen }) => frozen), ...newRows];
+  ));
+  const rows = [...cases.map(({ frozen }) => frozen), ...newRows];
   progress("score", 0, 1);
-  const summary = report(rows, diagnosticIds);
-  const reportWithExclusions = { ...summary, model: variantModel, baseline_model: baseline.model, baseline_run: baseline.run, baseline_commit: baseline.commit, structured_source_run: structured.run, structured_source_commit: structured.commit };
+  const summary = report(rows);
+  const reportWithExclusions = { ...summary, model: variantModel, baseline_model: baseline.model, baseline_run: baseline.run, baseline_commit: baseline.commit };
   await save(join(output, "scores.json"), rows);
   await save(join(output, "summary.json"), reportWithExclusions);
   const metrics: Record<string, number> = {};
   for (const method of methods) {
-    const { expected, runnable, metrics: scores, yaml_metrics } = summary.all.methods[method];
+    const { expected, runnable, metrics: scores, yaml_metrics } = summary.methods[method];
     if (expected) metrics[`${method}_runnable_rate`] = runnable / expected;
     if (runnable === expected && yaml_metrics.data_flows.f1 !== null) {
       metrics[`${method}_yaml_flow_f1`] = yaml_metrics.data_flows.f1;
     }
     const f1 = scores.data_flows.f1;
-    if (summary.all.topology_complete && f1 !== null) metrics[`${method}_data_flow_f1`] = f1;
+    if (summary.topology_complete && f1 !== null) metrics[`${method}_data_flow_f1`] = f1;
   }
-  const pairedYaml = summary.new_cases.paired_yaml_data_flow_f1_change;
-  if (pairedYaml.f1_change !== null) metrics.paired_new_yaml_flow_f1_change = pairedYaml.f1_change;
-  metrics.paired_new_yaml_cases = pairedYaml.paired_cases;
+  const pairedYaml = summary.paired_yaml_data_flow_f1_change;
+  if (pairedYaml.f1_change !== null) metrics.paired_decomposition_yaml_flow_f1_change = pairedYaml.f1_change;
+  metrics.paired_decomposition_yaml_cases = pairedYaml.paired_cases;
   progress("score", 1, 1, metrics);
   console.log(JSON.stringify(reportWithExclusions));
   if (runner) await getGlobalTraceProvider().forceFlush();

@@ -1,0 +1,685 @@
+{
+  "run": "ae6f591f-4bbd-4296-ade4-00982954b2ff",
+  "commit": "594c15d",
+  "model": "gpt-4.1-2025-04-14",
+  "cases": {
+    "ardoco-teastore-2020": {
+      "status": "ok",
+      "error": null,
+      "trace_id": "trace_f4491c6f6c754e46892ab38f33aa19f2",
+      "input_sha256": "f8e94d4f848e093973e1ccdf48286e0314dacb46bc4f7ed8c0c425918450bbc0",
+      "gold_sha256": "550544df79c9d746ca3b0d9230eea17fc63d1216fe057af3b44a32005c7f9fc4",
+      "topology": {
+        "assets": [
+          {
+            "id": "WebUI",
+            "name": "WebUI"
+          },
+          {
+            "id": "ImageProvider",
+            "name": "Image Provider"
+          },
+          {
+            "id": "Auth",
+            "name": "Auth"
+          },
+          {
+            "id": "PersistenceProvider",
+            "name": "Persistence Provider"
+          },
+          {
+            "id": "Recommender",
+            "name": "Recommender"
+          },
+          {
+            "id": "Registry",
+            "name": "Registry"
+          },
+          {
+            "id": "Database",
+            "name": "Relational Database"
+          }
+        ],
+        "data_flows": [
+          {
+            "source": "WebUI",
+            "target": "ImageProvider",
+            "data": null
+          },
+          {
+            "source": "WebUI",
+            "target": "Auth",
+            "data": null
+          },
+          {
+            "source": "WebUI",
+            "target": "PersistenceProvider",
+            "data": null
+          },
+          {
+            "source": "WebUI",
+            "target": "Recommender",
+            "data": null
+          },
+          {
+            "source": "ImageProvider",
+            "target": "WebUI",
+            "data": null
+          },
+          {
+            "source": "Auth",
+            "target": "WebUI",
+            "data": null
+          },
+          {
+            "source": "PersistenceProvider",
+            "target": "WebUI",
+            "data": null
+          },
+          {
+            "source": "Recommender",
+            "target": "WebUI",
+            "data": null
+          },
+          {
+            "source": "PersistenceProvider",
+            "target": "Database",
+            "data": null
+          },
+          {
+            "source": "Database",
+            "target": "PersistenceProvider",
+            "data": null
+          },
+          {
+            "source": "WebUI",
+            "target": "Registry",
+            "data": null
+          },
+          {
+            "source": "ImageProvider",
+            "target": "Registry",
+            "data": null
+          },
+          {
+            "source": "Auth",
+            "target": "Registry",
+            "data": null
+          },
+          {
+            "source": "PersistenceProvider",
+            "target": "Registry",
+            "data": null
+          },
+          {
+            "source": "Recommender",
+            "target": "Registry",
+            "data": null
+          }
+        ],
+        "trust_boundaries": [],
+        "memberships": []
+      },
+      "yaml": "threagile_version: 1.0.0\ntitle: TeaStore Architecture\nauthor:\n  name: unknown\nbusiness_criticality: operational\ntags_available: null\ndata_assets:\n  Relational Database Data:\n    id: RelationalDatabaseData\n    description: Data persisted in the relational database back-end, including\n      orders, users, products, etc.\n    usage: business\n    quantity: many\n    confidentiality: confidential\n    integrity: important\n    availability: important\ntechnical_assets:\n  WebUI:\n    id: WebUI\n    description: TeaStore front-end using Servlets and JSP files. Handles cookies\n      and interacts with all backend services.\n    type: process\n    usage: business\n    used_as_client_by_human: true\n    out_of_scope: false\n    size: application\n    technology: web-application\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: true\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted:\n      - json\n    communication_links:\n      WebUI-ImageProvider:\n        target: ImageProvider\n        description: Retrieves images for embedding in HTML.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: true\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      WebUI-Auth:\n        target: Auth\n        description: User authentication and session validation.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      WebUI-PersistenceProvider:\n        target: PersistenceProvider\n        description: Retrieves and updates persistent data.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      WebUI-Recommender:\n        target: Recommender\n        description: Requests product recommendations.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: true\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      WebUI-Registry:\n        target: Registry\n        description: Queries registry for service instance information.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: true\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  Image Provider:\n    id: ImageProvider\n    description: Delivers images to WebUI as base64 encoded strings. Uses in-memory\n      LFU cache and persistent storage.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: service\n    technology: web-service-rest\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: true\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted:\n      - json\n    communication_links:\n      ImageProvider-WebUI:\n        target: WebUI\n        description: Delivers images as base64 strings.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: true\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      ImageProvider-Registry:\n        target: Registry\n        description: Registers and sends heartbeat to registry.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  Auth:\n    id: Auth\n    description: Handles user and session authentication. Passwords hashed with\n      BCrypt, session blobs hashed with SHA512.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: service\n    technology: web-service-rest\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: true\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted:\n      - json\n    communication_links:\n      Auth-WebUI:\n        target: WebUI\n        description: Returns authentication/session validation results.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: true\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Auth-Registry:\n        target: Registry\n        description: Registers and sends heartbeat to registry.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  Persistence Provider:\n    id: PersistenceProvider\n    description: Provides CRUD access to persistent data in the relational database.\n      Uses JPA ORM and second-level cache.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: service\n    technology: web-service-rest\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: true\n    custom_developed_parts: true\n    data_assets_processed:\n      - RelationalDatabaseData\n    data_assets_stored: null\n    data_formats_accepted:\n      - json\n    communication_links:\n      PersistenceProvider-WebUI:\n        target: WebUI\n        description: Returns persistent data to WebUI.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: true\n        usage: business\n        data_assets_sent:\n          - RelationalDatabaseData\n        data_assets_received: null\n      PersistenceProvider-Database:\n        target: Database\n        description: CRUD operations on relational database.\n        protocol: jdbc\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received:\n          - RelationalDatabaseData\n      PersistenceProvider-Registry:\n        target: Registry\n        description: Registers and sends heartbeat to registry.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  Recommender:\n    id: Recommender\n    description: Generates product recommendations for users based on orders,\n      shopping cart, and item popularity.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: service\n    technology: web-service-rest\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: true\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted:\n      - json\n    communication_links:\n      Recommender-WebUI:\n        target: WebUI\n        description: Returns product recommendations.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: true\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Recommender-Registry:\n        target: Registry\n        description: Registers and sends heartbeat to registry.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  Registry:\n    id: Registry\n    description: Single instance registry for service discovery and heartbeat monitoring.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: service\n    technology: web-service-rest\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted:\n      - json\n    communication_links: null\n  Database:\n    id: Database\n    description: Relational database back-end for persistent data.\n    type: datastore\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: system\n    technology: database\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: confidential\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed:\n      - RelationalDatabaseData\n    data_assets_stored:\n      - RelationalDatabaseData\n    data_formats_accepted: null\n    communication_links:\n      Database-PersistenceProvider:\n        target: PersistenceProvider\n        description: Returns persistent data to Persistence Provider.\n        protocol: jdbc\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: true\n        usage: business\n        data_assets_sent:\n          - RelationalDatabaseData\n        data_assets_received: null\nshared_runtimes: {}\ntrust_boundaries: {}\n"
+    },
+    "microsecend-ewolff": {
+      "status": "ok",
+      "error": null,
+      "trace_id": "trace_8f99fc1fdf844792a78161d555fe7db6",
+      "input_sha256": "49c3ff1eb6a3d52d7d5d9fe5de974f5ed40bf9e31b95fd0723e4225e103a9e77",
+      "gold_sha256": "0a47aa76e061a2f160b3cc568fd7ed53bb512109a86e6354cc3524a94588281a",
+      "topology": {
+        "assets": [
+          {
+            "id": "order",
+            "name": "Order"
+          },
+          {
+            "id": "customer",
+            "name": "Customer"
+          },
+          {
+            "id": "catalog",
+            "name": "Catalog"
+          },
+          {
+            "id": "eureka",
+            "name": "Eureka"
+          },
+          {
+            "id": "zuul",
+            "name": "Zuul"
+          },
+          {
+            "id": "turbine",
+            "name": "Turbine"
+          }
+        ],
+        "data_flows": [
+          {
+            "source": "zuul",
+            "target": "order",
+            "data": null
+          },
+          {
+            "source": "zuul",
+            "target": "customer",
+            "data": null
+          },
+          {
+            "source": "zuul",
+            "target": "catalog",
+            "data": null
+          },
+          {
+            "source": "order",
+            "target": "catalog",
+            "data": null
+          },
+          {
+            "source": "order",
+            "target": "customer",
+            "data": null
+          }
+        ],
+        "trust_boundaries": [
+          {
+            "name": "Vagrant VM Network",
+            "zones": [
+              "order",
+              "customer",
+              "catalog",
+              "eureka",
+              "zuul",
+              "turbine"
+            ]
+          }
+        ],
+        "memberships": [
+          {
+            "asset_id": "order",
+            "zone": "Vagrant VM Network"
+          },
+          {
+            "asset_id": "customer",
+            "zone": "Vagrant VM Network"
+          },
+          {
+            "asset_id": "catalog",
+            "zone": "Vagrant VM Network"
+          },
+          {
+            "asset_id": "eureka",
+            "zone": "Vagrant VM Network"
+          },
+          {
+            "asset_id": "zuul",
+            "zone": "Vagrant VM Network"
+          },
+          {
+            "asset_id": "turbine",
+            "zone": "Vagrant VM Network"
+          }
+        ]
+      },
+      "yaml": "threagile_version: 1.0.0\ntitle: Microservice Sample Architecture\nauthor:\n  name: unknown\nbusiness_criticality: operational\ntags_available: null\ndata_assets: {}\ntechnical_assets:\n  Order:\n    id: order\n    description: Order microservice to process orders. Uses Catalog and Customer services.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: application\n    technology: web-application\n    internet: false\n    machine: container\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      Order to Catalog:\n        target: catalog\n        description: Order service calls Catalog service\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Order to Customer:\n        target: customer\n        description: Order service calls Customer service\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  Customer:\n    id: customer\n    description: Customer microservice to handle customer data.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: application\n    technology: web-application\n    internet: false\n    machine: container\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: {}\n  Catalog:\n    id: catalog\n    description: Catalog microservice to handle items in the catalog.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: application\n    technology: web-application\n    internet: false\n    machine: container\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: {}\n  Eureka:\n    id: eureka\n    description: Eureka server for service discovery.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: application\n    technology: web-application\n    internet: false\n    machine: container\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: {}\n  Zuul:\n    id: zuul\n    description: Zuul server routes HTTP requests from outside to the microservices.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: application\n    technology: web-application\n    internet: false\n    machine: container\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      Zuul to Order:\n        target: order\n        description: Zuul routes requests to Order service\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Zuul to Customer:\n        target: customer\n        description: Zuul routes requests to Customer service\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Zuul to Catalog:\n        target: catalog\n        description: Zuul routes requests to Catalog service\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  Turbine:\n    id: turbine\n    description: Turbine consolidates Hystrix metrics and provides a dashboard.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: application\n    technology: web-application\n    internet: false\n    machine: container\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: {}\nshared_runtimes: {}\ntrust_boundaries:\n  Vagrant VM Network:\n    id: vagrant-vm-network\n    description: All microservices and infrastructure components run inside a\n      Vagrant VM network.\n    type: network-virtual-lan\n    technical_assets_inside:\n      - order\n      - customer\n      - catalog\n      - eureka\n      - zuul\n      - turbine\n    trust_boundaries_nested: null\n"
+    },
+    "microsecend-piggymetrics": {
+      "status": "ok",
+      "error": null,
+      "trace_id": "trace_5705a341c8584e62aa8ea1873b7a6c4e",
+      "input_sha256": "665125ad31095e245f448a0d3154cab4f7290389b54f153be959b3f4069a6059",
+      "gold_sha256": "a7221f42b2196f7c5bf53da01f6352d85120f481ff19bb23cc6c0f7fdc9b2b43",
+      "topology": {
+        "assets": [
+          {
+            "id": "account-service",
+            "name": "Account service"
+          },
+          {
+            "id": "statistics-service",
+            "name": "Statistics service"
+          },
+          {
+            "id": "notification-service",
+            "name": "Notification service"
+          },
+          {
+            "id": "account-db",
+            "name": "Account service MongoDB"
+          },
+          {
+            "id": "statistics-db",
+            "name": "Statistics service MongoDB"
+          },
+          {
+            "id": "notification-db",
+            "name": "Notification service MongoDB"
+          },
+          {
+            "id": "config-service",
+            "name": "Config service"
+          },
+          {
+            "id": "auth-service",
+            "name": "Auth service"
+          },
+          {
+            "id": "api-gateway",
+            "name": "API Gateway"
+          },
+          {
+            "id": "service-registry",
+            "name": "Service Registry (Eureka)"
+          },
+          {
+            "id": "monitoring",
+            "name": "Monitoring (Turbine/Hystrix Dashboard)"
+          },
+          {
+            "id": "rabbitmq",
+            "name": "RabbitMQ"
+          },
+          {
+            "id": "browser",
+            "name": "Browser UI"
+          }
+        ],
+        "data_flows": [
+          {
+            "source": "account-service",
+            "target": "account-db",
+            "data": null
+          },
+          {
+            "source": "statistics-service",
+            "target": "statistics-db",
+            "data": null
+          },
+          {
+            "source": "notification-service",
+            "target": "notification-db",
+            "data": null
+          },
+          {
+            "source": "api-gateway",
+            "target": "account-service",
+            "data": null
+          },
+          {
+            "source": "api-gateway",
+            "target": "statistics-service",
+            "data": null
+          },
+          {
+            "source": "api-gateway",
+            "target": "notification-service",
+            "data": null
+          },
+          {
+            "source": "browser",
+            "target": "api-gateway",
+            "data": null
+          },
+          {
+            "source": "account-service",
+            "target": "statistics-service",
+            "data": null
+          },
+          {
+            "source": "notification-service",
+            "target": "account-service",
+            "data": null
+          },
+          {
+            "source": "notification-service",
+            "target": "statistics-service",
+            "data": null
+          },
+          {
+            "source": "notification-service",
+            "target": "rabbitmq",
+            "data": null
+          },
+          {
+            "source": "monitoring",
+            "target": "rabbitmq",
+            "data": null
+          },
+          {
+            "source": "monitoring",
+            "target": "account-service",
+            "data": null
+          },
+          {
+            "source": "monitoring",
+            "target": "statistics-service",
+            "data": null
+          },
+          {
+            "source": "monitoring",
+            "target": "notification-service",
+            "data": null
+          },
+          {
+            "source": "account-service",
+            "target": "config-service",
+            "data": null
+          },
+          {
+            "source": "statistics-service",
+            "target": "config-service",
+            "data": null
+          },
+          {
+            "source": "notification-service",
+            "target": "config-service",
+            "data": null
+          },
+          {
+            "source": "api-gateway",
+            "target": "config-service",
+            "data": null
+          },
+          {
+            "source": "auth-service",
+            "target": "config-service",
+            "data": null
+          },
+          {
+            "source": "account-service",
+            "target": "auth-service",
+            "data": null
+          },
+          {
+            "source": "statistics-service",
+            "target": "auth-service",
+            "data": null
+          },
+          {
+            "source": "notification-service",
+            "target": "auth-service",
+            "data": null
+          },
+          {
+            "source": "api-gateway",
+            "target": "auth-service",
+            "data": null
+          },
+          {
+            "source": "account-service",
+            "target": "service-registry",
+            "data": null
+          },
+          {
+            "source": "statistics-service",
+            "target": "service-registry",
+            "data": null
+          },
+          {
+            "source": "notification-service",
+            "target": "service-registry",
+            "data": null
+          },
+          {
+            "source": "api-gateway",
+            "target": "service-registry",
+            "data": null
+          },
+          {
+            "source": "auth-service",
+            "target": "service-registry",
+            "data": null
+          }
+        ],
+        "trust_boundaries": [
+          {
+            "name": "service-db-boundary",
+            "zones": [
+              "account-db",
+              "statistics-db",
+              "notification-db"
+            ]
+          },
+          {
+            "name": "infrastructure-services-boundary",
+            "zones": [
+              "config-service",
+              "auth-service",
+              "service-registry",
+              "rabbitmq",
+              "monitoring"
+            ]
+          }
+        ],
+        "memberships": [
+          {
+            "asset_id": "account-db",
+            "zone": "service-db-boundary"
+          },
+          {
+            "asset_id": "statistics-db",
+            "zone": "service-db-boundary"
+          },
+          {
+            "asset_id": "notification-db",
+            "zone": "service-db-boundary"
+          },
+          {
+            "asset_id": "config-service",
+            "zone": "infrastructure-services-boundary"
+          },
+          {
+            "asset_id": "auth-service",
+            "zone": "infrastructure-services-boundary"
+          },
+          {
+            "asset_id": "service-registry",
+            "zone": "infrastructure-services-boundary"
+          },
+          {
+            "asset_id": "rabbitmq",
+            "zone": "infrastructure-services-boundary"
+          },
+          {
+            "asset_id": "monitoring",
+            "zone": "infrastructure-services-boundary"
+          }
+        ]
+      },
+      "yaml": "threagile_version: 1.0.0\ntitle: Piggy Metrics Microservice Architecture\nauthor:\n  name: unknown\nbusiness_criticality: important\ntags_available: null\ndata_assets: {}\ntechnical_assets:\n  Account service:\n    id: account-service\n    description: Handles user input logic and validation for incomes/expenses,\n      savings, and account settings.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: service\n    technology: web-service-rest\n    internet: false\n    machine: container\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      Account service to Account DB:\n        target: account-db\n        description: Account service stores and retrieves data from its MongoDB instance.\n        protocol: nosql-access-protocol\n        authentication: credentials\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Account service to Statistics service:\n        target: statistics-service\n        description: Account service calls Statistics service for statistics calculations.\n        protocol: http\n        authentication: token\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Account service to Config service:\n        target: config-service\n        description: Fetches configuration from Config service.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: true\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Account service to Auth service:\n        target: auth-service\n        description: Uses Auth service for OAuth2 token validation.\n        protocol: http\n        authentication: token\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Account service to Service Registry:\n        target: service-registry\n        description: Registers with Eureka Service Registry.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  Statistics service:\n    id: statistics-service\n    description: Performs calculations on statistics parameters and captures time\n      series for each account.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: service\n    technology: web-service-rest\n    internet: false\n    machine: container\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      Statistics service to Statistics DB:\n        target: statistics-db\n        description: Statistics service stores and retrieves data from its MongoDB instance.\n        protocol: nosql-access-protocol\n        authentication: credentials\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Statistics service to Config service:\n        target: config-service\n        description: Fetches configuration from Config service.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: true\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Statistics service to Auth service:\n        target: auth-service\n        description: Uses Auth service for OAuth2 token validation.\n        protocol: http\n        authentication: token\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Statistics service to Service Registry:\n        target: service-registry\n        description: Registers with Eureka Service Registry.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  Notification service:\n    id: notification-service\n    description: Stores users contact information and notification settings. Sends\n      e-mail messages to customers.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: service\n    technology: web-service-rest\n    internet: false\n    machine: container\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      Notification service to Notification DB:\n        target: notification-db\n        description: Notification service stores and retrieves data from its MongoDB\n          instance.\n        protocol: nosql-access-protocol\n        authentication: credentials\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Notification service to Account service:\n        target: account-service\n        description: Collects information from Account service for notifications.\n        protocol: http\n        authentication: token\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Notification service to Statistics service:\n        target: statistics-service\n        description: Collects information from Statistics service for notifications.\n        protocol: http\n        authentication: token\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Notification service to Config service:\n        target: config-service\n        description: Fetches configuration from Config service.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: true\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Notification service to Auth service:\n        target: auth-service\n        description: Uses Auth service for OAuth2 token validation.\n        protocol: http\n        authentication: token\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Notification service to Service Registry:\n        target: service-registry\n        description: Registers with Eureka Service Registry.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Notification service to RabbitMQ:\n        target: rabbitmq\n        description: Pushes metrics/events to RabbitMQ for monitoring.\n        protocol: binary\n        authentication: credentials\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  API Gateway:\n    id: api-gateway\n    description: Single entry point for client requests. Routes requests to backend\n      microservices and serves static UI content.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: service\n    technology: reverse-proxy\n    internet: true\n    machine: container\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      API Gateway to Account service:\n        target: account-service\n        description: Routes requests to Account service.\n        protocol: http\n        authentication: token\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      API Gateway to Statistics service:\n        target: statistics-service\n        description: Routes requests to Statistics service.\n        protocol: http\n        authentication: token\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      API Gateway to Notification service:\n        target: notification-service\n        description: Routes requests to Notification service.\n        protocol: http\n        authentication: token\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      API Gateway to Config service:\n        target: config-service\n        description: Fetches configuration from Config service.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: true\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      API Gateway to Auth service:\n        target: auth-service\n        description: Uses Auth service for OAuth2 token validation.\n        protocol: http\n        authentication: token\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      API Gateway to Service Registry:\n        target: service-registry\n        description: Registers with Eureka Service Registry.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  Browser UI:\n    id: browser\n    description: User interface accessed by end users via browser.\n    type: external-entity\n    usage: business\n    used_as_client_by_human: true\n    out_of_scope: false\n    size: system\n    technology: browser\n    internet: true\n    machine: physical\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      Browser to API Gateway:\n        target: api-gateway\n        description: User interacts with the system via API Gateway.\n        protocol: http\n        authentication: token\n        authorization: enduser-identity-propagation\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  Account service MongoDB:\n    id: account-db\n    description: MongoDB instance for Account service.\n    type: datastore\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: database\n    internet: false\n    machine: container\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: null\n  Statistics service MongoDB:\n    id: statistics-db\n    description: MongoDB instance for Statistics service.\n    type: datastore\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: database\n    internet: false\n    machine: container\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: null\n  Notification service MongoDB:\n    id: notification-db\n    description: MongoDB instance for Notification service.\n    type: datastore\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: database\n    internet: false\n    machine: container\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: null\n  Config service:\n    id: config-service\n    description: Centralized configuration service for distributed systems.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: service\n    technology: web-service-rest\n    internet: false\n    machine: container\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: null\n  Auth service:\n    id: auth-service\n    description: Handles OAuth2 token issuance and validation for users and microservices.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: service\n    technology: identity-provider\n    internet: false\n    machine: container\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      Auth service to Config service:\n        target: config-service\n        description: Fetches configuration from Config service.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: true\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Auth service to Service Registry:\n        target: service-registry\n        description: Registers with Eureka Service Registry.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  Service Registry (Eureka):\n    id: service-registry\n    description: Service discovery registry for microservices (Eureka).\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: service\n    technology: service-registry\n    internet: false\n    machine: container\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: null\n  RabbitMQ:\n    id: rabbitmq\n    description: AMQP broker for event and metric streaming.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: service\n    technology: message-queue\n    internet: false\n    machine: container\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: null\n  Monitoring (Turbine/Hystrix Dashboard):\n    id: monitoring\n    description: Aggregates and displays metrics from microservices via RabbitMQ.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: service\n    technology: monitoring\n    internet: false\n    machine: container\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: important\n    availability: important\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      Monitoring to RabbitMQ:\n        target: rabbitmq\n        description: Receives metrics/events from RabbitMQ.\n        protocol: binary\n        authentication: credentials\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: true\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Monitoring to Account service:\n        target: account-service\n        description: Monitors Account service via Hystrix/Turbine.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: true\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Monitoring to Statistics service:\n        target: statistics-service\n        description: Monitors Statistics service via Hystrix/Turbine.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: true\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      Monitoring to Notification service:\n        target: notification-service\n        description: Monitors Notification service via Hystrix/Turbine.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: true\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\nshared_runtimes: {}\ntrust_boundaries:\n  Service DB Boundary:\n    id: service-db-boundary\n    description: Boundary for service-specific MongoDB instances.\n    type: network-virtual-lan\n    technical_assets_inside:\n      - account-db\n      - statistics-db\n      - notification-db\n    trust_boundaries_nested: null\n  Infrastructure Services Boundary:\n    id: infrastructure-services-boundary\n    description: Boundary for infrastructure services (Config, Auth, Registry,\n      RabbitMQ, Monitoring).\n    type: network-virtual-lan\n    technical_assets_inside:\n      - config-service\n      - auth-service\n      - service-registry\n      - rabbitmq\n      - monitoring\n    trust_boundaries_nested: null\n"
+    },
+    "ardoco-bigbluebutton-2021": {
+      "status": "ok",
+      "error": null,
+      "trace_id": "trace_7f1395726edb4b4fa9a9dcbd81e9f0dc",
+      "input_sha256": "29848210ea923ec82afc059d811921c9377674928080c61265ced280a2b9ee8b",
+      "gold_sha256": "b80c0aba287b8b5ccf4a311146071f8dea6ada408aa75f5552f5090a6629988c",
+      "topology": {
+        "assets": [
+          {
+            "id": "html5-client",
+            "name": "HTML5 Client"
+          },
+          {
+            "id": "nginx",
+            "name": "nginx"
+          },
+          {
+            "id": "html5-server",
+            "name": "HTML5 Server"
+          },
+          {
+            "id": "mongodb",
+            "name": "MongoDB"
+          },
+          {
+            "id": "redis",
+            "name": "Redis"
+          },
+          {
+            "id": "bbb-web",
+            "name": "BigBlueButton Web Application"
+          },
+          {
+            "id": "greenlight",
+            "name": "Greenlight"
+          },
+          {
+            "id": "third-party-app",
+            "name": "Third-Party Application"
+          },
+          {
+            "id": "freeswitch",
+            "name": "FreeSWITCH"
+          },
+          {
+            "id": "kurento-media-server",
+            "name": "Kurento Media Server"
+          },
+          {
+            "id": "recording-processor",
+            "name": "Recording Processor"
+          }
+        ],
+        "data_flows": [
+          {
+            "source": "html5-client",
+            "target": "nginx",
+            "data": null
+          },
+          {
+            "source": "nginx",
+            "target": "html5-server",
+            "data": null
+          },
+          {
+            "source": "html5-server",
+            "target": "mongodb",
+            "data": null
+          },
+          {
+            "source": "html5-server",
+            "target": "redis",
+            "data": null
+          },
+          {
+            "source": "bbb-web",
+            "target": "redis",
+            "data": null
+          },
+          {
+            "source": "greenlight",
+            "target": "bbb-web",
+            "data": null
+          },
+          {
+            "source": "third-party-app",
+            "target": "bbb-web",
+            "data": null
+          },
+          {
+            "source": "bbb-web",
+            "target": "html5-server",
+            "data": null
+          },
+          {
+            "source": "html5-server",
+            "target": "kurento-media-server",
+            "data": null
+          },
+          {
+            "source": "html5-server",
+            "target": "freeswitch",
+            "data": null
+          },
+          {
+            "source": "freeswitch",
+            "target": "redis",
+            "data": null
+          },
+          {
+            "source": "recording-processor",
+            "target": "redis",
+            "data": null
+          }
+        ],
+        "trust_boundaries": [
+          {
+            "name": "server-network",
+            "zones": [
+              "nginx",
+              "html5-server",
+              "mongodb",
+              "redis",
+              "bbb-web",
+              "freeswitch",
+              "kurento-media-server",
+              "recording-processor"
+            ]
+          },
+          {
+            "name": "client-network",
+            "zones": [
+              "html5-client"
+            ]
+          },
+          {
+            "name": "integration-network",
+            "zones": [
+              "greenlight",
+              "third-party-app"
+            ]
+          }
+        ],
+        "memberships": [
+          {
+            "asset_id": "nginx",
+            "zone": "server-network"
+          },
+          {
+            "asset_id": "html5-server",
+            "zone": "server-network"
+          },
+          {
+            "asset_id": "mongodb",
+            "zone": "server-network"
+          },
+          {
+            "asset_id": "redis",
+            "zone": "server-network"
+          },
+          {
+            "asset_id": "bbb-web",
+            "zone": "server-network"
+          },
+          {
+            "asset_id": "freeswitch",
+            "zone": "server-network"
+          },
+          {
+            "asset_id": "kurento-media-server",
+            "zone": "server-network"
+          },
+          {
+            "asset_id": "recording-processor",
+            "zone": "server-network"
+          },
+          {
+            "asset_id": "html5-client",
+            "zone": "client-network"
+          },
+          {
+            "asset_id": "greenlight",
+            "zone": "integration-network"
+          },
+          {
+            "asset_id": "third-party-app",
+            "zone": "integration-network"
+          }
+        ]
+      },
+      "yaml": "threagile_version: 1.0.0\ntitle: BigBlueButton Architecture\nauthor:\n  name: unknown\nbusiness_criticality: critical\ntags_available: null\ndata_assets: {}\ntechnical_assets:\n  HTML5 Client:\n    id: html5-client\n    description: Single page, responsive web application using React.js and WebRTC.\n    type: external-entity\n    usage: business\n    used_as_client_by_human: true\n    out_of_scope: false\n    size: application\n    technology: browser\n    internet: true\n    machine: physical\n    encryption: none\n    owner: null\n    confidentiality: public\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      To nginx:\n        target: nginx\n        description: Connects to BigBlueButton server via nginx over port 443 (SSL).\n        protocol: https\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  nginx:\n    id: nginx\n    description: Handles incoming connections and proxies to HTML5 server.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: reverse-proxy\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      To HTML5 Server:\n        target: html5-server\n        description: Proxies requests to HTML5 server.\n        protocol: http\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  HTML5 Server:\n    id: html5-server\n    description: Meteor.js server for client-server communication and state management.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: application\n    technology: web-application\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: true\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      To MongoDB:\n        target: mongodb\n        description: Stores and retrieves meeting and client state.\n        protocol: nosql-access-protocol\n        authentication: credentials\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      To Redis:\n        target: redis\n        description: Publishes and subscribes to events for inter-process communication.\n        protocol: binary\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      To Kurento Media Server:\n        target: kurento-media-server\n        description: Media streaming and negotiation for webcams, audio, and screensharing.\n        protocol: binary\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      To FreeSWITCH:\n        target: freeswitch\n        description: Voice conferencing integration.\n        protocol: binary\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  MongoDB:\n    id: mongodb\n    description: Database for meeting and client state.\n    type: datastore\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: database\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: {}\n  Redis:\n    id: redis\n    description: PubSub and event storage for inter-process communication and\n      recording events.\n    type: datastore\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: database\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: {}\n  BigBlueButton Web Application:\n    id: bbb-web\n    description: Java-based application written in Scala, implements API and meeting state.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: application\n    technology: web-application\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      To Redis:\n        target: redis\n        description: Publishes and subscribes to events for inter-process communication\n          and recording.\n        protocol: binary\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n      To HTML5 Server:\n        target: html5-server\n        description: Sends meeting state and events.\n        protocol: binary\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  Greenlight:\n    id: greenlight\n    description: BigBlueButton's own front-end portal.\n    type: process\n    usage: business\n    used_as_client_by_human: true\n    out_of_scope: false\n    size: application\n    technology: web-application\n    internet: true\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: true\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      To BigBlueButton Web Application:\n        target: bbb-web\n        description: Uses API to control BigBlueButton server.\n        protocol: https\n        authentication: credentials\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  Third-Party Application:\n    id: third-party-app\n    description: External LMS or integration portal (e.g., Moodle, Canvas, etc.).\n    type: external-entity\n    usage: business\n    used_as_client_by_human: true\n    out_of_scope: false\n    size: application\n    technology: web-application\n    internet: true\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      To BigBlueButton Web Application:\n        target: bbb-web\n        description: Uses API to control BigBlueButton server.\n        protocol: https\n        authentication: credentials\n        authorization: technical-user\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  FreeSWITCH:\n    id: freeswitch\n    description: Voice conferencing system for audio integration.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: unknown-technology\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      To Redis:\n        target: redis\n        description: Publishes events for voice conferencing.\n        protocol: binary\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\n  Kurento Media Server:\n    id: kurento-media-server\n    description: Media server for streaming webcams, audio, and screensharing.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: unknown-technology\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links: {}\n  Recording Processor:\n    id: recording-processor\n    description: Processes and stores meeting recordings and events.\n    type: process\n    usage: business\n    used_as_client_by_human: false\n    out_of_scope: false\n    size: component\n    technology: unknown-technology\n    internet: false\n    machine: virtual\n    encryption: none\n    owner: null\n    confidentiality: internal\n    integrity: operational\n    availability: operational\n    multi_tenant: false\n    redundant: false\n    custom_developed_parts: false\n    data_assets_processed: null\n    data_assets_stored: null\n    data_formats_accepted: null\n    communication_links:\n      To Redis:\n        target: redis\n        description: Stores recorded events for meetings.\n        protocol: binary\n        authentication: none\n        authorization: none\n        vpn: false\n        ip_filtered: false\n        readonly: false\n        usage: business\n        data_assets_sent: null\n        data_assets_received: null\nshared_runtimes: {}\ntrust_boundaries:\n  Server Network:\n    id: server-network\n    description: Internal server-side network for core BigBlueButton components.\n    type: network-on-prem\n    technical_assets_inside:\n      - nginx\n      - html5-server\n      - mongodb\n      - redis\n      - bbb-web\n      - freeswitch\n      - kurento-media-server\n      - recording-processor\n    trust_boundaries_nested: null\n  Client Network:\n    id: client-network\n    description: External network for end-user clients.\n    type: network-on-prem\n    technical_assets_inside:\n      - html5-client\n    trust_boundaries_nested: null\n  Integration Network:\n    id: integration-network\n    description: Network for integration portals and third-party applications.\n    type: network-on-prem\n    technical_assets_inside:\n      - greenlight\n      - third-party-app\n    trust_boundaries_nested: null\n"
+    }
+  }
+}
