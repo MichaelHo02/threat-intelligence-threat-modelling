@@ -37,10 +37,11 @@ class Architecture(Record):
         assets = {asset.id for asset in self.assets}
         if len(assets) != len(self.assets) or "" in assets:
             raise ValueError("Asset IDs must be unique and nonempty")
-        for flow in self.data_flows:
+        for index, flow in enumerate(self.data_flows):
             if not {flow.source, flow.target} <= assets:
-                raise ValueError("Flow endpoints must reference asset IDs")
-        for membership in self.memberships:
+                missing = sorted({flow.source, flow.target} - assets)
+                raise ValueError(f"data_flows[{index}] references unknown IDs {missing!r}; available IDs: {sorted(assets)!r}")
+        for index, membership in enumerate(self.memberships):
             if membership.asset_id not in assets:
-                raise ValueError("Boundary members must reference asset IDs")
+                raise ValueError(f"memberships[{index}].asset_id {membership.asset_id!r} is unknown; available IDs: {sorted(assets)!r}")
         return self

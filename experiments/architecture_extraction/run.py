@@ -2,27 +2,24 @@ import argparse
 import hashlib
 import json
 import os
+from functools import partial
+from statistics import mean
 from pathlib import Path
 
 import yaml
-from openai import APIConnectionError, AuthenticationError, ContentFilterFinishReasonError, LengthFinishReasonError, OpenAI, RateLimitError
+from openai import APIConnectionError, ContentFilterFinishReasonError, LengthFinishReasonError, OpenAI
 
-from .extraction import aevs, direct
+from .extraction import aevs, direct, request
 from .schema import Architecture
 from .score import score, summarize
 
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_INPUTS = (
-    Path.home() / ".local/share/openresearch/private-packets/eb43131f-9af8-4d3a-8df1-b62d477ab209"
-)
-PARENT_RUN = "e8aff48d-336a-46ff-b23e-3bc1721114fa"
-PREVIOUS_RECOVERY_RUN = "bea106ce-b526-43c7-824c-11eb2977eec6"
-PARENT_ROOT = Path.home() / ".local/share/openresearch/local-runs" / PARENT_RUN / "repo"
+DEFAULT_INPUTS = ROOT / "data" / "inputs"
 METHODS = {
     "direct": direct,
-    "aevs": lambda client, model, spans: aevs(client, model, spans, guided=False),
-    "aevs_stride": lambda client, model, spans: aevs(client, model, spans, guided=True),
+    "aevs": partial(aevs, guided=False),
+    "aevs_stride": partial(aevs, guided=True),
 }
 
 
@@ -40,26 +37,62 @@ def save(path, value):
     pending.replace(path)
 
 
+def checkpointed_request(client, model, identity, directories, label, name, schema, instructions,
+                         payload, limit, *, validate=None):
+    query = {"instruction": instructions, "payload": payload, "schema": schema.model_json_schema(), "limit": limit}
+    signature = hashlib.sha256(json.dumps(query, sort_keys=True).encode()).hexdigest()
+    key = {**identity, "request_sha256": signature}
+    for directory in directories:
+        path = directory / f"{name}.json"
+        if not path.is_file():
+            continue
+        cached = json.loads(path.read_text())
+        if cached["identity"] == key:
+            result = schema.model_validate(cached["output"])
+            if validate is not None:
+                validate(result)
+            print(f"{label} {name}: resumed", flush=True)
+            return result
+    result = request(client, model, schema, instructions, payload, limit,
+                     label=f"{label} {name}", validate=validate)
+    save(directories[0] / f"{name}.json", {"identity": key, "output": result.model_dump()})
+    return result
+
+
 def report(rows):
     results = {}
     for cohort in ("all", "architecture", "sebs-flow"):
         selected = [row for row in rows if cohort == "all" or row["cohort"] == cohort]
         methods = {}
+        paired_flows = {}
         for method in METHODS:
             attempts = [row for row in selected if row["method"] == method]
+            valid = [row for row in attempts if row["scores"] is not None]
+            paired_flows[method] = {
+                row["case"]: row["scores"]["data_flows"]["f1"]
+                for row in valid
+                if row["scores"]["data_flows"] is not None and row["scores"]["data_flows"]["f1"] is not None
+            }
             methods[method] = {
+                "expected": len(attempts),
+                "valid": len(valid),
                 "failed": sum(row["status"] == "failed" for row in attempts),
-                "metrics": summarize([row["scores"] for row in attempts]),
+                "missing": sum(row["status"] == "missing" for row in attempts),
+                "metrics": summarize([row["scores"] for row in valid]),
             }
         changes = {}
         for before, after in (("direct", "aevs"), ("aevs", "aevs_stride")):
-            baseline, variant = (
-                methods[name]["metrics"]["data_flows"]["f1"] for name in (before, after)
-            )
-            changes[f"{after}-minus-{before}"] = (
-                variant - baseline if baseline is not None and variant is not None else None
-            )
-        results[cohort] = {"methods": methods, "mean_data_flow_f1_change": changes}
+            baseline, variant = paired_flows[before], paired_flows[after]
+            matched = sorted(baseline.keys() & variant.keys())
+            changes[f"{after}-minus-{before}"] = {
+                "f1_change": mean(variant[case] - baseline[case] for case in matched) if matched else None,
+                "paired_cases": len(matched),
+            }
+        results[cohort] = {
+            "methods": methods,
+            "complete": all(row["status"] == "ok" for row in selected),
+            "paired_data_flow_f1_change": changes,
+        }
     return results
 
 
@@ -67,6 +100,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--inputs", type=Path, default=os.getenv("ARCHITECTURE_INPUT_DIR") or DEFAULT_INPUTS)
     parser.add_argument("--output", type=Path, default=Path("architecture-results"))
+    parser.add_argument("--resume-from", type=Path, action="append", default=[])
     parser.add_argument("--preflight", action="store_true")
     parser.add_argument("--score-only", action="store_true")
     args = parser.parse_args()
@@ -91,70 +125,68 @@ def main():
     model = manifest["model"]
     code = b"".join(path.read_bytes() for path in sorted(ROOT.glob("*.py")))
     config_sha = hashlib.sha256(code + (ROOT / "requirements.txt").read_bytes()).hexdigest()
-    parent_code = b"".join(
-        path.read_bytes() for path in sorted((PARENT_ROOT / "experiments/architecture_extraction").glob("*.py"))
-    )
-    parent_requirements = PARENT_ROOT / "experiments/architecture_extraction/requirements.txt"
-    parent_config = hashlib.sha256(parent_code + parent_requirements.read_bytes()).hexdigest()
-    parent_manifest = PARENT_ROOT / "experiments/architecture_extraction/data/manifest.yaml"
-    if parent_manifest.read_bytes() != (ROOT / "data/manifest.yaml").read_bytes():
-        raise ValueError("Recovery requires the original frozen manifest")
-    previous_root = PARENT_ROOT.parent.parent / PREVIOUS_RECOVERY_RUN / "repo"
-    previous_source = previous_root / "experiments/architecture_extraction"
-    previous_code = b"".join(path.read_bytes() for path in sorted(previous_source.glob("*.py")))
-    previous_config = hashlib.sha256(
-        previous_code + (previous_source / "requirements.txt").read_bytes()
-    ).hexdigest()
     client = None if args.score_only else OpenAI(max_retries=2, timeout=150)
     rows = []
     print('::orx:: {"phase":"extract","step":0,"of":60}', flush=True)
     for case, spans, gold in frozen:
         for method, extract in METHODS.items():
-            identity = {"model": model, "input_sha256": case["input_sha256"], "config_sha256": config_sha}
-            path = args.output / "predictions" / case["id"] / f"{method}.json"
-            cached = json.loads(path.read_text()) if path.exists() else {}
-            if cached.get("identity") != identity:
-                if args.score_only:
-                    raise ValueError(f"Missing compatible output: {path}")
-                parent_path = PARENT_ROOT / "architecture-results" / "predictions" / case["id"] / path.name
-                parent_row = json.loads(parent_path.read_text())
-                if parent_row["identity"] != {**identity, "config_sha256": parent_config}:
-                    raise ValueError(f"Parent output does not match frozen configuration: {parent_path}")
-                previous_path = previous_root / "architecture-results" / "predictions" / case["id"] / path.name
-                previous_row = json.loads(previous_path.read_text()) if previous_path.exists() else {}
-                previous_valid = (
-                    previous_row.get("status") == "ok"
-                    and previous_row.get("identity") == {**identity, "config_sha256": previous_config}
-                )
-                if parent_row["status"] == "ok":
-                    cached = {**parent_row, "reused_from": PARENT_RUN}
-                elif previous_valid:
-                    cached = {**previous_row, "reused_from": PREVIOUS_RECOVERY_RUN}
+            identity = {
+                "model": model, "method": method,
+                "input_sha256": case["input_sha256"], "config_sha256": config_sha,
+            }
+            relative = Path(case["id"]) / f"{method}.json"
+            path = args.output / "predictions" / relative
+            saved = json.loads(path.read_text()) if path.exists() else {}
+            cached = saved if saved.get("identity") == identity else {}
+            if not cached or (cached["status"] != "ok" and not args.score_only):
+                for source in args.resume_from:
+                    previous = source / "predictions" / relative
+                    if not previous.is_file():
+                        continue
+                    record = json.loads(previous.read_text())
+                    if record.get("identity") == identity and record["status"] == "ok":
+                        cached = {**record, "reused_from": str(source.resolve())}
+                        save(path, cached)
+                        break
                 else:
-                    print(f'Recovering {case["id"]} {method}', flush=True)
-                    try:
-                        architecture = extract(client, model, spans)
-                        cached = {"status": "ok", "prediction": architecture.model_dump()}
-                    except (AuthenticationError, RateLimitError):
-                        raise
-                    except (APIConnectionError, ValueError, ContentFilterFinishReasonError, LengthFinishReasonError) as error:
-                        cached = {"status": "failed", "error": str(error)}
-                cached["identity"] = identity
-                save(path, cached)
-            architecture = Architecture.model_validate(cached["prediction"]) if cached["status"] == "ok" else None
-            scores = score(architecture, gold)
+                    if args.score_only:
+                        cached = {"status": "missing"}
+                    else:
+                        stage = partial(
+                            checkpointed_request, client, model, identity,
+                            [root / "stages" / case["id"] / method for root in (args.output, *args.resume_from)],
+                            f"{case['id']} {method}",
+                        )
+                        try:
+                            architecture = extract(stage, spans)
+                            cached = {"status": "ok", "prediction": architecture.model_dump()}
+                        except (APIConnectionError, ValueError, ContentFilterFinishReasonError, LengthFinishReasonError) as error:
+                            cached = {"status": "failed", "error": str(error)}
+                        cached["identity"] = identity
+                        save(path, cached)
+            scores = (
+                score(Architecture.model_validate(cached["prediction"]), gold)
+                if cached["status"] == "ok" else None
+            )
             rows.append({
                 "case": case["id"], "method": method, "cohort": case["cohort"],
-                "status": cached["status"], "reused_from": cached.get("reused_from"), "scores": scores,
+                "status": cached["status"], "reused_from": cached.get("reused_from"),
+                "error": cached.get("error"), "scores": scores,
             })
-            print(f'{case["id"]} {method}: {cached["status"]}, data-flow F1={scores["data_flows"]["f1"]}', flush=True)
+            f1 = scores["data_flows"]["f1"] if scores and scores["data_flows"] else None
+            print(f'{case["id"]} {method}: {cached["status"]}, data-flow F1={f1}', flush=True)
             print("::orx:: " + json.dumps({"phase": "extract", "step": len(rows), "of": 60}), flush=True)
     print('::orx:: {"phase":"score","step":0,"of":1}', flush=True)
     result = report(rows)
     save(args.output / "scores.json", rows)
     save(args.output / "summary.json", result)
-    metrics = {f"{name}_data_flow_f1": record["metrics"]["data_flows"]["f1"]
-               for name, record in result["all"]["methods"].items()}
+    metrics = {}
+    if result["all"]["complete"]:
+        metrics = {
+            f"{name}_data_flow_f1": record["metrics"]["data_flows"]["f1"]
+            for name, record in result["all"]["methods"].items()
+            if record["metrics"]["data_flows"]["f1"] is not None
+        }
     print("::orx:: " + json.dumps({"phase": "score", "step": 1, "of": 1, "m": metrics}), flush=True)
     print(json.dumps(result), flush=True)
 

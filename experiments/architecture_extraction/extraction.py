@@ -35,13 +35,18 @@ class Verdict(Record):
     supported_indices: list[int]
 
 
-def request(client, model, schema, instructions, payload, limit):
-    messages = [
+def request(client, model, schema, instructions, payload, limit, *, label, validate=None):
+    base_messages = [
         {"role": "system", "content": instructions},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
     ]
+    compact = ""
+    correction = ""
     token_cap = limit
     for attempt in range(3):
+        feedback = " ".join(item for item in (compact, correction) if item)
+        messages = base_messages + ([{"role": "user", "content": feedback}] if feedback else [])
+        print(f"{label}: request {attempt + 1}/3, cap={token_cap}", flush=True)
         try:
             heartbeat = monotonic()
             with client.chat.completions.stream(
@@ -53,52 +58,67 @@ def request(client, model, schema, instructions, payload, limit):
             ) as stream:
                 for event in stream:
                     if event.type == "content.delta" and monotonic() - heartbeat >= 45:
-                        print(f"Receiving {schema.__name__} output", flush=True)
+                        print(f"{label}: receiving output", flush=True)
                         heartbeat = monotonic()
                 response = stream.get_final_completion()
             parsed = response.choices[0].message.parsed
             if parsed is None:
                 raise ValueError(f"{schema.__name__}: no structured result")
+            if validate is not None:
+                validate(parsed)
             return parsed
         except LengthFinishReasonError:
             if attempt == 2:
                 raise
             token_cap = min(token_cap * 2, 26000)
-            if schema is Anchors and not any(
-                message["content"].startswith("The anchor list exceeded") for message in messages[2:]
-            ):
-                messages.append({
-                    "role": "user",
-                    "content": "The anchor list exceeded the output limit. Return at most "
-                               "160 distinct anchors, each at most 12 words. Prefer short, "
-                               "exact quotes that support different architecture facts. "
-                               "Include the full document in your search and follow the same guidance.",
-                })
-            print(f"Retry {schema.__name__}: truncated output, cap={token_cap}", flush=True)
-        except ValidationError as error:
+            if schema is Anchors:
+                compact = "Return distinct exact quotes of at most 12 words, with at most 160 anchors."
+            elif schema is Candidates:
+                compact = (
+                    "Return compact results. Deduplicate assets and flows. Cite only the smallest "
+                    "set of spans that support each complete transfer. Reuse known asset IDs. "
+                    "If asked for additions, omit facts already present."
+                )
+            print(f"{label}: output truncated, retry cap={token_cap}", flush=True)
+        except ValueError as error:
             if attempt == 2:
                 raise
-            details = error.errors(include_input=False, include_context=False, include_url=False)
-            messages = messages[:2] + [{
-                "role": "user",
-                "content": "Correct these validation errors. Preserve the original task, "
-                           "use only the source text and return the same schema. "
-                           + json.dumps(details),
-            }]
-            print(f"Retry {schema.__name__}: {json.dumps(details)}", flush=True)
+            details = (error.errors(include_input=False, include_context=False, include_url=False)
+                       if isinstance(error, ValidationError) else str(error))
+            correction = "Correct these validation errors using the same schema. " + json.dumps(details)
+            print(f"{label}: invalid structured output; retrying", flush=True)
 
 
-def direct(client, model, spans):
-    return request(client, model, Architecture, EXTRACT, {"document": spans}, 6500)
+def direct(stage, spans):
+    return stage("direct", Architecture, EXTRACT, {"document": spans}, 6500)
 
 
-def aevs(client, model, spans, guided):
+def check_candidates(result, existing_assets, span_count):
+    assets = dict(existing_assets)
+    for asset in result.assets:
+        if not asset.id or (asset.id in assets and assets[asset.id] != asset):
+            raise ValueError(f"Invalid or conflicting candidate asset ID: {asset.id!r}")
+        assets[asset.id] = asset
+    for index, flow in enumerate(result.flows):
+        missing = {flow.source, flow.target} - assets.keys()
+        if missing:
+            raise ValueError(f"flows[{index}] references unknown IDs {sorted(missing)!r}; available IDs: {sorted(assets)!r}")
+        if any(span < 0 or span >= span_count for span in flow.evidence):
+            raise ValueError(f"flows[{index}].evidence references a nonexistent span")
+    for index, membership in enumerate(result.memberships):
+        if membership.asset_id not in assets:
+            raise ValueError(f"memberships[{index}].asset_id {membership.asset_id!r} is unknown")
+
+
+def aevs(stage, spans, guided):
     guidance = STRIDE if guided else GENERIC
 
-    def stage(schema, instruction, limit, **payload):
-        return request(client, model, schema, instruction, {"document": spans, **payload}, limit)
+    def extract(name, schema, instruction, limit, *, validate=None, **payload):
+        return stage(name, schema, instruction, {"document": spans, **payload}, limit, validate=validate)
 
-    proposed = stage(Anchors, "Quote exact short anchors and use zero-based span indices. " + guidance, 6500)
+    proposed = extract(
+        "anchors", Anchors, "Quote exact short anchors and use zero-based span indices. " + guidance, 6500
+    )
     anchors = [
         anchor for anchor in proposed.anchors
         if 0 <= anchor.span < len(spans) and anchor.quote.strip() and anchor.quote in spans[anchor.span]
@@ -106,61 +126,54 @@ def aevs(client, model, spans, guided):
     instructions = EXTRACT + """ Use anchors to propose candidate flows. Use
 asset IDs for endpoints, put the literal payload name in relation (empty for
 unnamed data), and assign zero-based supporting span indices."""
-    initial = stage(Candidates, instructions, 6500, anchors=[a.model_dump() for a in anchors])
+    initial = extract(
+        "candidates", Candidates, instructions, 6500,
+        anchors=[anchor.model_dump() for anchor in anchors],
+        validate=lambda result: check_candidates(result, {}, len(spans)),
+    )
     used = {index for flow in initial.flows for index in flow.evidence}
     unused = [anchor.model_dump() for anchor in anchors if anchor.span not in used]
-    extra = stage(
-        Candidates, instructions + " Return only additions and any assets they reference. " + guidance,
+    extra = extract(
+        "supplement", Candidates,
+        instructions + " Return only additions. Reuse existing asset IDs. Include only new assets. " + guidance,
         6500, unused_anchors=unused, current=initial.model_dump(),
+        validate=lambda result: check_candidates(
+            result, {asset.id: asset for asset in initial.assets}, len(spans)
+        ),
     )
-    assets = {asset.id: asset for asset in initial.assets}
-    for asset in extra.assets:
-        assets.setdefault(asset.id, asset)
-    candidates = { (f.source, f.target, f.relation): f for f in initial.flows }
-    for flow in extra.flows:
-        candidates.setdefault((flow.source, flow.target, flow.relation), flow)
-
-    anchored = {}
-    for anchor in anchors:
-        anchored.setdefault(anchor.span, []).append(anchor.quote.casefold())
-    accepted = []
-    ambiguous = []
-    for flow in candidates.values():
-        if flow.source not in assets or flow.target not in assets:
-            continue
-        terms = [assets[flow.source].name, assets[flow.target].name, flow.relation]
-        if all(
-            any(term.casefold() in quote for index in flow.evidence for quote in anchored.get(index, []))
-            for term in terms if term
-        ):
-            accepted.append(flow)
+    assets = {asset.id: asset for asset in initial.assets + extra.assets}
+    candidates = {}
+    for flow in initial.flows + extra.flows:
+        key = (flow.source, flow.target, flow.relation)
+        if key in candidates:
+            combined = candidates[key].evidence + flow.evidence
+            candidates[key].evidence = sorted(set(combined))
         else:
-            ambiguous.append(flow)
+            candidates[key] = flow.model_copy(deep=True)
 
-    verdict = stage(
-        Verdict, "Return the zero-based indices of the candidate flows supported by the document. "
-        "Check the transfer and its direction. Asset IDs refer to the supplied asset names.",
-        2000, assets=[asset.model_dump() for asset in assets.values()],
-        candidates=[flow.model_dump() for flow in ambiguous],
-    )
-    accepted.extend(ambiguous[i] for i in sorted(set(verdict.supported_indices)) if 0 <= i < len(ambiguous))
-    graph = {
-        "assets": [asset.model_dump() for asset in assets.values()],
-        "data_flows": [
-            DataFlow(source=f.source, target=f.target, data=f.relation or None).model_dump()
-            for f in accepted
-        ],
-        "trust_boundaries": [b.model_dump() for b in initial.trust_boundaries + extra.trust_boundaries],
-        "memberships": [m.model_dump() for m in initial.memberships + extra.memberships],
-    }
-    try:
-        return Architecture.model_validate(graph)
-    except ValidationError as error:
-        details = error.errors(include_input=False, include_context=False, include_url=False)
-        print(f"Repair assembled graph references: {json.dumps(details)}", flush=True)
-        return stage(
-            Architecture,
-            "Repair invalid asset references in this graph using the supplied document. "
-            "Preserve valid nodes and edges. Do not add new flows, memberships, or boundaries.",
-            6500, graph=graph, validation_errors=details,
+    flows = list(candidates.values())
+    accepted = []
+    for start in range(0, len(flows), 40):
+        batch = flows[start:start + 40]
+        relevant_assets = {asset_id for flow in batch for asset_id in (flow.source, flow.target)}
+        def check_verdict(result):
+            if any(index < 0 or index >= len(batch) for index in result.supported_indices):
+                raise ValueError(f"Supported indices must be between 0 and {len(batch) - 1}")
+        verdict = extract(
+            f"verify-{start // 40 + 1}", Verdict,
+            "Return zero-based indices of flows whose complete transfer is supported by the document. "
+            "Check the sender, receiver and direction together. Mere co-occurrence is insufficient.",
+            2000,
+            assets=[assets[key].model_dump() for key in sorted(relevant_assets)],
+            candidates=[flow.model_dump() for flow in batch],
+            validate=check_verdict,
         )
+        indices = set(verdict.supported_indices)
+        accepted.extend(batch[index] for index in sorted(indices))
+
+    return Architecture(
+        assets=list(assets.values()),
+        data_flows=[DataFlow(source=f.source, target=f.target, data=f.relation or None) for f in accepted],
+        trust_boundaries=initial.trust_boundaries + extra.trust_boundaries,
+        memberships=initial.memberships + extra.memberships,
+    )
