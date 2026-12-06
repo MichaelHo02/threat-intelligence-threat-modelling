@@ -134,6 +134,32 @@ for (const method of ["aevs", "aevs_stride"] as const) {
   });
 }
 
+test("YAML conversion returns missing and unexpected flows to the agent", async () => {
+  const root = await mkdtemp(join(tmpdir(), "architecture-test-"));
+  try {
+    const wrongDirection = {
+      ...map,
+      data_flows: [{ source: "b", target: "a", data: null }],
+    };
+    const model = scriptedModel(
+      () => call("submit_map", submission, "wrong-direction"),
+      (input) => {
+        assert.match(input, /YAML flows differ from the verified topology/);
+        assert.match(input, /unexpected.*source.*a.*target.*b.*missing.*source.*b.*target.*a/);
+        return call("submit_map", submission, "second");
+      },
+      () => call("submit_map", submission, "third"),
+    );
+    await assert.rejects(
+      extractMap(new Runner({ tracingDisabled: true }), model, "aevs", ["B sends to A."],
+        join(root, "threagile.yaml"), "fixture", wrongDirection),
+      /rejected after 3 submissions at topology comparison/,
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("A text claim does not count as a submitted map", async () => {
   const root = await mkdtemp(join(tmpdir(), "architecture-test-"));
   try {

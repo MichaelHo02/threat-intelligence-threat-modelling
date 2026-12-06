@@ -54,6 +54,8 @@ export async function extractMap(
   let topologySubmitted = savedTopology !== undefined;
   let missingEvidence: string | undefined;
   let submissions = 0;
+  const submissionLimit = savedTopology ? 3 : Number.POSITIVE_INFINITY;
+  let lastRejection: { stage: string; error: string } | undefined;
   const brief = (message: string) => message.replace(/\s+/g, " ").trim().slice(0, 350);
 
   const checkEvidence = tool({
@@ -116,6 +118,18 @@ export async function extractMap(
         const map = readThreagile(yaml);
         if (method !== "direct") {
           const unchecked = map.data_flows.filter((flow) => !checkedFlows.has(flowKey(flow)));
+          if (savedTopology) {
+            const submittedFlows = new Set(map.data_flows.map(flowKey));
+            const missing = savedTopology.data_flows.filter((flow) => !submittedFlows.has(flowKey(flow)));
+            if (unchecked.length || missing.length) {
+              lastRejection = {
+                stage: "topology comparison",
+                error: "YAML flows differ from the verified topology. Use the expected source and target asset IDs and payload keys exactly. Use null for unnamed payloads by leaving both payload lists empty.",
+              };
+              console.log(`${label}: submission ${submissions} rejected; ${unchecked.length} unexpected and ${missing.length} missing flows`);
+              return { accepted: false, ...lastRejection, unexpected: unchecked, missing };
+            }
+          }
           if (unchecked.length) {
             console.log(`${label}: submission ${submissions} rejected; ${unchecked.length} flows without checked quotes`);
             return { accepted: false, error: "Flows without checked quotes.", flows: unchecked };
@@ -133,8 +147,9 @@ export async function extractMap(
         return { accepted: true };
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
+        lastRejection = { stage, error: message };
         console.log(`${label}: submission ${submissions} rejected at ${stage}: ${brief(message)}`);
-        return { accepted: false, error: message };
+        return { accepted: false, ...lastRejection };
       } finally {
         await rm(staging, { recursive: true, force: true });
       }
@@ -154,7 +169,7 @@ export async function extractMap(
   });
 
   const instructions = savedTopology
-    ? ["Render the supplied verified topology as native Threagile YAML. Preserve its scope and directed flows.", modelInstructions]
+    ? ["Render the supplied verified topology as native Threagile YAML. Preserve its scope and directed flows. After a rejection, use the tool feedback to correct the YAML and resubmit. You have three nonempty YAML submissions.", modelInstructions]
     : [extract, modelInstructions];
   if (!savedTopology && method !== "direct") instructions.push(aevs);
   if (!savedTopology && method === "aevs_stride") instructions.push(stride);
@@ -168,8 +183,8 @@ export async function extractMap(
     tools: savedTopology ? [submitMap, reportMissingEvidence] : method === "direct"
       ? [submitTopology, submitMap, reportMissingEvidence]
       : [checkEvidence, submitTopology, submitMap, reportMissingEvidence],
-    toolUseBehavior: () => submitted || missingEvidence
-      ? { isFinalOutput: true, isInterrupted: undefined, finalOutput: missingEvidence ?? "Map accepted." }
+    toolUseBehavior: () => submitted || missingEvidence || submissions >= submissionLimit
+      ? { isFinalOutput: true, isInterrupted: undefined, finalOutput: missingEvidence ?? (submitted ? "Map accepted." : "YAML submission limit reached.") }
       : { isFinalOutput: false, isInterrupted: undefined },
   });
 
@@ -182,6 +197,9 @@ export async function extractMap(
   }));
   console.log(`${label}: SDK completed ${result.rawResponses.length} model responses, ${submissions} YAML submissions`);
   if (missingEvidence) throw new MissingEvidenceError(missingEvidence);
+  if (!submitted && submissions >= submissionLimit) {
+    throw new Error(`Threagile YAML rejected after ${submissions} submissions at ${lastRejection?.stage}: ${brief(lastRejection?.error ?? "")}`);
+  }
   if (!submitted) {
     const finalMessage = typeof result.finalOutput === "string" ? brief(result.finalOutput) : "";
     throw new Error(`Agent finished without a successful submit_map call (${submissions} YAML submissions).`
