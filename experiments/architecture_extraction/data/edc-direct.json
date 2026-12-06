@@ -1,0 +1,439 @@
+{
+  "run": "0d1d9668-620b-4d11-bd67-049c09972e3c",
+  "commit": "91bdac61dbe60a29453d508fe616282e14976376",
+  "model": "gpt-4.1-mini-2025-04-14",
+  "cases": {
+    "assured-v2": {
+      "status": "missing_evidence",
+      "error": "Missing data asset definition for 'Update Envelope via Authenticated Channel' used in communication links and data_assets_processed/stored fields.",
+      "trace_id": "trace_6aca7f4bb0c7437f942dffb9200d9c22",
+      "input_sha256": "bfd6189725ccde1f1145a5b94b231ea9e6d41b36e8c032de1c698b8fcdf42f31",
+      "gold_sha256": "3c0d692674e74ffc56665d78f353f0721e8ddc67bc5cd16740bc1e3b51b51ee3",
+      "topology": {
+        "assets": [
+          {
+            "id": "OEM",
+            "name": "Original Equipment Manufacturer"
+          },
+          {
+            "id": "Distributor",
+            "name": "Software Distributor"
+          },
+          {
+            "id": "Controller",
+            "name": "Domain Controller"
+          },
+          {
+            "id": "Device",
+            "name": "Connected Device"
+          },
+          {
+            "id": "TUF_Repository",
+            "name": "TUF Repository"
+          },
+          {
+            "id": "PR_Att",
+            "name": "Attestation Process (PR_Att)"
+          },
+          {
+            "id": "seL4_Microkernel",
+            "name": "seL4 Microkernel"
+          },
+          {
+            "id": "HYDRA_Device",
+            "name": "HYDRA Device"
+          },
+          {
+            "id": "ARM_Cortex_M23_Device",
+            "name": "ARM Cortex-M23 Device"
+          },
+          {
+            "id": "Trusted_Bootloader",
+            "name": "Trusted Bootloader"
+          }
+        ],
+        "data_flows": [
+          {
+            "source": "OEM",
+            "target": "TUF_Repository",
+            "data": "Update Envelope with Authorization Token and Software Artifact"
+          },
+          {
+            "source": "TUF_Repository",
+            "target": "Distributor",
+            "data": "Update Envelope and Metadata"
+          },
+          {
+            "source": "Distributor",
+            "target": "Controller",
+            "data": "Update Envelope and Metadata"
+          },
+          {
+            "source": "Controller",
+            "target": "Device",
+            "data": "Update Envelope via Authenticated Channel"
+          },
+          {
+            "source": "Device",
+            "target": "Controller",
+            "data": "Attestation Result of Update Installation"
+          }
+        ],
+        "trust_boundaries": [
+          {
+            "name": "HYDRA_TrustZone",
+            "zones": [
+              "HYDRA_Device",
+              "PR_Att",
+              "seL4_Microkernel"
+            ]
+          },
+          {
+            "name": "ARM_TrustZone_M",
+            "zones": [
+              "ARM_Cortex_M23_Device",
+              "Trusted_Bootloader"
+            ]
+          }
+        ],
+        "memberships": [
+          {
+            "asset_id": "PR_Att",
+            "zone": "HYDRA_TrustZone"
+          },
+          {
+            "asset_id": "seL4_Microkernel",
+            "zone": "HYDRA_TrustZone"
+          },
+          {
+            "asset_id": "HYDRA_Device",
+            "zone": "HYDRA_TrustZone"
+          },
+          {
+            "asset_id": "ARM_Cortex_M23_Device",
+            "zone": "ARM_TrustZone_M"
+          },
+          {
+            "asset_id": "Trusted_Bootloader",
+            "zone": "ARM_TrustZone_M"
+          }
+        ]
+      }
+    },
+    "busch-mediastore-2019": {
+      "status": "ok",
+      "error": null,
+      "trace_id": "trace_154ed9cb673349fea0b29e34999024bd",
+      "input_sha256": "692615d459361c2c4424497fd457a840647e6c12e902b3187677d61c9612881f",
+      "gold_sha256": "ec91c74b8241bd7927f827d1be9d70f2fbe4289fce946534657bb3c7153db5d5",
+      "topology": {
+        "assets": [
+          {
+            "id": "WebGUI",
+            "name": "WebGUI"
+          },
+          {
+            "id": "MediaManagement",
+            "name": "MediaManagement"
+          },
+          {
+            "id": "TagWatermarking",
+            "name": "TagWatermarking"
+          },
+          {
+            "id": "ReEncoder",
+            "name": "ReEncoder"
+          },
+          {
+            "id": "Packaging",
+            "name": "Packaging"
+          },
+          {
+            "id": "MediaAccess",
+            "name": "MediaAccess"
+          },
+          {
+            "id": "DataStorage",
+            "name": "DataStorage"
+          },
+          {
+            "id": "UserManagement",
+            "name": "UserManagement"
+          },
+          {
+            "id": "UserDBAdapter",
+            "name": "UserDBAdapter"
+          },
+          {
+            "id": "UserDB",
+            "name": "UserDB"
+          },
+          {
+            "id": "UserDBService",
+            "name": "UserDBService"
+          },
+          {
+            "id": "FrontendServer",
+            "name": "Frontend Server"
+          },
+          {
+            "id": "MiddlewareServer",
+            "name": "Middleware Server"
+          },
+          {
+            "id": "BackendServer",
+            "name": "Backend Server"
+          },
+          {
+            "id": "Customer",
+            "name": "Customer"
+          },
+          {
+            "id": "ServiceEngineer",
+            "name": "Service Engineer"
+          }
+        ],
+        "data_flows": [
+          {
+            "source": "Customer",
+            "target": "WebGUI",
+            "data": null
+          },
+          {
+            "source": "WebGUI",
+            "target": "MediaManagement",
+            "data": null
+          },
+          {
+            "source": "WebGUI",
+            "target": "UserManagement",
+            "data": null
+          },
+          {
+            "source": "MediaManagement",
+            "target": "TagWatermarking",
+            "data": null
+          },
+          {
+            "source": "MediaManagement",
+            "target": "MediaAccess",
+            "data": null
+          },
+          {
+            "source": "MediaManagement",
+            "target": "Packaging",
+            "data": null
+          },
+          {
+            "source": "TagWatermarking",
+            "target": "ReEncoder",
+            "data": null
+          },
+          {
+            "source": "ReEncoder",
+            "target": "MediaAccess",
+            "data": null
+          },
+          {
+            "source": "MediaAccess",
+            "target": "DataStorage",
+            "data": null
+          },
+          {
+            "source": "UserManagement",
+            "target": "UserDBAdapter",
+            "data": null
+          },
+          {
+            "source": "UserDBAdapter",
+            "target": "UserDB",
+            "data": null
+          },
+          {
+            "source": "ServiceEngineer",
+            "target": "UserDBService",
+            "data": null
+          },
+          {
+            "source": "UserDBService",
+            "target": "UserDB",
+            "data": null
+          }
+        ],
+        "trust_boundaries": [
+          {
+            "name": "Frontend Server",
+            "zones": [
+              "WebGUI"
+            ]
+          },
+          {
+            "name": "Middleware Server",
+            "zones": [
+              "MediaManagement",
+              "TagWatermarking",
+              "ReEncoder",
+              "Packaging",
+              "MediaAccess",
+              "UserManagement",
+              "UserDBAdapter"
+            ]
+          },
+          {
+            "name": "Backend Server",
+            "zones": [
+              "DataStorage",
+              "UserDB",
+              "UserDBService"
+            ]
+          }
+        ],
+        "memberships": [
+          {
+            "asset_id": "WebGUI",
+            "zone": "Frontend Server"
+          },
+          {
+            "asset_id": "MediaManagement",
+            "zone": "Middleware Server"
+          },
+          {
+            "asset_id": "TagWatermarking",
+            "zone": "Middleware Server"
+          },
+          {
+            "asset_id": "ReEncoder",
+            "zone": "Middleware Server"
+          },
+          {
+            "asset_id": "Packaging",
+            "zone": "Middleware Server"
+          },
+          {
+            "asset_id": "MediaAccess",
+            "zone": "Middleware Server"
+          },
+          {
+            "asset_id": "UserManagement",
+            "zone": "Middleware Server"
+          },
+          {
+            "asset_id": "UserDBAdapter",
+            "zone": "Middleware Server"
+          },
+          {
+            "asset_id": "DataStorage",
+            "zone": "Backend Server"
+          },
+          {
+            "asset_id": "UserDB",
+            "zone": "Backend Server"
+          },
+          {
+            "asset_id": "UserDBService",
+            "zone": "Backend Server"
+          },
+          {
+            "asset_id": "Customer",
+            "zone": ""
+          },
+          {
+            "asset_id": "ServiceEngineer",
+            "zone": ""
+          }
+        ]
+      }
+    },
+    "sebs-machine-learning": {
+      "status": "ok",
+      "error": null,
+      "trace_id": "trace_33f897086d894aa287dca66a1bf034a7",
+      "input_sha256": "b3d400a54636dcb9dcee874d824a04440dd482bcdcc8c4db573d2ebd959f9b63",
+      "gold_sha256": "7d358e0f75bd02bf1e405f6f6cea9e79902980031d19d97f63b04ab4ca65e8fb",
+      "topology": {
+        "assets": [
+          {
+            "id": "gen",
+            "name": "gen"
+          },
+          {
+            "id": "classifier_svm",
+            "name": "Support Vector Machine Classifier"
+          },
+          {
+            "id": "classifier_rf",
+            "name": "Random Forest Classifier"
+          }
+        ],
+        "data_flows": [
+          {
+            "source": "gen",
+            "target": "classifier_svm",
+            "data": "dataset"
+          },
+          {
+            "source": "gen",
+            "target": "classifier_rf",
+            "data": "dataset"
+          }
+        ],
+        "trust_boundaries": [],
+        "memberships": [
+          {
+            "asset_id": "gen",
+            "zone": ""
+          },
+          {
+            "asset_id": "classifier_svm",
+            "zone": ""
+          },
+          {
+            "asset_id": "classifier_rf",
+            "zone": ""
+          }
+        ]
+      }
+    },
+    "sebs-video-analysis": {
+      "status": "missing_evidence",
+      "error": "Missing evidence for machine type of technical assets (video_decoder, faster_rcnn_model, detect_functions, accumulator). Also, communication_links must be an object or null, not an array. Trust boundaries must be an object, not an array.",
+      "trace_id": "trace_a45d56a046494b0a9734799026964a17",
+      "input_sha256": "929bc0fe6abb991f5efdd1851d094471f3c9c02846a550655388a89875cdbf02",
+      "gold_sha256": "16e86758bbfd4dada99e271132975c5728d72c96547d71416eb0a34189f4a203",
+      "topology": {
+        "assets": [
+          {
+            "id": "video_decoder",
+            "name": "decode function"
+          },
+          {
+            "id": "faster_rcnn_model",
+            "name": "Faster R-CNN model"
+          },
+          {
+            "id": "detect_functions",
+            "name": "detect functions"
+          },
+          {
+            "id": "accumulator",
+            "name": "acc"
+          }
+        ],
+        "data_flows": [
+          {
+            "source": "video_decoder",
+            "target": "detect_functions",
+            "data": "video frames batches"
+          },
+          {
+            "source": "detect_functions",
+            "target": "accumulator",
+            "data": "detections with confidence p > 0.5"
+          }
+        ],
+        "trust_boundaries": [],
+        "memberships": []
+      }
+    }
+  }
+}
