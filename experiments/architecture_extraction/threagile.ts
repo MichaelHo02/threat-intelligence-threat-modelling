@@ -39,7 +39,7 @@ function requiredFields(section: { required: string[]; properties: Record<string
 }
 
 const asset = schema.properties.technical_assets.additionalProperties;
-const requiredModelFields = [
+export const requiredModelFields = [
   ["Model", schema],
   ["Technical asset", asset],
   ["Communication link", asset.properties.communication_links.additionalProperties],

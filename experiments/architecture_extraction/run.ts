@@ -1,14 +1,13 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { getGlobalTraceProvider, OpenAIProvider, Runner, withTrace } from "@openai/agents";
 import pLimit from "p-limit";
 import { parse } from "yaml";
-import { extractMap, MissingEvidenceError, topologyFilename } from "./extraction.js";
-import { checkThreagile, readThreagile } from "./threagile.js";
+import { analyzeThreagile, checkThreagile, readThreagile } from "./threagile.js";
 import { mean, score, summarize, type Gold, type Scores } from "./score.js";
-import { vote } from "./thinktwice.js";
+import { applyReview, reviewFlows, reviewMethods } from "./flow-review.js";
 
 type Case = {
   id: string;
@@ -19,14 +18,12 @@ type Case = {
   exclude_from_scoring?: Partial<Record<keyof Scores, string>>;
 };
 type Manifest = { cases: Case[] };
-type Receipt = { identity: string; status: "ok" | "failed" | "missing_evidence"; error: string | null; trace_id: string | null };
+type Receipt = { identity: string; status: "ok" | "failed" | "rejected"; error: string | null; trace_id: string | null };
 type Frozen = {
   run: string; commit: string; model: string;
   cases: Record<string, { status: string; input_sha256: string; gold_sha256: string; yaml: string }>;
 };
 const variantModel = "gpt-4.1-2025-04-14";
-const temperature = 0.7;
-const samples = 3;
 const root = import.meta.dirname;
 const digest = (data: string | Buffer) => createHash("sha256").update(data).digest("hex");
 
@@ -74,7 +71,7 @@ async function main() {
   if (manifest.cases.length !== 20 || new Set(manifest.cases.map(({ id }) => id)).size !== 20) {
     throw new Error("Expected the frozen set of 20 unique cases.");
   }
-  const baseline = JSON.parse(await readFile(join(root, "data", "frozen-structured-four.json"), "utf8")) as Frozen;
+  const baseline = JSON.parse(await readFile(join(root, "data", "frozen-flow-review-control.json"), "utf8")) as Frozen;
   const selected = manifest.cases.filter(({ id }) => Object.hasOwn(baseline.cases, id));
   if (selected.length !== 4 || Object.keys(baseline.cases).length !== 4 || baseline.model !== variantModel) {
     throw new Error("Expected four frozen Direct Structured controls on the specified model.");
@@ -101,18 +98,18 @@ async function main() {
     if (!scorableGold.data_flows?.length) throw new Error(`Missing positive flow gold: ${spec.id}`);
     if (receipt.status !== "ok") throw new Error(`Frozen control did not produce a runnable YAML: ${spec.id}`);
     return {
-      spec, gold: scorableGold, frozen: readThreagile(yaml),
+      spec, gold: scorableGold, frozen: readThreagile(yaml), yaml,
       spans: packet.spans.map(({ text }) => text),
     };
   }));
-  console.log(`ThinkTwice on ${variantModel}: ${cases.map(({ spec }) => spec.id).join(", ")}`);
-  console.log(`Frozen Direct Structured: ${baseline.run} at ${baseline.commit}. ${samples} samples per case, temperature=${temperature}.`);
+  console.log(`REGREACT ODR adaptation on ${variantModel}: ${cases.map(({ spec }) => spec.id).join(", ")}`);
+  console.log(`Frozen Direct Structured drafts from ${baseline.run} at ${baseline.commit}. One review call per case and arm.`);
   progress("preflight", 1, 1);
   if (options.preflight) return;
 
   if (!options["score-only"]) await checkThreagile();
   const configSha = digest(Buffer.concat(await Promise.all(
-    ["thinktwice.ts", "extraction.ts", "structured-threagile.ts", "threagile.ts", "schema.ts", "run.ts", "score.ts",
+    ["flow-review.ts", "threagile.ts", "schema.ts", "run.ts", "score.ts",
       "vendor/threagile/schema.json", "package-lock.json"].map((file) => readFile(join(root, file))),
   )));
   const runner = options["score-only"] ? null : new Runner({
@@ -120,99 +117,91 @@ async function main() {
     traceIncludeSensitiveData: false,
   });
   const limit = pLimit(concurrency);
-  const total = cases.length * samples;
+  const total = cases.length * reviewMethods.length;
   let completed = 0;
   progress("extract", 0, total);
-  const pools = await Promise.all(cases.map(async ({ spec, spans }) => Promise.all(
-    Array.from({ length: samples }, (_, slot) => limit(async () => {
-      const sample = slot + 1;
-      const directory = join(output, "predictions", spec.id, `sample-${sample}`);
-      const yamlPath = join(directory, "threagile.yaml");
-      const receiptPath = join(directory, "receipt.json");
-      const identity = digest(JSON.stringify([configSha, variantModel, temperature, spec.input_sha256, sample]));
+  const rows = await Promise.all(cases.map(async ({ spec, gold, frozen, spans, yaml }) => {
+    const directory = join(output, "predictions", spec.id);
+    await mkdir(directory, { recursive: true });
+    await writeFile(join(directory, "direct_structured.yaml"), yaml, "utf8");
+    const variants = await Promise.all(reviewMethods.map((method) => limit(async () => {
+      const attempt = join(directory, method);
+      const yamlPath = join(attempt, "threagile.yaml");
+      const receiptPath = join(attempt, "receipt.json");
+      const identity = digest(JSON.stringify([configSha, variantModel, spec.input_sha256, digest(yaml), method]));
       const cached = await readJson(receiptPath) as Receipt | null;
       let receipt = cached?.identity === identity ? cached : null;
       if (runner && receipt?.status !== "ok") {
-        await Promise.all([yamlPath, receiptPath, join(directory, topologyFilename)].map((path) => rm(path, { force: true })));
-        await mkdir(directory, { recursive: true });
-        const label = `${spec.id} sample ${sample}`;
+        await mkdir(attempt, { recursive: true });
         let traceId: string | null = null;
+        let phase: Receipt["status"] = "failed";
         try {
-          await withTrace("ThinkTwice Direct Structured sample", async (trace) => {
+          await withTrace("Threagile flow review", async (trace) => {
             traceId = trace.traceId;
-            await extractMap(runner, variantModel, "direct", spans, yamlPath, label, undefined, true, undefined, temperature);
-          }, { metadata: { case: spec.id, sample: String(sample) } });
+            const review = await reviewFlows(runner, variantModel, method, yaml, spans);
+            const result = applyReview(yaml, spans, review);
+            await save(join(attempt, "review.json"), { review, outcomes: result.outcomes });
+            await writeFile(yamlPath, result.yaml, "utf8");
+            if (result.yaml !== yaml) {
+              phase = "rejected";
+              await analyzeThreagile(yamlPath, attempt);
+            }
+          }, { metadata: { case: spec.id, method } });
           receipt = { identity, status: "ok", error: null, trace_id: traceId };
         } catch (error) {
-          receipt = { identity, status: error instanceof MissingEvidenceError ? "missing_evidence" : "failed",
-            error: error instanceof Error ? error.message : String(error), trace_id: traceId };
+          receipt = { identity, status: phase, error: error instanceof Error ? error.message : String(error), trace_id: traceId };
         }
         await save(receiptPath, receipt);
       }
-      const map = receipt?.status === "ok" ? readThreagile(await readFile(yamlPath, "utf8")) : null;
-      console.log(`${spec.id} sample ${sample}: ${receipt?.status ?? "missing"}`, receipt?.error ?? "");
+      const revised = receipt?.status === "ok" ? await readFile(yamlPath, "utf8") : null;
+      const scores = revised === null ? null : score(readThreagile(revised), gold);
+      console.log(`${spec.id} ${method}: ${receipt?.status ?? "missing"}, YAML changed=${revised !== null && revised !== yaml}`, receipt?.error ?? "");
       progress("extract", ++completed, total);
-      return { sample, yamlPath, receipt, map };
-    })),
-  )));
+      return { method, receipt, scores, changed: revised !== null && revised !== yaml };
+    })));
+    return { case: spec.id, direct: score(frozen, gold), variants };
+  }));
 
   progress("score", 0, 1);
-  const rows = await Promise.all(cases.map(async ({ spec, gold, frozen }, index) => {
-    const pool = pools[index];
-    const maps = pool.flatMap(({ map }) => map ? [map] : []);
-    const selection = maps.length === samples ? vote(maps) : null;
-    const selectedPath = join(output, "predictions", spec.id, "thinktwice.yaml");
-    if (selection) {
-      await writeFile(selectedPath, await readFile(pool[selection.index].yamlPath));
-    } else {
-      await rm(selectedPath, { force: true });
-    }
-    return {
-      case: spec.id, selection,
-      samples: pool.map(({ sample, receipt, map }) => ({ sample, receipt, scores: map ? score(map, gold) : null })),
-      direct: score(frozen, gold),
-      thinktwice: selection ? score(maps[selection.index], gold) : null,
-    };
-  }));
-  const paired = rows.filter(({ thinktwice }) => thinktwice !== null);
-  const direct = summarize(paired.map((row) => row.direct)).data_flows;
-  const thinktwice = summarize(paired.map((row) => row.thinktwice!)).data_flows;
-  // For a uniform choice, averaging the three possible scores is the exact expected score.
-  const uniform = summarize(paired.flatMap((row) => row.samples.map((sample) => sample.scores!))).data_flows;
+  const paired = rows.filter(({ variants }) => variants.every(({ scores }) => scores !== null));
+  const metricsFor = (index: number) => summarize(paired.map((row) => row.variants[index].scores!));
+  const direct = summarize(paired.map((row) => row.direct));
+  const plain = metricsFor(0);
+  const odr = metricsFor(1);
   const differences = paired.map((row) => {
-    const selected = row.thinktwice!.data_flows!.f1!;
-    const all = row.samples.map((sample) => sample.scores!.data_flows!.f1!);
-    return { case: row.case, vote_minus_uniform: selected - mean(all)!,
-      vote_minus_direct: selected - row.direct.data_flows!.f1!,
-      oracle_minus_vote: Math.max(...all) - selected };
+    const plainF1 = row.variants[0].scores!.data_flows!.f1!;
+    const odrF1 = row.variants[1].scores!.data_flows!.f1!;
+    return { case: row.case, odr_minus_plain: odrF1 - plainF1,
+      odr_minus_direct: odrF1 - row.direct.data_flows!.f1! };
   });
-  const statuses = rows.flatMap(({ samples }) => samples.map(({ receipt }) => receipt?.status ?? "missing"));
+  const coverage = Object.fromEntries(reviewMethods.map((method) => {
+    const attempts = rows.flatMap(({ variants }) => variants.filter((variant) => variant.method === method));
+    return [method, {
+      runnable: attempts.filter(({ receipt }) => receipt?.status === "ok").length,
+      changed: attempts.filter(({ changed }) => changed).length,
+      rejected: attempts.filter(({ receipt }) => receipt?.status === "rejected").length,
+      failed: attempts.filter(({ receipt }) => receipt?.status === "failed").length,
+      missing: attempts.filter(({ receipt }) => receipt === null).length,
+    }];
+  }));
   const summary = {
-    model: variantModel, temperature, samples_per_case: samples,
+    model: variantModel, temperature: 0, review_calls_per_arm_per_case: 1,
     case_ids: cases.map(({ spec }) => spec.id),
     baseline_run: baseline.run, baseline_commit: baseline.commit,
-    expected_cases: cases.length, paired_cases: paired.length, expected_samples: total,
-    runnable_samples: statuses.filter((status) => status === "ok").length,
-    failed_samples: statuses.filter((status) => status === "failed").length,
-    missing_evidence_samples: statuses.filter((status) => status === "missing_evidence").length,
-    missing_samples: statuses.filter((status) => status === "missing").length,
-    direct, thinktwice, uniform, differences,
-    vote_minus_uniform: mean(differences.map((row) => row.vote_minus_uniform)),
-    vote_minus_direct: mean(differences.map((row) => row.vote_minus_direct)),
-    oracle_minus_vote: mean(differences.map((row) => row.oracle_minus_vote)),
+    expected_cases: cases.length, paired_cases: paired.length, coverage,
+    direct, plain_review: plain, odr_review: odr, differences,
+    odr_minus_plain: mean(differences.map((row) => row.odr_minus_plain)),
+    odr_minus_direct: mean(differences.map((row) => row.odr_minus_direct)),
   };
   await save(join(output, "scores.json"), rows);
   await save(join(output, "summary.json"), summary);
-  const metrics: Record<string, number> = {
-    thinktwice_paired_cases: paired.length,
-    thinktwice_runnable_samples: summary.runnable_samples,
-  };
-  if (paired.length === cases.length && summary.vote_minus_uniform !== null && summary.vote_minus_direct !== null) {
-    metrics.thinktwice_minus_uniform_yaml_flow_f1 = summary.vote_minus_uniform;
-    metrics.thinktwice_minus_direct_yaml_flow_f1 = summary.vote_minus_direct;
-    metrics.thinktwice_yaml_flow_f1 = thinktwice.f1!;
-    metrics.thinktwice_uniform_yaml_flow_f1 = uniform.f1!;
-    metrics.thinktwice_frozen_direct_yaml_flow_f1 = direct.f1!;
+  const metrics: Record<string, number> = { flow_review_paired_cases: paired.length };
+  if (paired.length === cases.length) {
+    metrics.odr_minus_plain_yaml_flow_f1 = summary.odr_minus_plain!;
+    metrics.odr_minus_direct_yaml_flow_f1 = summary.odr_minus_direct!;
+    metrics.odr_review_yaml_flow_f1 = odr.data_flows.f1!;
+    metrics.plain_review_yaml_flow_f1 = plain.data_flows.f1!;
+    metrics.flow_review_direct_yaml_flow_f1 = direct.data_flows.f1!;
   }
   progress("score", 1, 1, metrics);
   console.log(JSON.stringify(summary));
