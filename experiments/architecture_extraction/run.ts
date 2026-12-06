@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { OpenAIProvider, Runner } from "@openai/agents";
+import { getGlobalTraceProvider, OpenAIProvider, Runner, withTrace } from "@openai/agents";
+import pLimit from "p-limit";
 import { parse } from "yaml";
 import { extractMap, methods, type Method } from "./extraction.js";
 import { checkThreagile, readThreagile } from "./threagile.js";
@@ -24,6 +25,7 @@ type Row = {
   cohort: string;
   status: "ok" | "failed" | "missing";
   error: string | null;
+  trace_id: string | null;
   scores: Scores | null;
 };
 
@@ -102,7 +104,12 @@ async function main() {
     output: { type: "string", default: "architecture-results" },
     preflight: { type: "boolean" },
     "score-only": { type: "boolean" },
+    concurrency: { type: "string", default: "4" },
   } });
+  const concurrency = Number(options.concurrency);
+  if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
+    throw new Error("--concurrency must be a positive integer.");
+  }
   const inputRoot = resolve(options.inputs);
   const output = resolve(options.output);
   progress("preflight", 0, 1);
@@ -145,18 +152,25 @@ async function main() {
   )));
   const runner = options["score-only"] ? null : new Runner({
     modelProvider: new OpenAIProvider({ useResponses: false }),
-    tracingDisabled: true,
+    traceIncludeSensitiveData: false,
   });
-  const rows: Row[] = [];
+  const limit = pLimit(concurrency);
   const total = cases.length * methods.length;
+  let completed = 0;
+  console.log(`Concurrent case-method attempts: ${concurrency}`);
   progress("extract", 0, total);
-  for (const { spec, gold, spans } of cases) {
-    for (const method of methods) {
+  const rows = await Promise.all(cases.flatMap(({ spec, gold, spans }) =>
+    methods.map((method) => limit(async (): Promise<Row> => {
       const outputPath = join(output, "predictions", spec.id, method, "threagile.yaml");
       const receiptPath = join(output, "status", spec.id, `${method}.json`);
       const identity = digest(JSON.stringify([configSha, manifest.model, spec.input_sha256, method]));
-      const receipt = await readJson(receiptPath) as { identity: string; status: Row["status"]; error: string | null } | null;
-      const row: Row = { case: spec.id, method, cohort: spec.cohort, status: "missing", scores: null, error: null };
+      const receipt = await readJson(receiptPath) as {
+        identity: string; status: Row["status"]; error: string | null; trace_id: string | null;
+      } | null;
+      const row: Row = {
+        case: spec.id, method, cohort: spec.cohort, status: "missing",
+        scores: null, error: null, trace_id: receipt?.identity === identity ? receipt.trace_id : null,
+      };
       if (receipt?.identity === identity && receipt.status === "ok") {
         try {
           row.scores = score(readThreagile(await readFile(outputPath, "utf8")), gold);
@@ -170,22 +184,27 @@ async function main() {
       }
       if (runner && row.status !== "ok") {
         await mkdir(dirname(outputPath), { recursive: true });
-        console.log(`${spec.id} ${method}: running agent`);
+        const label = `${spec.id} ${method}`;
         try {
-          row.scores = score(await extractMap(runner, manifest.model, method, spans, outputPath, `${spec.id} ${method}`), gold);
+          const map = await withTrace("Threagile architecture extraction", async (trace) => {
+            row.trace_id = trace.traceId;
+            console.log(`${label}: running agent, trace_id=${trace.traceId}`);
+            return extractMap(runner, manifest.model, method, spans, outputPath, label);
+          }, { metadata: { case: spec.id, method } });
+          row.scores = score(map, gold);
           row.status = "ok";
           row.error = null;
         } catch (error) {
           row.status = "failed";
           row.error = error instanceof Error ? error.message : String(error);
         }
-        await save(receiptPath, { identity, status: row.status, error: row.error });
+        await save(receiptPath, { identity, status: row.status, error: row.error, trace_id: row.trace_id });
       }
-      rows.push(row);
       console.log(`${spec.id} ${method}: ${row.status}, data-flow F1=${row.scores?.data_flows?.f1 ?? "n/a"}`, row.error ?? "");
-      progress("extract", rows.length, total);
-    }
-  }
+      progress("extract", ++completed, total);
+      return row;
+    })),
+  ));
   progress("score", 0, 1);
   const summary = report(rows);
   const reportWithExclusions = { ...summary, scoring_exclusions };
@@ -200,6 +219,7 @@ async function main() {
   }
   progress("score", 1, 1, metrics);
   console.log(JSON.stringify(reportWithExclusions));
+  if (runner) await getGlobalTraceProvider().forceFlush();
 }
 
 await main();

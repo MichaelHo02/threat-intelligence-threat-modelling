@@ -33,6 +33,10 @@ script model responses through the actual Agents SDK runner and exercise the
 official Threagile CLI. A normal run reads the configured OpenAI API key from
 the environment. `--score-only` scores compatible maps already stored in the
 output directory without calling OpenAI. `--inputs` overrides the input folder.
+Inference runs four case-method attempts concurrently by default.
+`--concurrency N` overrides this. Each attempt exports a native OpenAI Agents
+SDK trace tagged with its case and method. Its trace ID is saved with the
+result. Trace spans exclude full model inputs and outputs.
 
 ## Dataset and scoring
 
