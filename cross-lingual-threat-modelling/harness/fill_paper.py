@@ -93,6 +93,10 @@ def main(split):
         (GEN / "tab_rq3.tex").write_text(
             "\\begin{tabular}{llcccc}\n\\toprule\nRep. & Language & CWE rec. & ATT\\&CK rec. & Threats/output & Strict JSON \\\\\n"
             "\\midrule\n" + "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n")
+        for rep in ["R1", "R2", "R3"]:
+            m[f"strict{rep}"] = pct(r3[r3.rep == rep].parse_strict.mean())
+            m[f"threats{rep}"] = f"{r3[r3.rep == rep].n_threats.mean():.1f}"
+            m[f"cwe{rep}"] = pct(r3[r3.rep == rep].cwe.mean())
         sig = [k for k, v in an["RQ3"].items() if v["p_holm"] < 0.05]
         m["rqThreeSig"] = ", ".join(k.replace("_", " ") for k in sig) if sig else "none"
 
@@ -105,6 +109,12 @@ def main(split):
         m["tostCI"] = f"[{pp(t['ci90'][0])}, {pp(t['ci90'][1])}]"
         test_macros("smCwe", ex["sizematched_cross_vs_monoEN"]["cwe"], m)
         test_macros("smAtt", ex["sizematched_cross_vs_monoEN"]["att"], m)
+        exa = json.loads(ex_path.read_text())
+        for rep in ["R2", "R3"]:
+            if rep in exa:
+                test_macros(f"sm{rep}Cwe", exa[rep]["sizematched_cross_vs_monoEN"]["cwe"], m)
+                test_macros(f"sm{rep}Att", exa[rep]["sizematched_cross_vs_monoEN"]["att"], m)
+                m[f"rawCross{rep}"] = pp(exa[rep]["tost_cross_vs_monoEN_cwe"]["mean_diff"])
     gaps = RESULTS / MAIN / "gaps_cwe.csv"
     if gaps.exists():
         g = pd.read_csv(gaps)
@@ -114,7 +124,17 @@ def main(split):
     # GPT-4.1 replication of RQ2
     rp = RESULTS / REPL / f"analysis_R1_{split}.json"
     if rp.exists():
-        test_macros("rep", json.loads(rp.read_text())["RQ2"]["cross_vs_monoEN_cwe (primary)"], m)
+        ra = json.loads(rp.read_text())
+        test_macros("rep", ra["RQ2"]["cross_vs_monoEN_cwe (primary)"], m)
+        test_macros("repAtt", ra["RQ2"]["cross_vs_monoEN_att"], m)
+        m["repJacWithin"], m["repJacCross"] = f"{ra['RQ4']['within_lang_jaccard']:.3f}", f"{ra['RQ4']['cross_lang_jaccard']:.3f}"
+        m["repJacP"] = pval(ra["RQ4"]["test"]["p"])
+        m["repSizeDelta"] = f"{ra['RQ2_size_check']['cross_cwe_size - monoEN_cwe_size']['mean_diff']:+.1f}".replace("-", "$-$")
+        rex = RESULTS / REPL / f"explore_{split}.json"
+        if rex.exists():
+            rx = json.loads(rex.read_text())["R1"]
+            test_macros("repSmCwe", rx["sizematched_cross_vs_monoEN"]["cwe"], m)
+            test_macros("repSmAtt", rx["sizematched_cross_vs_monoEN"]["att"], m)
 
     # validity judge
     vs = HERE.parent / "output" / "validity" / f"summary_{split}.csv"

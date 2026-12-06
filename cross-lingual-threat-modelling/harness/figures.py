@@ -4,7 +4,7 @@ fig_kcurve_<rep>_<split>.png : recall vs ensemble size k, one panel per code fam
 fig_gaps_<split>.png         : gold CWE codes ranked by how often any arm finds them (lowest find rate first).
 
 Palette: validated categorical slots 1-5 (dataviz reference palette, light mode). Contrast is below 3:1 for slots 2-5,
-so every series also has a distinct marker and a direct end label.
+so every series also has a distinct marker and a legend entry (5 series: legend, no direct labels).
 Usage: python figures.py --split test
 """
 import argparse
@@ -46,7 +46,6 @@ def kcurve(model, rep, split):
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.4), sharey=True)
     ks = [1, 2, 3, 4]
     for ax, (m, title) in zip(axes, METRIC.items()):
-        ends = []
         for key, label, col, mk in SERIES:
             stats_ = [boot_ci(ps[f"k{k}_{key}_{m}"]) for k in ks]
             mu = [s[0] for s in stats_]
@@ -54,17 +53,9 @@ def kcurve(model, rep, split):
             ax.fill_between(ks, [s[1] for s in stats_], [s[2] for s in stats_], color=col, alpha=0.12, lw=0)
             ax.plot(ks, mu, color=col, lw=lw, marker=mk, ms=4.5, label=label,
                     markeredgecolor="white", markeredgewidth=0.8, zorder=3 if key == "cross" else 2)
-            ends.append((mu[-1], label.split(" ")[0], col))
-        # direct end labels, nudged apart to avoid collisions
-        ends.sort()
-        ys = [e[0] for e in ends]
-        for i in range(1, len(ys)):
-            ys[i] = max(ys[i], ys[i - 1] + 0.03)
-        for (y0, lab, _), y in zip(ends, ys):
-            ax.annotate(lab, (4, y0), xytext=(4.12, y), color=TEXT, fontsize=7.5, va="center")
         ax.set_title(title, color=TEXT, fontsize=9.5, loc="left")
         ax.set_xticks(ks)
-        ax.set_xlim(0.8, 4.75)
+        ax.set_xlim(0.8, 4.2)
         ax.set_xlabel("Ensemble size k (generations in the union)")
         ax.grid(axis="y", color=GRID, lw=0.6)
     axes[0].set_ylabel("Recall of expert codes (mean over scenarios)")
@@ -79,7 +70,7 @@ def kcurve(model, rep, split):
     return out
 
 
-def gaps(model, split, top=20):
+def gaps(model, split, top=12):
     g = pd.read_csv(RESULTS / model / "gaps_cwe.csv")
     g = g[g.n_scenarios_in_gold >= 1].sort_values(["find_rate", "n_scenarios_in_gold"], ascending=[True, False]).head(top)
     g = g.iloc[::-1]
