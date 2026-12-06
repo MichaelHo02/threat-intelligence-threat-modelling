@@ -30,19 +30,39 @@ const execute = promisify(execFile);
 const version = "1.0.0";
 const binary = () => process.env.THREAGILE_BIN || "threagile";
 
+type SchemaField = { type?: string | string[]; enum?: string[] };
+function requiredFields(section: { required: string[]; properties: Record<string, SchemaField> }) {
+  return section.required.map((name) => {
+    const field = section.properties[name];
+    return `${name}: ${field.enum?.join(" | ") ?? field.type}`;
+  }).join("\n");
+}
+
+const asset = schema.properties.technical_assets.additionalProperties;
+const requiredModelFields = [
+  ["Model", schema],
+  ["Technical asset", asset],
+  ["Communication link", asset.properties.communication_links.additionalProperties],
+  ["Data asset", schema.properties.data_assets.additionalProperties],
+  ["Trust boundary", schema.properties.trust_boundaries.additionalProperties],
+].map(([label, section]) => `${label}:\n${requiredFields(section)}`).join("\n\n");
+
 export const modelInstructions = `Threagile model version ${version}. Submit a single self-contained YAML document.
-Required top-level keys: threagile_version, title, author, business_criticality,
-tags_available, data_assets, technical_assets, shared_runtimes.
 Technical asset and data asset names are YAML keys. Their id fields are the
 references used by links and memberships. Nest communication_links under the
 source technical asset and set target to the receiver ID. Associate named
-payloads using data_assets_sent or data_assets_received. Use trust_boundaries
-with technical_assets_inside for explicit regions and memberships.
+payloads using data_assets_sent or data_assets_received. Leave both arrays
+empty if the transfer is explicit but its payload is unnamed. Use native
+trust_boundaries objects with technical_assets_inside for explicit regions.
+The author field is an object. Use an empty object if the author is unknown.
 Use only supported values. Use unknown-technology and unknown-protocol where
 applicable. If a required security property cannot be established from the
-source and the schema has no unknown value, report the blocker instead of
-inventing a control or claiming that one is absent. The submission tool returns
-the official schema and validation errors if your file is rejected.`;
+source and the schema has no unknown value, call report_missing_evidence
+instead of inventing a control or claiming that one is absent. Fix missing keys
+and invalid enum spellings using this list, then submit again.
+
+Required fields and permitted values from the official schema:
+${requiredModelFields}`;
 
 export async function checkThreagile() {
   const { stdout } = await execute(binary(), ["-version"]);

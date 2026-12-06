@@ -5,7 +5,7 @@ import { parseArgs } from "node:util";
 import { getGlobalTraceProvider, OpenAIProvider, Runner, withTrace } from "@openai/agents";
 import pLimit from "p-limit";
 import { parse } from "yaml";
-import { extractMap, methods, type Method } from "./extraction.js";
+import { extractMap, methods, MissingEvidenceError, type Method } from "./extraction.js";
 import { checkThreagile, readThreagile } from "./threagile.js";
 import { dimensions, mean, score, summarize, type Gold, type Scores } from "./score.js";
 
@@ -23,7 +23,7 @@ type Row = {
   case: string;
   method: Method;
   cohort: string;
-  status: "ok" | "failed" | "missing";
+  status: "ok" | "failed" | "missing_evidence" | "missing";
   error: string | null;
   trace_id: string | null;
   scores: Scores | null;
@@ -72,6 +72,7 @@ function report(rows: Row[]) {
         expected: attempts.length,
         valid: valid.length,
         failed: attempts.filter((row) => row.status === "failed").length,
+        missing_evidence: attempts.filter((row) => row.status === "missing_evidence").length,
         missing: attempts.filter((row) => row.status === "missing").length,
         metrics: summarize(valid.map((row) => row.scores!)),
       }];
@@ -178,8 +179,8 @@ async function main() {
         } catch (error) {
           row.error = error instanceof Error ? error.message : String(error);
         }
-      } else if (receipt?.identity === identity && receipt.status === "failed") {
-        row.status = "failed";
+      } else if (receipt?.identity === identity && (receipt.status === "failed" || receipt.status === "missing_evidence")) {
+        row.status = receipt.status;
         row.error = receipt.error;
       }
       if (runner && row.status !== "ok") {
@@ -195,7 +196,7 @@ async function main() {
           row.status = "ok";
           row.error = null;
         } catch (error) {
-          row.status = "failed";
+          row.status = error instanceof MissingEvidenceError ? "missing_evidence" : "failed";
           row.error = error instanceof Error ? error.message : String(error);
         }
         await save(receiptPath, { identity, status: row.status, error: row.error, trace_id: row.trace_id });

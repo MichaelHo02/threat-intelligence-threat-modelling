@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { Runner, Usage, type Model, type ModelResponse } from "@openai/agents";
 import { stringify } from "yaml";
-import { extractMap } from "./extraction.js";
+import { extractMap, MissingEvidenceError } from "./extraction.js";
 
 const flow = { source: "a", target: "b", data: null };
 const map = {
@@ -70,6 +70,7 @@ function call(name: string, args: unknown, callId: string): ModelResponse["outpu
 function scriptedModel(...steps: ((input: string, tools: string[]) => ModelResponse["output"])[]): Model {
   return {
     async getResponse(request) {
+      assert.equal(request.modelSettings.toolChoice, "required");
       const next = steps.shift();
       assert.ok(next, "Runner should stop after an accepted submission");
       return { output: next(JSON.stringify(request.input), request.tools.map(({ name }) => name)), usage: new Usage() };
@@ -86,7 +87,7 @@ test("Direct repairs a rejected submission through the SDK tool loop", async () 
     const output = join(root, "threagile.yaml");
     const model = scriptedModel(
       (_, tools) => {
-        assert.deepEqual(tools, ["submit_map"]);
+        assert.deepEqual(tools, ["submit_map", "report_missing_evidence"]);
         return call("submit_map", { yaml: stringify({ ...fixture, technical_assets: { A: fixture.technical_assets.A } }) }, "first");
       },
       (input) => {
@@ -108,7 +109,7 @@ for (const method of ["aevs", "aevs_stride"] as const) {
       const output = join(root, "threagile.yaml");
       const model = scriptedModel(
         (_, tools) => {
-          assert.deepEqual(tools, ["check_evidence", "submit_map"]);
+          assert.deepEqual(tools, ["check_evidence", "submit_map", "report_missing_evidence"]);
           return call("submit_map", submission, "unchecked");
         },
         (input) => {
@@ -164,6 +165,23 @@ test("a schema-valid model must also pass the official Threagile CLI", async () 
       },
     );
     assert.deepEqual(await extractMap(new Runner({ tracingDisabled: true }), model, "direct", ["A sends to B."], output), map);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("missing source evidence ends the attempt without creating a YAML file", async () => {
+  const root = await mkdtemp(join(tmpdir(), "architecture-test-"));
+  try {
+    const output = join(root, "threagile.yaml");
+    const model = scriptedModel(() => call("report_missing_evidence", {
+      reason: "The document does not specify authentication for A to B.",
+    }, "missing-evidence"));
+    await assert.rejects(
+      extractMap(new Runner({ tracingDisabled: true }), model, "direct", ["A sends to B."], output),
+      MissingEvidenceError,
+    );
+    await assert.rejects(readFile(output), { code: "ENOENT" });
   } finally {
     await rm(root, { recursive: true, force: true });
   }
