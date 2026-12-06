@@ -56,7 +56,12 @@ def main(split):
     means = an["RQ2_means"]
     for k in ["cross_cwe", "mono_EN_cwe", "cross_att", "mono_EN_att", "cross_cwe_size", "mono_EN_cwe_size"]:
         m[k.replace("_", "")] = f"{means[k]:.1f}" if "size" in k else pct(means[k])
-    test_macros("size", an["RQ2_size_check"]["cross_cwe_size - monoEN_cwe_size"], m)
+    sz = an["RQ2_size_check"]["cross_cwe_size - monoEN_cwe_size"]
+    m["sizeCI"] = "[" + ", ".join(f"{v:+.1f}".replace("-", "$-$") for v in sz["ci95"]) + "]"
+    for L in ["RU", "ZH", "VI"]:
+        m[f"mono{L}cwe"], m[f"mono{L}att"] = pct(means[f"mono_{L}_cwe"]), pct(means[f"mono_{L}_att"])
+        m[f"mono{L}cwesize"] = f"{means[f'mono_{L}_cwe_size']:.1f}"
+    m["monoENatt"] = pct(means["mono_EN_att"])
     m["sizeDelta"] = f"{an['RQ2_size_check']['cross_cwe_size - monoEN_cwe_size']['mean_diff']:+.1f}".replace("-", "$-$")
     test_macros("prec", an["RQ2_size_check"]["cross_cwe_prec - monoEN_cwe_prec"], m)
     test_macros("inv", an["RQ2_invalid_noninferiority"], m)
@@ -88,10 +93,11 @@ def main(split):
     # RQ3 table
     if "RQ3_means" in an:
         r3 = pd.DataFrame(an["RQ3_means"])
-        lines = [f"{rep} & {LANG_NAME[l]} & {pct(c)} & {pct(a)} & {n:.1f} & {pct(p)} \\\\"
+        REP_NAME = {"R1": "Direct JSON", "R2": "Prose then JSON", "R3": "Attack trees"}
+        lines = [f"{REP_NAME[rep]} & {LANG_NAME[l]} & {pct(c)} & {pct(a)} & {n:.1f} & {pct(p)} \\\\"
                  for rep, l, c, a, n, p in zip(r3.rep, r3.lang, r3.cwe, r3.att, r3.n_threats, r3.parse_strict)]
         (GEN / "tab_rq3.tex").write_text(
-            "\\begin{tabular}{llcccc}\n\\toprule\nRep. & Language & CWE rec. & ATT\\&CK rec. & Threats/output & Strict JSON \\\\\n"
+            "\\begin{tabular}{llcccc}\n\\toprule\nFormat & Language & CWE rec. & ATT\\&CK rec. & Threats/output & Strict JSON \\\\\n"
             "\\midrule\n" + "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n")
         for rep in ["R1", "R2", "R3"]:
             m[f"strict{rep}"] = pct(r3[r3.rep == rep].parse_strict.mean())
@@ -107,6 +113,9 @@ def main(split):
         t = ex["tost_cross_vs_monoEN_cwe"]
         m["tostP"], m["tostEq"] = pval(t["p_tost"]), "equivalent" if t["equivalent"] else "not equivalent"
         m["tostCI"] = f"[{pp(t['ci90'][0])}, {pp(t['ci90'][1])}]"
+        km = ex["kcurve_means"]
+        m["kOneEN"], m["kFourEN"] = pct(km["k1_mono_EN_cwe"]), pct(km["k4_mono_EN_cwe"])
+        m["kOneENatt"], m["kFourENatt"] = pct(km["k1_mono_EN_att"]), pct(km["k4_mono_EN_att"])
         test_macros("smCwe", ex["sizematched_cross_vs_monoEN"]["cwe"], m)
         test_macros("smAtt", ex["sizematched_cross_vs_monoEN"]["att"], m)
         exa = json.loads(ex_path.read_text())
@@ -115,6 +124,9 @@ def main(split):
                 test_macros(f"sm{rep}Cwe", exa[rep]["sizematched_cross_vs_monoEN"]["cwe"], m)
                 test_macros(f"sm{rep}Att", exa[rep]["sizematched_cross_vs_monoEN"]["att"], m)
                 m[f"rawCross{rep}"] = pp(exa[rep]["tost_cross_vs_monoEN_cwe"]["mean_diff"])
+                tr = exa[rep]["tost_cross_vs_monoEN_cwe"]
+                m[f"rawCross{rep}CI"] = f"[{pp(tr['ci90'][0])}, {pp(tr['ci90'][1])}]"
+                m[f"rawCross{rep}Tost"] = pval(tr["p_tost"])
     gaps = RESULTS / MAIN / "gaps_cwe.csv"
     if gaps.exists():
         g = pd.read_csv(gaps)
@@ -133,6 +145,8 @@ def main(split):
         rex = RESULTS / REPL / f"explore_{split}.json"
         if rex.exists():
             rx = json.loads(rex.read_text())["R1"]
+            m["repTostEq"] = "equivalent" if rx["tost_cross_vs_monoEN_cwe"]["equivalent"] else "not equivalent"
+            m["repTostP"] = pval(rx["tost_cross_vs_monoEN_cwe"]["p_tost"])
             test_macros("repSmCwe", rx["sizematched_cross_vs_monoEN"]["cwe"], m)
             test_macros("repSmAtt", rx["sizematched_cross_vs_monoEN"]["att"], m)
 
