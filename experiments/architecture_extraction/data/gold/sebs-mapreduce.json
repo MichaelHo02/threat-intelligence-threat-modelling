@@ -1,0 +1,33 @@
+{
+  "assets": [
+    "split",
+    "map",
+    "shuffle",
+    "reduce"
+  ],
+  "data_flows": [
+    [
+      "split",
+      "map"
+    ],
+    [
+      "map",
+      "shuffle"
+    ],
+    [
+      "shuffle",
+      "reduce"
+    ]
+  ],
+  "trust_boundaries": null,
+  "memberships": null,
+  "aliases": {
+    "splitter": "split",
+    "detect": "map",
+    "mapper": "map",
+    "map functions": "map",
+    "reducers": "reduce",
+    "reducer": "reduce"
+  },
+  "annotation_note": "The diagram calls the map function detect. Its read and write annotations match the text description."
+}

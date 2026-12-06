@@ -1,0 +1,67 @@
+{
+  "assets": [
+    "user",
+    "website_admin",
+    "network_admin",
+    "application_provider",
+    "isp",
+    "public_official",
+    "browser_process",
+    "dns_resolver",
+    "server_process",
+    "browser_storage",
+    "server_storage",
+    "tls_certificate"
+  ],
+  "data_flows": [
+    [
+      "user",
+      "browser_process"
+    ],
+    [
+      "browser_process",
+      "user"
+    ],
+    [
+      "browser_process",
+      "dns_resolver"
+    ],
+    [
+      "browser_process",
+      "browser_storage"
+    ],
+    [
+      "browser_process",
+      "server_process"
+    ]
+  ],
+  "trust_boundaries": [
+    [
+      "browser_zone",
+      "server_zone"
+    ]
+  ],
+  "memberships": [
+    [
+      "browser_process",
+      "browser_zone"
+    ],
+    [
+      "browser_storage",
+      "browser_zone"
+    ],
+    [
+      "server_process",
+      "server_zone"
+    ],
+    [
+      "server_storage",
+      "server_zone"
+    ],
+    [
+      "tls_certificate",
+      "server_zone"
+    ]
+  ],
+  "aliases": {}
+}

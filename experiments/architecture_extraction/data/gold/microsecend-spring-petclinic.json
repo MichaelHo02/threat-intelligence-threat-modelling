@@ -1,0 +1,29 @@
+{
+  "assets": [
+    "config_server",
+    "github_repository",
+    "discovery_server",
+    "tracing_server",
+    "admin_server",
+    "prometheus_server",
+    "grafana_server",
+    "customers_service",
+    "vets_service",
+    "visits_service",
+    "api_gateway",
+    "user"
+  ],
+  "data_flows": [
+    [
+      "prometheus_server",
+      "grafana_server"
+    ],
+    [
+      "user",
+      "api_gateway"
+    ]
+  ],
+  "trust_boundaries": null,
+  "memberships": null,
+  "aliases": {}
+}

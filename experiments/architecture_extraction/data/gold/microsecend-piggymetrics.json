@@ -1,0 +1,30 @@
+{
+  "assets": [
+    "config",
+    "registry",
+    "monitoring",
+    "rabbitmq",
+    "auth_service",
+    "account_service",
+    "notification_service",
+    "statistics_service",
+    "gateway"
+  ],
+  "data_flows": [
+    [
+      "config",
+      "notification_service"
+    ],
+    [
+      "account_service",
+      "statistics_service"
+    ],
+    [
+      "gateway",
+      "notification_service"
+    ]
+  ],
+  "trust_boundaries": null,
+  "memberships": null,
+  "aliases": {}
+}
