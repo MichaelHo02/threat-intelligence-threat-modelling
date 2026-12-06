@@ -35,6 +35,10 @@
 \newcommand{\tbd}[1]{\textcolor{red}{[TBD: #1]}}
 \newcommand{\figorplaceholder}[2]{\IfFileExists{#1}{\includegraphics[width=\linewidth]{#1}}{\fbox{\parbox{0.95\linewidth}{\centering\vspace{2em}\tbd{#2}\vspace{2em}}}}}
 \graphicspath{{../figures/}}
+% Numbers come from harness/fill_paper.py (test split only). \res{key} shows red [TBD: key] until generated.
+\newcommand{\res}[1]{\ifcsname res@#1\endcsname\csname res@#1\endcsname\else\tbd{#1}\fi}
+\newcommand{\gentable}[2]{\IfFileExists{generated/#1}{\input{generated/#1}}{\tbd{#2}}}
+\IfFileExists{generated/results.tex}{\input{generated/results.tex}}{}
 
 \begin{document}
 \vspace*{6bp}
@@ -66,7 +70,8 @@ standard errors on every metric. We then run a pre-registered, compute-matched e
 4 instruction languages (English, Chinese, Russian, Vietnamese) $\times$ 3 output representations (direct JSON,
 prose-then-JSON, attack trees) $\times$ 4 samples, 1{,}440 generations in total. Outputs are scored on
 language-independent codes (CWE, MITRE ATT\&CK, STRIDE, OWASP), so no output translation is needed.
-\tbd{Headline: cross-lingual union vs.\ English-only union CWE recall, $\Delta$, 95\% CI, Holm $p$.}
+At four generations, the cross-lingual union's CWE recall differs from the English-only union's by \res{primDelta}\,pp
+(95\% CI \res{primCI}, Holm $p=$\,\res{primP}).
 \tbd{Mechanism: English lists more threats; after size-matching the gap is X; non-English prompts reduce strict JSON validity from X\% to X\%.}
 \tbd{Representation result.} \tbd{Detection gaps: N expert CWEs found by no condition.}
 For practitioners, spending a fixed budget on more English samples \tbd{matches or beats} translating the prompt.
@@ -212,8 +217,14 @@ STRIDE recall & 95.1 $\pm$ 0.76 & 95.4 $\pm$ 0.87 & 0.24 \\
 \end{table}
 
 \subsection{RQ1: Language of the instructions}
-\tbd{Table: single-run CWE/ATT\&CK/OWASP recall, threats per output, strict parse rate, invalid-ID rate by language (R1).
-Friedman $p$; pairwise vs.\ EN with Holm $p$ and rank-biserial.}
+\begin{table}[h]
+\centering\small
+\gentable{tab_rq1.tex}{Table 2: single-run metrics by language}
+\caption{Single-generation results by instruction language (R1, \res{nScen} test scenarios $\times$ 4 runs; \%, except threats/output).
+``Strict JSON'': parses without repair. ``Invalid IDs'': share of threats citing a CWE/ATT\&CK ID absent from MITRE catalogues.}
+\label{tab:rq1}
+\end{table}
+Language had \tbd{no / a} significant effect on single-run recall (Friedman $p=$\,\res{friedmanCwe} for CWE, $p=$\,\res{friedmanAtt} for ATT\&CK; Table~\ref{tab:rq1}).
 \tbd{One-paragraph reading. Dev pilot pattern to confirm or refute: EN lists most threats; strict JSON validity lower for non-English.}
 
 \subsection{RQ2: Cross-lingual vs.\ English-only ensembles}
@@ -224,17 +235,30 @@ Friedman $p$; pairwise vs.\ EN with Holm $p$ and rank-biserial.}
 Cross-lingual unions take one generation per language; mono-language unions repeat one language. Bands: 95\% bootstrap CI over 30 scenarios.}
 \label{fig:kcurve}
 \end{figure}
-\tbd{Primary test: cross-lingual minus English-only union CWE recall at $k=4$: $\Delta$, 95\% CI, Holm $p$, rank-biserial (pre-registered).}
-\tbd{Secondary: ATT\&CK; cross vs.\ average mono-language union.}
-\tbd{Size check: union sizes and precision against gold; invalid-ID non-inferiority result.}
-\tbd{Exploratory: TOST equivalence result; size-matched recall difference and CI.}
+\textbf{Pre-registered.} At $k=4$, cross-lingual unions reached \res{crosscwe}\% CWE recall against \res{monoENcwe}\% for
+English-only unions: a difference of \res{primDelta}\,pp (95\% CI \res{primCI}; Holm $p=$\,\res{primP}; rank-biserial \res{primRB}).
+For ATT\&CK the difference was \res{attDelta}\,pp (CI \res{attCI}; Holm $p=$\,\res{attP}). Against the average mono-language union,
+the CWE difference was \res{avgCweDelta}\,pp (CI \res{avgCweCI}). Cross-lingual unions contained \res{sizeDelta} distinct CWEs per scenario
+relative to English-only unions (\res{crosscwesize} vs.\ \res{monoENcwesize}), and precision against gold differed by \res{precDelta}\,pp (CI \res{precCI}).
+The invalid-ID rate differed by \res{invDelta}\,pp (CI \res{invCI}); the 5\,pp non-inferiority criterion was \res{invNonInf}.
+GPT-4.1 replication: \res{repDelta}\,pp (CI \res{repCI}; $p=$\,\res{repPraw}).
+
+\textbf{Exploratory.} TOST with a $\pm$5\,pp margin: \res{tostEq} (90\% CI \res{tostCI}; $p=$\,\res{tostP}).
+After size-matching, the cross-lingual minus English difference was \res{smCweDelta}\,pp for CWE (CI \res{smCweCI}) and
+\res{smAttDelta}\,pp for ATT\&CK (CI \res{smAttCI}).
+\tbd{Interpretation paragraph.}
 
 \subsection{RQ3: Output representation}
-\tbd{Table: R1 vs.\ R2 vs.\ R3 recall, threats per output and validity per language; Holm-corrected tests (pre-registered).
-Exploratory: union of R1+R2+R3 vs.\ three R1 samples.}
+\begin{table}[h]
+\centering\small
+\gentable{tab_rq3.tex}{Table 3: representation results}
+\caption{Single-generation results by output representation and language (test split). R1: direct JSON; R2: prose then JSON; R3: attack trees.}
+\label{tab:rq3}
+\end{table}
+Holm-significant representation contrasts: \res{rqThreeSig}. \tbd{Interpretation; exploratory R1+R2+R3 union vs.\ three R1 samples.}
 
 \subsection{RQ4: Agreement across vs.\ within languages}
-\tbd{Within-language vs.\ cross-language Jaccard of CWE sets, paired test. Dev pilot: 0.234 vs.\ 0.231.}
+Mean pairwise Jaccard similarity of CWE sets was \res{jacWithin} within a language and \res{jacCross} across languages (paired Wilcoxon $p=$\,\res{jacP}).
 
 \subsection{Detection gaps}
 \begin{figure}[h]
@@ -243,7 +267,8 @@ Exploratory: union of R1+R2+R3 vs.\ three R1 samples.}
 \caption{Expert CWE codes least often found by any of the 48 generations per scenario.}
 \label{fig:gaps}
 \end{figure}
-\tbd{N of M gold CWE codes are never found by any condition; the categories involved (e.g.\ race conditions, data-authenticity checks); implications for SL5-style threat models.}
+Of \res{gapTotal} distinct expert CWE codes, \res{gapNever} were never found by any of the 48 generations for their scenario (Figure~\ref{fig:gaps});
+pooled over scenarios, \res{gapFindRate}\% of gold CWE occurrences were found by at least one condition. \tbd{Categories involved and SL5 implications.}
 
 % =====================================================================================================
 \section{Discussion and Limitations}
@@ -262,7 +287,11 @@ rather than against a single run.
       \tbd{report the hand-labelled validity sample of non-gold threats}.
 \item \textbf{Code-level scoring.} Matching on CWE/ATT\&CK identifiers rewards correct labelling as well as threat discovery; a threat
       found but mislabelled counts as missed. This choice removes translation but may under-credit non-English outputs if labelling quality differs.
-\item \textbf{Models.} One primary model family (GPT-4.1-mini, with GPT-4.1 for the baseline); \tbd{GPT-4.1 replication of RQ2 if run}.
+\item \textbf{Validity of non-gold threats.} An LLM judge (GPT-4.1) rated 40 sampled non-gold threats per language as valid / plausible / invalid:
+      EN \res{valENvalid}/\res{valENplausible}/\res{valENinvalid}\%, ZH \res{valZHvalid}/\res{valZHplausible}/\res{valZHinvalid}\%,
+      RU \res{valRUvalid}/\res{valRUplausible}/\res{valRUinvalid}\%, VI \res{valVIvalid}/\res{valVIplausible}/\res{valVIinvalid}\%.
+      \tbd{Judge--human agreement on 20 blind items: Cohen's $\kappa$.}
+\item \textbf{Models.} One model family: GPT-4.1-mini for the full grid, GPT-4.1 for the baseline and the RQ2 replication.
 \item \textbf{Languages.} Four languages chosen for resource level and team expertise. Prompt translation was machine-made and checked
       by back-translation, not by native experts.
 \item \textbf{Gold provenance.} ACSE-Eval's CDK code was generated with LLM assistance, and its expert threat models were converted to JSON by an LLM agent.
@@ -333,6 +362,6 @@ It is reported for transparency:
 LLMs were used in four ways. (1) As the objects of study (GPT-4.1, GPT-4.1-mini). (2) To translate the prompt templates
 (GPT-4.1), with back-translation as the fidelity check. (3) For research assistance through Claude (Anthropic) agents:
 literature search, with every cited item verified against arXiv, OpenAlex or Crossref metadata; writing the experiment and analysis code;
-and drafting this report. (4) \tbd{Any LLM-judge use in the validity sample}. The authors reviewed the code paths that produce every reported number,
+and drafting this report. (4) GPT-4.1 as a judge of non-gold threat validity, checked against blind human labels on a subsample. The authors reviewed the code paths that produce every reported number,
 reproduced the published baseline as an end-to-end check, and are responsible for all claims. \tbd{Confirm the human review actually performed before submission.}
 \end{document}

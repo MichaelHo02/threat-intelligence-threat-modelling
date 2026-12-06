@@ -9,3 +9,5 @@ output/paper/*.fls
 output/paper/*.fdb_latexmk
 output/paper/*.xdv
 output/paper/*.out
+output/paper/generated_*/
+output/validity/*_dev.*
