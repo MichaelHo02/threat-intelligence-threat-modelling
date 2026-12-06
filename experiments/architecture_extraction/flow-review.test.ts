@@ -5,7 +5,7 @@ import { parse } from "yaml";
 import { applyReview } from "./flow-review.js";
 
 const frozen = JSON.parse(await readFile(new URL("./data/frozen-flow-review-control.json", import.meta.url), "utf8"));
-const { yaml } = frozen.cases["sebs-trip-booking"];
+const { yaml } = frozen.cases["busch-mediastore-2019"];
 const draft = parse(yaml);
 const owner = Object.values(draft.technical_assets).find((asset: any) => Object.keys(asset.communication_links ?? {}).length) as {
   id: string; communication_links: Record<string, unknown>;

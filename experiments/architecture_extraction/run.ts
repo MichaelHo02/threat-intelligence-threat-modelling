@@ -6,7 +6,7 @@ import { getGlobalTraceProvider, OpenAIProvider, Runner, withTrace } from "@open
 import pLimit from "p-limit";
 import { parse } from "yaml";
 import { analyzeThreagile, checkThreagile, readThreagile } from "./threagile.js";
-import { mean, score, summarize, type Gold, type Scores } from "./score.js";
+import { canonicalizer, mean, score, summarize, type Gold, type Scores } from "./score.js";
 import { applyReview, reviewFlows, reviewMethods } from "./flow-review.js";
 
 type Case = {
@@ -21,7 +21,7 @@ type Manifest = { cases: Case[] };
 type Receipt = { identity: string; status: "ok" | "failed" | "rejected"; error: string | null; trace_id: string | null };
 type Frozen = {
   run: string; commit: string; model: string;
-  cases: Record<string, { status: string; input_sha256: string; gold_sha256: string; yaml: string }>;
+  cases: Record<string, { status: string; input_sha256: string; gold_sha256: string; yaml: string; draft_run: string; draft_commit: string }>;
 };
 const variantModel = "gpt-4.1-2025-04-14";
 const root = import.meta.dirname;
@@ -73,8 +73,8 @@ async function main() {
   }
   const baseline = JSON.parse(await readFile(join(root, "data", "frozen-flow-review-control.json"), "utf8")) as Frozen;
   const selected = manifest.cases.filter(({ id }) => Object.hasOwn(baseline.cases, id));
-  if (selected.length !== 4 || Object.keys(baseline.cases).length !== 4 || baseline.model !== variantModel) {
-    throw new Error("Expected four frozen Direct Structured controls on the specified model.");
+  if (selected.length !== 3 || Object.keys(baseline.cases).length !== selected.length || baseline.model !== variantModel) {
+    throw new Error("Expected the three eligible frozen Direct Structured drafts on the specified model.");
   }
   const cases = await Promise.all(selected.map(async (spec) => {
     const [gold, packet] = await Promise.all([
@@ -97,8 +97,17 @@ async function main() {
     }
     if (!scorableGold.data_flows?.length) throw new Error(`Missing positive flow gold: ${spec.id}`);
     if (receipt.status !== "ok") throw new Error(`Frozen control did not produce a runnable YAML: ${spec.id}`);
+    const frozen = readThreagile(yaml);
+    const direct = score(frozen, scorableGold);
+    const canonical = canonicalizer(scorableGold.aliases);
+    const knownEndpoints = new Set(frozen.assets.map(({ name }) => canonical(name)));
+    const eligible = direct.data_flows!.missed.filter((flow): flow is string[] =>
+      Array.isArray(flow) && flow.slice(0, 2).every((endpoint) => knownEndpoints.has(endpoint)));
+    if (!eligible.length) throw new Error(`No gold miss with both endpoints present: ${spec.id}`);
+    const draftSource = { run: receipt.draft_run, commit: receipt.draft_commit };
+    console.log(`${spec.id}: ${eligible.length} of ${direct.data_flows!.fn} missed gold flows have both endpoints in draft ${draftSource.run}.`);
     return {
-      spec, gold: scorableGold, frozen: readThreagile(yaml), yaml,
+      spec, gold: scorableGold, direct, eligible, draftSource, yaml,
       spans: packet.spans.map(({ text }) => text),
     };
   }));
@@ -120,7 +129,7 @@ async function main() {
   const total = cases.length * reviewMethods.length;
   let completed = 0;
   progress("extract", 0, total);
-  const rows = await Promise.all(cases.map(async ({ spec, gold, frozen, spans, yaml }) => {
+  const rows = await Promise.all(cases.map(async ({ spec, gold, direct, eligible, draftSource, spans, yaml }) => {
     const directory = join(output, "predictions", spec.id);
     await mkdir(directory, { recursive: true });
     await writeFile(join(directory, "direct_structured.yaml"), yaml, "utf8");
@@ -157,9 +166,11 @@ async function main() {
       const scores = revised === null ? null : score(readThreagile(revised), gold);
       console.log(`${spec.id} ${method}: ${receipt?.status ?? "missing"}, YAML changed=${revised !== null && revised !== yaml}`, receipt?.error ?? "");
       progress("extract", ++completed, total);
-      return { method, receipt, scores, changed: revised !== null && revised !== yaml };
+      const missedKeys = new Set(scores?.data_flows?.missed.map((flow) => JSON.stringify(flow)));
+      const recovered = scores === null ? null : eligible.filter((flow) => !missedKeys.has(JSON.stringify(flow)));
+      return { method, receipt, scores, recovered, changed: revised !== null && revised !== yaml };
     })));
-    return { case: spec.id, direct: score(frozen, gold), variants };
+    return { case: spec.id, direct, eligible, draft_source: draftSource, variants };
   }));
 
   progress("score", 0, 1);
@@ -178,6 +189,7 @@ async function main() {
     const attempts = rows.flatMap(({ variants }) => variants.filter((variant) => variant.method === method));
     return [method, {
       runnable: attempts.filter(({ receipt }) => receipt?.status === "ok").length,
+      recovered_endpoint_eligible_flows: attempts.reduce((sum, attempt) => sum + (attempt.recovered?.length ?? 0), 0),
       changed: attempts.filter(({ changed }) => changed).length,
       rejected: attempts.filter(({ receipt }) => receipt?.status === "rejected").length,
       failed: attempts.filter(({ receipt }) => receipt?.status === "failed").length,
@@ -188,6 +200,7 @@ async function main() {
     model: variantModel, temperature: 0, review_calls_per_arm_per_case: 1,
     case_ids: cases.map(({ spec }) => spec.id),
     baseline_run: baseline.run, baseline_commit: baseline.commit,
+    eligible_missed_flows: rows.reduce((total, row) => total + row.eligible.length, 0),
     expected_cases: cases.length, paired_cases: paired.length, coverage,
     direct, plain_review: plain, odr_review: odr, differences,
     odr_minus_plain: mean(differences.map((row) => row.odr_minus_plain)),

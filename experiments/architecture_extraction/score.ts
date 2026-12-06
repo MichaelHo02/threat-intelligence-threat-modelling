@@ -55,12 +55,16 @@ function compareRows(left: Row, right: Row): number {
   return a.length - b.length;
 }
 
-export function score(map: Architecture, gold: Gold): Scores {
-  const aliases = new Map(Object.entries(gold.aliases ?? {}).map(([alias, name]) => [normalize(alias), normalize(name)]));
-  const canonical = (value: string) => {
+export function canonicalizer(aliasesByName: Gold["aliases"]) {
+  const aliases = new Map(Object.entries(aliasesByName ?? {}).map(([alias, name]) => [normalize(alias), normalize(name)]));
+  return (value: string) => {
     const name = normalize(value);
     return aliases.get(name) ?? name;
   };
+}
+
+export function score(map: Architecture, gold: Gold): Scores {
+  const canonical = canonicalizer(gold.aliases);
 
   function convert(dimension: Dimension, rows: Row[]): Map<string, Row> {
     return new Map(rows.map((row) => {
