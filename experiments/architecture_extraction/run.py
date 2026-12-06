@@ -17,6 +17,7 @@ DEFAULT_INPUTS = (
     Path.home() / ".local/share/openresearch/private-packets/eb43131f-9af8-4d3a-8df1-b62d477ab209"
 )
 PARENT_RUN = "e8aff48d-336a-46ff-b23e-3bc1721114fa"
+PREVIOUS_RECOVERY_RUN = "bea106ce-b526-43c7-824c-11eb2977eec6"
 PARENT_ROOT = Path.home() / ".local/share/openresearch/local-runs" / PARENT_RUN / "repo"
 METHODS = {
     "direct": direct,
@@ -98,6 +99,12 @@ def main():
     parent_manifest = PARENT_ROOT / "experiments/architecture_extraction/data/manifest.yaml"
     if parent_manifest.read_bytes() != (ROOT / "data/manifest.yaml").read_bytes():
         raise ValueError("Recovery requires the original frozen manifest")
+    previous_root = PARENT_ROOT.parent.parent / PREVIOUS_RECOVERY_RUN / "repo"
+    previous_source = previous_root / "experiments/architecture_extraction"
+    previous_code = b"".join(path.read_bytes() for path in sorted(previous_source.glob("*.py")))
+    previous_config = hashlib.sha256(
+        previous_code + (previous_source / "requirements.txt").read_bytes()
+    ).hexdigest()
     client = None if args.score_only else OpenAI(max_retries=2, timeout=150)
     rows = []
     print('::orx:: {"phase":"extract","step":0,"of":60}', flush=True)
@@ -113,16 +120,24 @@ def main():
                 parent_row = json.loads(parent_path.read_text())
                 if parent_row["identity"] != {**identity, "config_sha256": parent_config}:
                     raise ValueError(f"Parent output does not match frozen configuration: {parent_path}")
+                previous_path = previous_root / "architecture-results" / "predictions" / case["id"] / path.name
+                previous_row = json.loads(previous_path.read_text()) if previous_path.exists() else {}
+                previous_valid = (
+                    previous_row.get("status") == "ok"
+                    and previous_row.get("identity") == {**identity, "config_sha256": previous_config}
+                )
                 if parent_row["status"] == "ok":
                     cached = {**parent_row, "reused_from": PARENT_RUN}
+                elif previous_valid:
+                    cached = {**previous_row, "reused_from": PREVIOUS_RECOVERY_RUN}
                 else:
                     print(f'Recovering {case["id"]} {method}', flush=True)
                     try:
                         architecture = extract(client, model, spans)
                         cached = {"status": "ok", "prediction": architecture.model_dump()}
-                    except (AuthenticationError, APIConnectionError, RateLimitError):
+                    except (AuthenticationError, RateLimitError):
                         raise
-                    except (ValueError, ContentFilterFinishReasonError, LengthFinishReasonError) as error:
+                    except (APIConnectionError, ValueError, ContentFilterFinishReasonError, LengthFinishReasonError) as error:
                         cached = {"status": "failed", "error": str(error)}
                 cached["identity"] = identity
                 save(path, cached)

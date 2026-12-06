@@ -1,4 +1,5 @@
 import json
+from time import monotonic
 
 from openai import LengthFinishReasonError
 from pydantic import ValidationError
@@ -42,13 +43,19 @@ def request(client, model, schema, instructions, payload, limit):
     token_cap = limit
     for attempt in range(3):
         try:
-            response = client.beta.chat.completions.parse(
+            heartbeat = monotonic()
+            with client.chat.completions.stream(
                 model=model,
                 temperature=0,
                 max_completion_tokens=token_cap,
                 messages=messages,
                 response_format=schema,
-            )
+            ) as stream:
+                for event in stream:
+                    if event.type == "content.delta" and monotonic() - heartbeat >= 45:
+                        print(f"Receiving {schema.__name__} output", flush=True)
+                        heartbeat = monotonic()
+                response = stream.get_final_completion()
             parsed = response.choices[0].message.parsed
             if parsed is None:
                 raise ValueError(f"{schema.__name__}: no structured result")
