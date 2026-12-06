@@ -38,8 +38,8 @@ def save(path, value):
 
 
 def checkpointed_request(client, model, identity, directories, label, name, schema, instructions,
-                         payload, limit, *, validate=None):
-    query = {"instruction": instructions, "payload": payload, "schema": schema.model_json_schema(), "limit": limit}
+                         payload, *, validate=None):
+    query = {"instruction": instructions, "payload": payload, "schema": schema.model_json_schema()}
     signature = hashlib.sha256(json.dumps(query, sort_keys=True).encode()).hexdigest()
     key = {**identity, "request_sha256": signature}
     for directory in directories:
@@ -53,7 +53,7 @@ def checkpointed_request(client, model, identity, directories, label, name, sche
                 validate(result)
             print(f"{label} {name}: resumed", flush=True)
             return result
-    result = request(client, model, schema, instructions, payload, limit,
+    result = request(client, model, schema, instructions, payload,
                      label=f"{label} {name}", validate=validate)
     save(directories[0] / f"{name}.json", {"identity": key, "output": result.model_dump()})
     return result

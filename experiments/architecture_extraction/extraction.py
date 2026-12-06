@@ -4,10 +4,6 @@ from .prompts import EXTRACT, GENERIC, STRIDE
 from .schema import Architecture, Asset, Boundary, DataFlow, Membership, Record
 
 
-MAP_OUTPUT_TOKENS = 26_000
-VERDICT_OUTPUT_TOKENS = 2_000
-
-
 class Anchor(Record):
     span: int
     quote: str
@@ -35,16 +31,15 @@ class Verdict(Record):
     supported_indices: list[int]
 
 
-def request(client, model, schema, instructions, payload, limit, *, label, validate=None):
+def request(client, model, schema, instructions, payload, *, label, validate=None):
     messages = [
         {"role": "system", "content": instructions},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
     ]
-    print(f"{label}: requesting structured output, cap={limit}", flush=True)
+    print(f"{label}: requesting structured output", flush=True)
     with client.chat.completions.stream(
         model=model,
         temperature=0,
-        max_completion_tokens=limit,
         messages=messages,
         response_format=schema,
     ) as stream:
@@ -59,7 +54,7 @@ def request(client, model, schema, instructions, payload, limit, *, label, valid
 
 
 def direct(stage, spans):
-    return stage("direct", Architecture, EXTRACT, {"document": spans}, MAP_OUTPUT_TOKENS)
+    return stage("direct", Architecture, EXTRACT, {"document": spans})
 
 
 def check_candidates(result, existing_assets, span_count):
@@ -82,11 +77,11 @@ def check_candidates(result, existing_assets, span_count):
 def aevs(stage, spans, guided):
     guidance = STRIDE if guided else GENERIC
 
-    def extract(name, schema, instruction, limit, *, validate=None, **payload):
-        return stage(name, schema, instruction, {"document": spans, **payload}, limit, validate=validate)
+    def extract(name, schema, instruction, *, validate=None, **payload):
+        return stage(name, schema, instruction, {"document": spans, **payload}, validate=validate)
 
     proposed = extract(
-        "anchors", Anchors, "Quote exact short anchors and use zero-based span indices. " + guidance, MAP_OUTPUT_TOKENS
+        "anchors", Anchors, "Quote exact short anchors and use zero-based span indices. " + guidance
     )
     anchors = [
         anchor for anchor in proposed.anchors
@@ -96,7 +91,7 @@ def aevs(stage, spans, guided):
 asset IDs for endpoints, put the literal payload name in relation (empty for
 unnamed data), and assign zero-based supporting span indices."""
     initial = extract(
-        "candidates", Candidates, instructions, MAP_OUTPUT_TOKENS,
+        "candidates", Candidates, instructions,
         anchors=[anchor.model_dump() for anchor in anchors],
         validate=lambda result: check_candidates(result, {}, len(spans)),
     )
@@ -105,7 +100,7 @@ unnamed data), and assign zero-based supporting span indices."""
     extra = extract(
         "supplement", Candidates,
         instructions + " Return only additions. Reuse existing asset IDs. Include only new assets. " + guidance,
-        MAP_OUTPUT_TOKENS, unused_anchors=unused, current=initial.model_dump(),
+        unused_anchors=unused, current=initial.model_dump(),
         validate=lambda result: check_candidates(
             result, {asset.id: asset for asset in initial.assets}, len(spans)
         ),
@@ -132,7 +127,6 @@ unnamed data), and assign zero-based supporting span indices."""
             f"verify-{start // 40 + 1}", Verdict,
             "Return zero-based indices of flows whose complete transfer is supported by the document. "
             "Check the sender, receiver and direction together. Mere co-occurrence is insufficient.",
-            VERDICT_OUTPUT_TOKENS,
             assets=[assets[key].model_dump() for key in sorted(relevant_assets)],
             candidates=[flow.model_dump() for flow in batch],
             validate=check_verdict,
