@@ -1,0 +1,9 @@
+{
+  "document_id": "sebs-trip-booking",
+  "spans": [
+    {
+      "id": "S5.SS0.SSS0.Px2.p1.1",
+      "text": "The benchmark represents web applications, and it mocks a common example of reserving a hotel, car rental, and flight ( McCaffrey, 2015 ; sag, 2023 ) . The workflow is a pipeline of functions mocking the reservation system by storing trip data in a shared NoSQL database. It implements the SAGA pattern of long-running transactions ( Garcia-Molina and Salem, 1987 ) where a failure triggers the reversal of prior changes. For testing, we simulate failure in the last confirm function, which is followed by three consecutive functions to reverse the booking."
+    }
+  ]
+}

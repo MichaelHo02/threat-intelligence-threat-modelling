@@ -1,0 +1,24 @@
+{
+  "assets": [
+    "reservation functions",
+    "shared NoSQL database",
+    "confirm",
+    "cancellation functions"
+  ],
+  "data_flows": [
+    [
+      "reservation functions",
+      "shared NoSQL database"
+    ]
+  ],
+  "trust_boundaries": null,
+  "memberships": null,
+  "aliases": {
+    "booking functions": "reservation functions",
+    "reservation pipeline": "reservation functions",
+    "nosql database": "shared NoSQL database",
+    "database": "shared NoSQL database",
+    "rollback functions": "cancellation functions"
+  },
+  "annotation_note": "The paper explicitly attributes writes to the reservation pipeline at aggregate level. Do not score a sequence of bookings or compensations as a direct transfer. The PDF shows the booking tasks and the written keys."
+}

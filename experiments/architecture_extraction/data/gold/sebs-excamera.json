@@ -1,0 +1,21 @@
+{
+  "assets": [
+    "encoding and decoding tasks",
+    "reencode"
+  ],
+  "data_flows": [
+    [
+      "encoding and decoding tasks",
+      "reencode"
+    ]
+  ],
+  "trust_boundaries": null,
+  "memberships": null,
+  "aliases": {
+    "enc_dec": "encoding and decoding tasks",
+    "encode/decode": "encoding and decoding tasks",
+    "reencoder": "reencode",
+    "reencoding": "reencode"
+  },
+  "annotation_note": "The diagram groups encoding and decoding in enc_dec. Score the state consumed by reencode at that level; the prose does not describe rebase."
+}

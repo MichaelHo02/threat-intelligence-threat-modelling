@@ -1,0 +1,401 @@
+{
+  "document_id": "microsecend-spring-petclinic",
+  "spans": [
+    {
+      "id": "microsecend-spring-petclinic:readme:l001",
+      "text": "Distributed version of the Spring PetClinic Sample Application built with Spring Cloud"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l006",
+      "text": "This microservices branch was initially derived from AngularJS version to demonstrate how to split sample Spring application into microservices."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l007",
+      "text": "To achieve that goal, we use Spring Cloud Gateway, Spring Cloud Circuit Breaker, Spring Cloud Config, Spring Cloud Sleuth, Resilience4j, Micrometer"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l008",
+      "text": "and the Eureka Service Discovery from the Spring Cloud Netflix technology stack."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l010",
+      "text": "Starting services locally without Docker"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l012",
+      "text": "Every microservice is a Spring Boot application and can be started locally using IDE (Lombok plugin has to be set up). Please note that supporting services (Config and Discovery Server) must be started before any other application (Customers, Vets, Visits and API)."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l013",
+      "text": "Startup of Tracing server, Admin server, Grafana and Prometheus is optional."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l014",
+      "text": "If everything goes well, you can access the following services at given location:"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l015",
+      "text": "Discovery Server - http://localhost:8761"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l016",
+      "text": "Config Server - http://localhost:8888"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l017",
+      "text": "AngularJS frontend (API Gateway) - http://localhost:8080"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l018",
+      "text": "Customers, Vets and Visits Services - random port, check Eureka Dashboard"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l019",
+      "text": "Tracing Server (Zipkin) - http://localhost:9411/zipkin/ (we use openzipkin)"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l020",
+      "text": "Admin Server (Spring Boot Admin) - http://localhost:9090"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l021",
+      "text": "Grafana Dashboards - http://localhost:3000"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l022",
+      "text": "Prometheus - http://localhost:9091"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l024",
+      "text": "You can tell Config Server to use your local Git repository by using native Spring profile and setting"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l025",
+      "text": "GIT_REPO environment variable, for example:"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l028",
+      "text": "Starting services locally with docker-compose"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l029",
+      "text": "In order to start entire infrastructure using Docker, you have to build images"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l030",
+      "text": "from a project root. Once images are ready, you can start them with a single command"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l031",
+      "text": "Containers startup order is coordinated with dockerize script."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l032",
+      "text": "After starting services, it takes a while for API Gateway to be in sync with service registry,"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l033",
+      "text": "so don't be scared of initial Spring Cloud Gateway timeouts. You can track services availability using Eureka dashboard"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l034",
+      "text": "available by default at http://localhost:8761."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l036",
+      "text": "The master branch uses an Alpine linux with JRE 8 as Docker base. You will find a Java 11 version in the release/java11 branch."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l038",
+      "text": "NOTE: Under MacOSX or Windows, make sure that the Docker VM has enough memory to run the microservices. The default settings"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l039",
+      "text": "are usually not enough and make the docker-compose up painfully slow."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l042",
+      "text": "Starting services locally with docker-compose and Java"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l043",
+      "text": "If you experience issues with running the system via docker-compose you can try running the ./scripts/run_all.sh script that will start the infrastructure services via docker-compose and all the Java based applications via standard nohup java -jar ... command. The logs will be available under ${ROOT}/target/nameoftheapp.log."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l045",
+      "text": "Each of the java based applications is started with the chaos-monkey profile in order to interact with Spring Boot Chaos Monkey. You can check out the README for more information about how to use the ./scripts/chaos/call_chaos.sh helper script to enable assaults."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l047",
+      "text": "Understanding the Spring Petclinic application"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l049",
+      "text": "See the presentation of the Spring Petclinic Framework version"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l051",
+      "text": "A blog post introducing the Spring Petclinic Microsevices (french language)"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l053",
+      "text": "You can then access petclinic here: http://localhost:8080/"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l063",
+      "text": "In case you find a bug/suggested improvement for Spring Petclinic Microservices"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l065",
+      "text": "Our issue tracker is available here: https://github.com/spring-petclinic/spring-petclinic-microservices/issues"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l067",
+      "text": "Database configuration"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l069",
+      "text": "In its default configuration, Petclinic uses an in-memory database (HSQLDB) which gets populated at startup with data."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l070",
+      "text": "A similar setup is provided for MySql in case a persistent database configuration is needed."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l071",
+      "text": "Dependency for Connector/J, the MySQL JDBC driver is already included in the pom.xml files."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l073",
+      "text": "Start a MySql database"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l075",
+      "text": "You may start a MySql database with docker:"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l080",
+      "text": "or download and install the MySQL database (e.g., MySQL Community Server 5.7 GA), which can be found here: https://dev.mysql.com/downloads/"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l082",
+      "text": "Use the Spring 'mysql' profile"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l084",
+      "text": "To use a MySQL database, you have to start 3 microservices (visits-service, customers-service and vets-services)"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l085",
+      "text": "with the mysql Spring profile."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l087",
+      "text": "By default, at startup, database schema will be created and data will be populated."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l088",
+      "text": "You may also manually create the PetClinic database and data by executing the \"db/mysql/{schema,data}.sql\" scripts of each 3 microservices."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l089",
+      "text": "In the application.yml of the [Configuration repository], set the initialization-mode to never."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l091",
+      "text": "If you are running the microservices with Docker, you have to add the mysql profile into the Dockerfile:"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l095",
+      "text": "In the mysql section of the application.yml from the [Configuration repository], you have to change"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l096",
+      "text": "the host and port of your MySQL JDBC connection string."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l098",
+      "text": "Custom metrics monitoring"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l100",
+      "text": "Grafana and Prometheus are included in the docker-compose.yml configuration, and the public facing applications"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l101",
+      "text": "have been instrumented with MicroMeter to collect JVM and custom business metrics."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l103",
+      "text": "A JMeter load testing script is available to stress the application and generate metrics: petclinic_test_plan.jmx"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l107",
+      "text": "Using Prometheus"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l109",
+      "text": "Prometheus can be accessed from your local machine at http://localhost:9091"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l111",
+      "text": "Using Grafana with Prometheus"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l113",
+      "text": "An anonymous access and a Prometheus datasource are setup."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l114",
+      "text": "A Spring Petclinic Metrics Dashboard is available at the URL http://localhost:3000/d/69JXeR0iw/spring-petclinic-metrics."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l115",
+      "text": "You will find the JSON configuration file here: docker/grafana/dashboards/grafana-petclinic-dashboard.json."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l116",
+      "text": "You may create your own dashboard or import the Micrometer/SpringBoot dashboard via the Import Dashboard menu item."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l117",
+      "text": "The id for this dashboard is 4701."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l119",
+      "text": "Custom metrics"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l120",
+      "text": "Spring Boot registers a lot number of core metrics: JVM, CPU, Tomcat, Logback..."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l121",
+      "text": "The Spring Boot auto-configuration enables the instrumentation of requests handled by Spring MVC."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l122",
+      "text": "All those three REST controllers OwnerResource, PetResource and VisitResource have been instrumented by the @Timed Micrometer annotation at class level."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l124",
+      "text": "customers-service application has the following custom metrics enabled:"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l125",
+      "text": "@Timed: petclinic.owner"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l126",
+      "text": "@Timed: petclinic.pet"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l127",
+      "text": "visits-service application has the following custom metrics enabled:"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l128",
+      "text": "@Timed: petclinic.visit"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l130",
+      "text": "Looking for something in particular?"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l132",
+      "text": "Spring Cloud components | Resources"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l134",
+      "text": "Configuration server | Config server properties and [Configuration repository]"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l135",
+      "text": "Service Discovery | Eureka server and Service discovery client"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l136",
+      "text": "API Gateway | Spring Cloud Gateway starter and Routing configuration"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l137",
+      "text": "Docker Compose | Spring Boot with Docker guide and docker-compose file"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l138",
+      "text": "Circuit Breaker | Resilience4j fallback method"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l139",
+      "text": "Grafana / Prometheus Monitoring | Micrometer implementation, [Spring Boot Actuator Production Ready Metrics]"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l141",
+      "text": "Front-end module | Files"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l143",
+      "text": "Node and NPM | The frontend-maven-plugin plugin downloads/installs Node and NPM locally then runs Bower and Gulp"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l144",
+      "text": "Bower | JavaScript libraries are defined by the manifest file bower.json"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l145",
+      "text": "Gulp | Tasks automated by Gulp: minify CSS and JS, generate CSS from LESS, copy other static resources"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l146",
+      "text": "Angular JS | app.js, controllers and templates"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l149",
+      "text": "Interesting Spring Petclinic forks"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l151",
+      "text": "The Spring Petclinic main branch in the main spring-projects"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l152",
+      "text": "GitHub org is the \"canonical\" implementation, currently based on Spring Boot and Thymeleaf."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l154",
+      "text": "This spring-petclinic-microservices project is one of the several forks"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l155",
+      "text": "hosted in a special GitHub org: spring-petclinic."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l156",
+      "text": "If you have a special interest in a different technology stack"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l157",
+      "text": "that could be used to implement the Pet Clinic then please join the community there."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l160",
+      "text": "Contributing"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l162",
+      "text": "The issue tracker is the preferred channel for bug reports, features requests and submitting pull requests."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l164",
+      "text": "For pull requests, editor preferences are available in the editor config for easy use in common text editors. Read more and download plugins at <http://editorconfig.org>."
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l167",
+      "text": "[Configuration repository]: https://github.com/spring-petclinic/spring-petclinic-microservices-config"
+    },
+    {
+      "id": "microsecend-spring-petclinic:readme:l168",
+      "text": "[Spring Boot Actuator Production Ready Metrics]: https://docs.spring.io/spring-boot/docs/current/reference/html/production-ready-metrics.html"
+    }
+  ]
+}

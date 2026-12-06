@@ -1,0 +1,52 @@
+{
+  "assets": [
+    "WebGUI",
+    "MediaManagement",
+    "TagWatermarking",
+    "ReEncoder",
+    "Packaging",
+    "MediaAccess",
+    "DataStorageDB",
+    "UserManagement",
+    "UserDBAdapter",
+    "UserDB",
+    "UserDBService"
+  ],
+  "data_flows": [
+    [
+      "DataStorageDB",
+      "MediaAccess"
+    ],
+    [
+      "MediaAccess",
+      "ReEncoder"
+    ],
+    [
+      "UserManagement",
+      "UserDBAdapter"
+    ],
+    [
+      "UserDBAdapter",
+      "UserDB"
+    ],
+    [
+      "UserDB",
+      "UserDBAdapter"
+    ],
+    [
+      "UserDBService",
+      "UserDB"
+    ],
+    [
+      "UserDB",
+      "UserDBService"
+    ],
+    [
+      "MediaManagement",
+      "ReEncoder"
+    ]
+  ],
+  "trust_boundaries": null,
+  "memberships": null,
+  "aliases": {}
+}

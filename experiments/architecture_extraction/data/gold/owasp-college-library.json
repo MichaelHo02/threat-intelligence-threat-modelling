@@ -1,0 +1,38 @@
+{
+  "assets": [
+    "users",
+    "librarians",
+    "library_website",
+    "library_database"
+  ],
+  "data_flows": [
+    [
+      "users",
+      "library_website"
+    ],
+    [
+      "librarians",
+      "library_website"
+    ],
+    [
+      "library_website",
+      "librarians"
+    ],
+    [
+      "library_website",
+      "library_database"
+    ],
+    [
+      "library_database",
+      "library_website"
+    ]
+  ],
+  "trust_boundaries": [
+    [
+      "user_side",
+      "web_server_side"
+    ]
+  ],
+  "memberships": null,
+  "aliases": {}
+}

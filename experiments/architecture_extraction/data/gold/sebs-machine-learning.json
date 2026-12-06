@@ -1,0 +1,26 @@
+{
+  "assets": [
+    "gen",
+    "support vector machine",
+    "random forest"
+  ],
+  "data_flows": [
+    [
+      "gen",
+      "support vector machine"
+    ],
+    [
+      "gen",
+      "random forest"
+    ]
+  ],
+  "trust_boundaries": null,
+  "memberships": null,
+  "aliases": {
+    "generator": "gen",
+    "dataset generator": "gen",
+    "svm": "support vector machine",
+    "random forest classifier": "random forest"
+  },
+  "annotation_note": "The parallel train nodes consume the two arrays produced by gen. The prose identifies them as SVM and Random Forest."
+}

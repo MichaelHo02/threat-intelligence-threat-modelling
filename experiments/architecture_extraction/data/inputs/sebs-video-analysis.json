@@ -1,0 +1,9 @@
+{
+  "document_id": "sebs-video-analysis",
+  "spans": [
+    {
+      "id": "S5.SS0.SSS0.Px1.p1.1",
+      "text": "The benchmark detects objects in a video, and parallelizes the sequential benchmark in vSwarm ( vsw, 2024 ) (Figure 7 ). Functions decode video frames and apply the Faster R-CNN model ( Ren et al., 2015 ) . The decode function first downloads the video, decodes F frames, and then uploads N = ⌈ F B ⌉ batches of size B . N parallel detect functions compute Y i , all detections with confidence p > 0.5 . Finally, detections are accumulated in acc , returning the final payload Y . We used F = 10 frames and batch size B = 5 , yielding two parallel functions in the map phase."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "assets": [
+    "order",
+    "shipping",
+    "invoicing",
+    "apache",
+    "kafka",
+    "zookeeper",
+    "postgres"
+  ],
+  "data_flows": [
+    [
+      "order",
+      "kafka"
+    ],
+    [
+      "kafka",
+      "invoicing"
+    ],
+    [
+      "kafka",
+      "shipping"
+    ],
+    [
+      "apache",
+      "order"
+    ],
+    [
+      "apache",
+      "shipping"
+    ],
+    [
+      "apache",
+      "invoicing"
+    ]
+  ],
+  "trust_boundaries": null,
+  "memberships": null,
+  "aliases": {}
+}

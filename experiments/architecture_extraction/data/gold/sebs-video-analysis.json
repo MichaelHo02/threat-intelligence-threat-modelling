@@ -1,0 +1,26 @@
+{
+  "assets": [
+    "decode",
+    "detect",
+    "acc"
+  ],
+  "data_flows": [
+    [
+      "decode",
+      "detect"
+    ],
+    [
+      "detect",
+      "acc"
+    ]
+  ],
+  "trust_boundaries": null,
+  "memberships": null,
+  "aliases": {
+    "decoder": "decode",
+    "object detection": "detect",
+    "accumulator": "acc",
+    "accumulate": "acc"
+  },
+  "annotation_note": "Decode publishes frame batches for the detectors. Acc combines the detections. Parallel replicas collapse to one logical asset."
+}

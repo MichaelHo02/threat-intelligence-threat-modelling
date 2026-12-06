@@ -1,0 +1,797 @@
+{
+  "document_id": "microsecend-anilallewar-spring-boot-template",
+  "spans": [
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l001",
+      "text": "# Spring Boot MicroServices Template"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l002",
+      "text": "This repository is an example of how to get Microservices going using Spring Boot, Spring Cloud, Spring OAuth 2 and Netflix OSS frameworks."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l004",
+      "text": "It also builds on distributed system concepts and tries to provide solutions for common distributed system problem using implementations for circuit breakers, consumer driven contracts etc."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l030",
+      "text": "## <a name=\"application-architecture\"></a>Application Architecture"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l032",
+      "text": "The application consists of 9 different services"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l034",
+      "text": "* [config server](config-server/README.md) - setup external configuration"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l035",
+      "text": "* [webservice-registry](webservice-registry/README.md) - Eureka server"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l036",
+      "text": "* [auth-server](auth-server/README.md) - Oauth2 authorization server"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l037",
+      "text": "* [user-webservice](user-webservice/README.md) - User micro-service"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l038",
+      "text": "* [task-webservice](task-webservice/README.md) - Task micro-service"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l039",
+      "text": "* [comments-webservice](comments-webservice/README.md) - Comments for task micro-service"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l040",
+      "text": "* [api-gateway](api-gateway/README.md) - API gateway that proxies all the micro-services"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l041",
+      "text": "* [web-portal](web-portal/README.md) - Single Page Application that provides the UI"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l042",
+      "text": "* [zipkin-server](zipkin-server/README.md) - Single Page Application that provides the UI for the Zipkin distributed tracing."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l044",
+      "text": "### Target Architecture"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l047",
+      "text": "### Application Components"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l050",
+      "text": "## <a name=\"using-application\"></a>Using the application"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l052",
+      "text": "### <a name=\"run_local_mc\"></a>Running on local m/c"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l055",
+      "text": "* Please refer to the individual readme files on instructions of how to run the services. For demo, you can run the applications in the same order listed above."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l057",
+      "text": "### <a name=\"run_docker\"></a>Running using docker"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l058",
+      "text": "* [Docker](https://www.docker.com) is an open platform for building, shipping and running distributed applications. Follow steps on the site to install docker based on your operating system."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l060",
+      "text": "* Run the individual images as below"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l086",
+      "text": "* You can also use [Rancher](http://rancher.com/) for orchestrating your containers and managing them. To set up Rancher on your local box and use it to run the containers."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l087",
+      "text": "* We would run rancher for test using non-persistent storage. In production, you would typically run rancher using external mysql database and in High Availability (HA) configuration."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l089",
+      "text": "* You can now access Rancher at http://<host public ip>:8080/"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l092",
+      "text": "* Access UI"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l094",
+      "text": "You should be able to access the web ui from http://localhost:8765/."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l096",
+      "text": "* The API gateway would redirect to the OAuth2 login page."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l100",
+      "text": "* Once you log in and provide grant, The UI application provides use of other services."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l102",
+      "text": "The Eureka server is accessible on http://localhost:8761/"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l104",
+      "text": "* Note:"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l108",
+      "text": "## <a name=\"microservices-overview\"></a>Microservices Overview"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l110",
+      "text": "There is a growing adoption of Microservices in today's world. Numerous SAAS Companies are moving away from building monolithical products and instead adopting Microservices."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l112",
+      "text": "### Focus on Component"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l114",
+      "text": "In microservices world, a web service or a microservice is the unit of component. This unit of component delivers a complete Business functionality and could rely on other microservices to fulfill the dependent functionality. These microservices are build separately and deployed separately unlike monoliths in which components can be built separately but are deployed together."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l118",
+      "text": "### Focus on Business Capabilities and Running a Product"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l120",
+      "text": "Another key aspect of microservices is that the focus of a team building a component now moves away from just delivering that component to running and maintaining that business functionality given by that component."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l124",
+      "text": "### Focus on Decentralized Control and Decentalized Data Management"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l126",
+      "text": "Due to the ability to build components separately and running them separately means, the notion of centralized control (governance) and data management goes away. Traditionally monoliths were built around a set of set architecture, technology and frameworks. The key architects would decide what tech was used and key DBAs would decide which and how many databases are used."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l127",
+      "text": "With Microservices, since each component caters to a somewhat complete business functionality, that centralized control by Key Architects and DBAs goes away. Some Components are best built using JEE and RDBMS, for some Real time Data Analytics is the key, they could use Apache Storm and Apache Kafka, for some others R is better fit, for IO Intensive systems may be Node.js and MongoDB works out. Same way User data could now go in NoSQL databases, Transaction data could go in traditional RDBMS, Recommendation systems could use Hive as their Database and so on."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l129",
+      "text": "**Decentralized Control**"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l133",
+      "text": "**Decentalized Data Management**"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l136",
+      "text": "Disclaimer - While Microservices is much talked about these days, make a note Microservices is not a Free lunch. There is an effort and complexity involved to building and running them, but once you do so, the benefits are plentiful."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l138",
+      "text": "You can read more about Microservices here - http://martinfowler.com/articles/microservices.html#CharacteristicsOfAMicroserviceArchitecture"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l140",
+      "text": "Image References from - http://martinfowler.com/articles/microservices.html"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l142",
+      "text": "## <a name=\"netflix-oss\"></a>Netflix OSS"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l146",
+      "text": "Netflix is one of the pioneers behind the Microservices Architecture. Not only have they successfully run Microservices in production, but they have outsourced their battle hardened framework under Netflix Open Source Software Center initiative - http://netflix.github.io/#repo"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l148",
+      "text": "You will find implementation of numerous of Netflix's Microservices platform pieces here. Here are few for your reference :"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l149",
+      "text": "### <img src=\"http://netflix.github.io/assets/repos/eureka.png\" width=\"30px\"> Eureka"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l150",
+      "text": "Microservices is somewhat like SOA platform, that there are numerous services. Each Service when it comes online registers itself with Service Registry. When some other service wants to communicate with a already registered service, they would ask the Eureka Server the base url for that service. Multiple instances of the same service could register with Eureka, in that case Eureka could help in doing Load Balancing."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l152",
+      "text": "### <img src=\"http://netflix.github.io/assets/repos/hystrix.png\" width=\"30px\"> Hystrix"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l153",
+      "text": "A Microservices environment is built to sustain failures of its parts, that is few of its microservices. In order to keep the system going, Netflix introduced a concept of circuit breaker. A Circuit Breaker provides alternative behavior in case certain microservice is gone down. This way the system gracefully switches to fallback behavior until the system recovers, rather than entire system suffering the ripple effects of failed service."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l155",
+      "text": "### <img src=\"http://netflix.github.io/assets/repos/zuul.png\" width=\"30px\"> Zuul"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l156",
+      "text": "A Microservice environment needs a gateway. A Gateway is the only entity exposed to the outside world, which allows access to Microservices and does more. A Gateway could do"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l157",
+      "text": "* API Metering"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l158",
+      "text": "* Centralized Authentication/Authorization"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l159",
+      "text": "* Load Balancing"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l160",
+      "text": "* etc"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l163",
+      "text": "### <img src=\"http://netflix.github.io/assets/repos/ribbon.png\" width=\"30px\"> Ribbon"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l164",
+      "text": "Ribbon is a Load Balancing Client and is meant to work with Eureka Server. Ribbon talks to Eureka server and relies on it to get base url to one of the instances of microservices in question."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l166",
+      "text": "## <a name=\"spring-boot-overview\"></a>Spring Boot Overview"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l168",
+      "text": "Folks who are familiar with Spring frameworks like Spring MVC, know spring is all about Dependency Injection and Configuration Management. While Spring is an excellent framework, it still takes quite some effort to make a Spring MVC project ready for production."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l170",
+      "text": "Spring Boot is Spring's approach towards Convention over Configuration. Spring Boot comes with numerous Start Projects, each starter projects provides a set of conventions which ensures you have an opinionated production ready app."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l172",
+      "text": "To begin with Spring Boot allows you to write web services with just One or two classes. See the example below"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l203",
+      "text": "Build"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l209",
+      "text": "Running Application"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l214",
+      "text": "The idea is to have multiple projects like above, one for each microservice. Look at the following directories in this repo"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l215",
+      "text": "* https://github.com/rohitghatol/spring-boot-microservices/tree/master/user-webservice"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l216",
+      "text": "* https://github.com/rohitghatol/spring-boot-microservices/tree/master/task-webservice"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l219",
+      "text": "You can read in detail about Spring Boot here - https://spring.io/guides/gs/spring-boot/"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l221",
+      "text": "## <a name=\"spring-cloud-overview\"></a>Spring Cloud Overview"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l223",
+      "text": "Spring Cloud provides tools for developers to quickly build some common patterns in distributed systems (e.g. configuration management, service discovery, circuit breakers, intelligent routing, micro-proxy, control bus, one-time tokens, global locks, leadership election, distributed sessions, cluster state)"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l225",
+      "text": "You can read in detail about Spring Cloud here - http://projects.spring.io/spring-cloud/"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l227",
+      "text": "## <a name=\"spring-cloud-config-overview\"></a>Spring Cloud Config Overview"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l229",
+      "text": "Spring Cloud config provides support for externalizing configuration in distributed systems. With the Config Server you have a central place to manage external properties for applications across all environments."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l231",
+      "text": "You can read in detail about Spring Cloud config here - http://cloud.spring.io/spring-cloud-config/"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l233",
+      "text": "## <a name=\"spring-cloud-netflix-overview\"></a>Spring Cloud Netflix Overview"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l235",
+      "text": "Spring Cloud Netflix provides Netflix OSS integrations for Spring Boot apps through auto configuration and binding to the Spring Environment and other Spring programming model idioms."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l237",
+      "text": "You can read in detail about Spring Cloud Netflix here - http://cloud.spring.io/spring-cloud-netflix/"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l239",
+      "text": "## <a name=\"oauth-2.0-overview\"></a>OAuth 2.0 Overview"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l241",
+      "text": "OAuth2 is an authorization framework that specifies different ways a third-party application can obtain limited access to determined set of resources."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l245",
+      "text": "OAuth defines four roles:"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l247",
+      "text": "**Resource owner:**"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l250",
+      "text": "**Resource server:**"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l253",
+      "text": "**Client:**"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l256",
+      "text": "**Authorization-Server:**"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l259",
+      "text": "To get more details of how differnt authorizations work in OAuth2, please refer to the readme at **[auth-server](auth-server/README.md)**"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l261",
+      "text": "## <a name=\"spring-oauth-2.0-overview\"></a>Spring OAuth2 Overview"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:root:l263",
+      "text": "Spring provides nice integration between Spring security and OAuth2 providers including the ability to set up your own authorization server. Please see [Spring security with OAuth2](http://projects.spring.io/spring-security-oauth/docs/oauth2.html) for more details."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:config-server:l001",
+      "text": "# Overview"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:config-server:l003",
+      "text": "This application loads and makes the **external configuration** available to rest of the applications. Note that the external configuration can be hosted either on GitHub or on local file system."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:config-server:l005",
+      "text": "The respective applications pick up the configuration based on a `<spring.application.name>.yml` file defined in the configuration by matching the service's `spring.application.name` property defined in the `bootstrap.yml` file."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:config-server:l007",
+      "text": "## Pre-requisites"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:config-server:l009",
+      "text": "### Projects that need to be started before"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:config-server:l010",
+      "text": "* This is the first application that needs to run since it pulls the configuration information(like what port to run etc) that is needed by rest of the applications to start."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:config-server:l012",
+      "text": "### Running the application"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:webservice-registry:l001",
+      "text": "#Overview"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:webservice-registry:l003",
+      "text": "This application provides the **Eureka Server** that provides service discovery and enables all Eureka clients to discover each other."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:webservice-registry:l005",
+      "text": "When a client registers with Eureka, it provides meta-data about itself such as host and port, health indicator URL, home page etc. Eureka receives heartbeat messages from each instance belonging to a service. If the heartbeat fails over a configurable timetable, the instance is normally removed from the registry."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:webservice-registry:l007",
+      "text": "##Pre-requisites"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:webservice-registry:l009",
+      "text": "### Projects that need to be started before"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:webservice-registry:l010",
+      "text": "* [config server](/../../blob/master/config-server/README.md) - For pulling the configuration information"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:webservice-registry:l012",
+      "text": "### Running the application"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:webservice-registry:l016",
+      "text": "## External Configuration"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:webservice-registry:l017",
+      "text": "Please refer to [user webservice](/../../blob/master/user-webservice/README.md) for details on how the external configuration works. Note that there is separate configuration file for each Spring application; the application should refer to it's own .yml file for configuration."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:auth-server:l001",
+      "text": "# Auth-Server"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:auth-server:l003",
+      "text": "## Introduction"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:auth-server:l004",
+      "text": "This service acts as the authetication and authorization service for the ecosystem of micro-services that we developed."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:auth-server:l006",
+      "text": "We use a JWT (Json Web Token) to pass the access token wherein the token itself contains enough information for the resource server to do simple user authentication. The \"/me\" endpoint still needs to be used by the browser to see if the user is authenticated or not; but is not required in intra-service communication."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:auth-server:l008",
+      "text": "## Prerequistes"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:auth-server:l010",
+      "text": "### Setting Authentication Schema Information"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:auth-server:l011",
+      "text": "* The mysql database information is available on the config server GitHub configuration."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:auth-server:l012",
+      "text": "* Please look up the \"application.yml\" file under the \"config-server\" project for the location of GitHub repository where the database information has to be updated."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:auth-server:l013",
+      "text": "* At the GitHub repository, update the \"auth-server.yml\" file section below for the mysql database where the authentication schema would be stored."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:auth-server:l044",
+      "text": "### Projects that need to be started before"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:auth-server:l045",
+      "text": "* [config server](/../../blob/master/config-server/README.md) - For pulling the configuration information"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:auth-server:l046",
+      "text": "* [webserver-registry](/../../blob/master/webservice-registry/README.md) - For starting the Eureka server since the authorization server also is a micro-service that needs to be registered with Eureka server."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:auth-server:l069",
+      "text": "### Running the application"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:auth-server:l071",
+      "text": "* Run the application using either of the 2 below"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:auth-server:l074",
+      "text": "* When testing the authentication and authorization flow, ensure that you don't have cookies and HTTP basic credentials stored in the browser cache. The simplest way to do that say in `Chrome` is to open a new `incognito window`."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:auth-server:l076",
+      "text": "## External Configuration"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:auth-server:l077",
+      "text": "Please refer to [user webservice](/../../blob/master/user-webservice/README.md) for details on how the external configuration works. Note that there is separate configuration file for each Spring application; the application should refer to it's own .yml file for configuration."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:user-webservice:l001",
+      "text": "#Overview"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:user-webservice:l003",
+      "text": "This application provides the **user** related functionality and serves as one component. It defines the REST endpoints that are used to provide user functionality."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:user-webservice:l005",
+      "text": "##Pre-requisites"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:user-webservice:l007",
+      "text": "### Projects that need to be started before"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:user-webservice:l008",
+      "text": "* [config server](/../../blob/master/config-server/README.md) - For pulling the configuration information"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:user-webservice:l009",
+      "text": "* [webservice-registry](/../../blob/master/webservice-registry/README.md) - For starting the Eureka server since the authorization server also is a micro-service that needs to be registered with Eureka server."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:user-webservice:l011",
+      "text": "### Running the application"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:user-webservice:l015",
+      "text": "## External Configuration"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:user-webservice:l016",
+      "text": "The project derives it's external configuration from the [config server](/../../blob/master/config-server/README.md) service. Note that we have defined the `spring.cloud.config.uri` in the `bootstrap.yml` file and that tells the application where to pick up the external confiurations. In our case, the URL points to the running [config server](/../../blob/master/config-server/README.md) server. You also need to have the `spring-cloud-starter-config` dependency in the classpath so that the application can comsume the config server."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:user-webservice:l018",
+      "text": "A Spring Cloud application operates by creating a \"bootstrap\" context, which is a parent context for the main application. This bootstrap context loads properties from external sources (the config-server) and decrypts the properties if required."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:user-webservice:l020",
+      "text": "The bootstrap context for external configuration is located by convention at `bootstrap.yml` whereas the internal configuration is located by convention at `application.yml`. Note that you can also have `.properties` file instead of `.yml` files."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:task-webservice:l001",
+      "text": "#Overview"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:task-webservice:l003",
+      "text": "This application provides the **task** related functionality and serves as one component. It defines the REST endpoints that are used to provide task functionality."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:task-webservice:l005",
+      "text": "This micro-service also provides an example of to call another OAuth2 protected service from within this service using OAuth2 client configuration. The OAuth2 bearer token that has been passed to the task service is propagated to the \"comments\" service to get the comments for the given task."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:task-webservice:l007",
+      "text": "##Pre-requisites"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:task-webservice:l009",
+      "text": "### Projects that need to be started before"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:task-webservice:l010",
+      "text": "* [config server](/../../blob/master/config-server/README.md) - For pulling the configuration information"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:task-webservice:l011",
+      "text": "* [webserver-registry](/../../blob/master/webservice-registry/README.md) - For starting the Eureka server since the authorization server also is a micro-service that needs to be registered with Eureka server."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:task-webservice:l013",
+      "text": "### Running the application"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:task-webservice:l017",
+      "text": "## External Configuration"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:task-webservice:l018",
+      "text": "Please refer to [user webservice](/../../blob/master/user-webservice/README.md) for details on how the external configuration works. Note that there is separate configuration file for each Spring application; the application should refer to it's own .yml file for configuration."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:task-webservice:l020",
+      "text": "## Consumer Driven Contracts"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:task-webservice:l021",
+      "text": "* The task service has tests that validate the contract defined by the comments webservice."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:task-webservice:l022",
+      "text": "* The `comments-webservice` publishes the stubs to the local maven repository which is then used by the `task-webservice` to validate the contract."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:task-webservice:l023",
+      "text": "* To run the contract test, run the following gradle task"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l001",
+      "text": "#Overview"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l003",
+      "text": "This application provides the **comments** related functionality and serves as one component. It defines the REST endpoints that are used to provide comment functionality."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l005",
+      "text": "Note that this component is only used internally by the \"task\" microservice and is NOT actually exposed at the API gateway level."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l007",
+      "text": "##Pre-requisites"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l009",
+      "text": "### Projects that need to be started before"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l010",
+      "text": "* [config server](/../../blob/master/config-server/README.md) - For pulling the configuration information"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l011",
+      "text": "* [webserver-registry](/../../blob/master/webservice-registry/README.md) - For starting the Eureka server since the authorization server also is a micro-service that needs to be registered with Eureka server."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l013",
+      "text": "### Running the application"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l017",
+      "text": "## External Configuration"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l018",
+      "text": "Please refer to [user webservice](/../../blob/master/user-webservice/README.md) for details on how the external configuration works. Note that there is separate configuration file for each Spring application; the application should refer to it's own .yml file for configuration."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l020",
+      "text": "## Consumer Driven Contracts"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l021",
+      "text": "* The comments webservice is consumed by the task-webservice and hence needs to adhere to the contract which is provided to the consumer."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l022",
+      "text": "* We use consumer driven contracts to create the producer contracts and auto-generate tests. The implementation of CDC is `Spring Cloud Contract Verifier` that provides the following"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l023",
+      "text": "* Contract Definition Language (DSL)"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l025",
+      "text": "* Used to produce following resources"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l027",
+      "text": "* Used by client side"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l029",
+      "text": "* Server tests"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l031",
+      "text": "* The contract and associated class is defined under the `src/test` folder."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:comments-webservice:l032",
+      "text": "* To publish the contract stubs to the local maven repository, run the following gradle task"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:api-gateway:l001",
+      "text": "#Overview"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:api-gateway:l003",
+      "text": "The api-gateway application acts the router and authentication and authorization endpoint."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:api-gateway:l005",
+      "text": "The Zuul api gateway solves a very common use case where a UI application wants to proxy calls to one or more back end services. This feature is useful for a user interface to proxy to the backend services it requires, avoiding the need to manage CORS and authentication concerns independently for all the backends.For example in our application `/user-service/**` endpoint is mapped to the `user-webservice`."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:api-gateway:l007",
+      "text": "It also knows how to invoke the authorization server in case the user is not authenticated. Once the authentication is complete, it relays the OAuth2 token to the respective services so that they can find the authenticated user and provide services."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:api-gateway:l009",
+      "text": "##Pre-requisites"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:api-gateway:l011",
+      "text": "### Projects that need to be started before"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:api-gateway:l012",
+      "text": "* [config server](/../../blob/master/config-server/README.md) - For pulling the configuration information"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:api-gateway:l013",
+      "text": "* [webserver-registry](/../../blob/master/webservice-registry/README.md) - For starting the Eureka server since the authorization server also is a micro-service that needs to be registered with Eureka server."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:api-gateway:l015",
+      "text": "### Running the application"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:api-gateway:l019",
+      "text": "## External Configuration"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:api-gateway:l020",
+      "text": "Please refer to [user webservice](/../../blob/master/user-webservice/README.md) for details on how the external configuration works. Note that there is separate configuration file for each Spring application; the application should refer to it's own .yml file for configuration."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:web-portal:l001",
+      "text": "#Overview"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:web-portal:l003",
+      "text": "This is a Single Page Application(SPA) that has the user facing UI beinng used in the application. It uses the following technologies"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:web-portal:l004",
+      "text": "* Angular - (base, routes)"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:web-portal:l005",
+      "text": "* Bootstrap for CSS and layout"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:web-portal:l008",
+      "text": "It is perfectly acceptable to have the SPA not start using the Spring boot application. You would only need to change the Zuul route to forward the request to the actual SPA hosted URL."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:web-portal:l010",
+      "text": "##Pre-requisites"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:web-portal:l012",
+      "text": "### Projects that need to be started before"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:web-portal:l013",
+      "text": "* [config server](/../../blob/master/config-server/README.md) - For pulling the configuration information"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:web-portal:l014",
+      "text": "* [webserver-registry](/../../blob/master/webservice-registry/README.md) - For starting the Eureka server since the authorization server also is a micro-service that needs to be registered with Eureka server."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:web-portal:l016",
+      "text": "### Running the application"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:web-portal:l020",
+      "text": "## External Configuration"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:web-portal:l021",
+      "text": "Please refer to [user webservice](/../../blob/master/user-webservice/README.md) for details on how the external configuration works. Note that there is separate configuration file for each Spring application; the application should refer to it's own .yml file for configuration."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:zipkin-server:l001",
+      "text": "#Overview"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:zipkin-server:l003",
+      "text": "This application provides the **Zipkin Server** that provides UI for the [Zipkin distributed tracing](http://zipkin.io/)."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:zipkin-server:l005",
+      "text": "When we enable tracing on the applications, they send the tracing data (timing, components called etc) to the Zipkin server so that we can visualize it."
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:zipkin-server:l007",
+      "text": "##Pre-requisites"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:zipkin-server:l009",
+      "text": "### Projects that need to be started before"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:zipkin-server:l010",
+      "text": "* [config server](/../../blob/master/config-server/README.md) - For pulling the configuration information"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:zipkin-server:l012",
+      "text": "### Running the application"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:zipkin-server:l016",
+      "text": "## External Configuration"
+    },
+    {
+      "id": "microsecend-anilallewar-spring-boot-template:zipkin-server:l017",
+      "text": "Please refer to [user webservice](/../../blob/master/user-webservice/README.md) for details on how the external configuration works. Note that there is separate configuration file for each Spring application; the application should refer to it's own .yml file for configuration."
+    }
+  ]
+}
