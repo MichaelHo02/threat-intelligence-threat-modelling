@@ -1,57 +1,51 @@
-# Architecture extraction with AEVS and STRIDE
+# Threagile architecture extraction with AEVS and STRIDE
 
-This experiment tests whether AEVS-style structured extraction improves directed
-data-flow F1 over Direct, and whether STRIDE-derived reading questions improve
-the same AEVS-style pipeline. The run uses 20 documents and one pinned model.
-The two AEVS arms share the extractor, verifier, stage count and token caps.
+Compare Direct, AEVS-style evidence checking, and the same evidence workflow
+with STRIDE guidance. All three methods use OpenAI Agents SDK and submit a
+native `threagile.yaml`. The SDK runs the tool loop. A submission is accepted
+after AJV validates it against the upstream Threagile schema and the official
+CLI generates a technical-assets report. Rejected submissions return validation
+feedback. The scorer reads the accepted YAML back from disk.
 
-## Dataset
+This project uses the schema from Threagile release
+[v0.9.1](https://github.com/Threagile/threagile/tree/86a99b1e4aa72f6dad71c015abfd1c3c3b91a85c).
+That release reports model version `1.0.0`. The schema and upstream license
+are in `vendor/threagile/`.
 
-The YAML manifest pins file digests and source references. The 14 architecture
-inputs reuse previously frozen packets. The six SeBS-Flow inputs are the
-application paragraphs from section 5 of the pinned paper. The runner reads
-local packets from `data/inputs/` by default. Use `--inputs PATH` or
-`ARCHITECTURE_INPUT_DIR` to select a different directory. The current packets
-are local copies. A distributable dataset still requires source review and
-replacement of cases whose reuse terms are unclear. Each packet holds its document ID and an ordered list of text
-spans. The scorer reads the normalized JSON gold from this repository.
+## Run locally
 
-The SeBS-Flow references use the paper prose and author diagrams, with one
-per-case annotation note. Labels collapse parallel copies of a function to a
-single logical component. Workflow order alone does not establish a data
-transfer. For Trip Booking the gold includes the prose-supported aggregate
-write to the shared database. Unannotated categories have JSON null. An empty
-list indicates reviewed absence.
+Use Node 22 or later and a Threagile CLI and RAA plugin from the same release.
+Threagile's Dockerfile documents how the executable and plugin are built.
+Point `THREAGILE_BIN` and `THREAGILE_RAA_PLUGIN` at those files if they are
+outside PATH and the working directory, respectively. The benchmark disables
+diagram and PDF generation, so its local validation does not need Graphviz.
 
-## Method and scoring
+```sh
+npm ci
+npm run check
+npm test
+npm start -- --preflight
+npm start -- --output architecture-results
+```
 
-The output schema draws on Threagile concepts. Data flows record sender and
-receiver explicitly. A boundary can have a name or two explicit sides.
-Membership records a component and its containing trust region.
+Preflight verifies input and gold hashes without calling OpenAI. The tests
+script model responses through the actual Agents SDK runner and exercise the
+official Threagile CLI. A normal run reads the configured OpenAI API key from
+the environment. `--score-only` scores compatible maps already stored in the
+output directory without calling OpenAI. `--inputs` overrides the input folder.
 
-The AEVS-style implementation validates quoted spans, proposes links,
-supplements from unused anchors, and verifies each candidate's complete directed
-transfer with the extraction model in batches. This is an adaptation of AEVS to architecture
-graphs. The generic and STRIDE prompt variants live in the same module. STRIDE
-questions target what the text says about components and transfers.
+## Dataset and scoring
 
-Scoring is deterministic and runs on saved structured outputs. Component names
-are normalized and resolved against any frozen aliases. The scorer matches
-directed endpoints and uses the payload to distinguish flows only where the
-gold defines it. The primary outcome is mean per-case F1 over cases with
-positive data-flow gold. Comparisons use matching cases where both methods
-returned valid outputs. Failure and missing counts are explicit, and headline
-F1 is reported only for a complete matrix. Assets, boundaries, and memberships
-have their own scores and denominators.
+The manifest pins 20 input/reference pairs. The references cover architecture
+facts such as directed flows and assets. They do not annotate every mandatory
+Threagile property. An agent can report an evidence gap when a required field
+has no supported value. Model validity and output coverage do not establish
+correctness against the source.
 
-Run from the repository root using Python 3.12 and the pinned requirements.
-`python -m experiments.architecture_extraction.run --preflight` verifies all
-20 pairs without calling the model. The same entry point runs extraction and
-scoring with the API credential supplied via the environment. Use
-`--output PATH` to retain predictions and per-stage checkpoints across
-invocations. Use `--resume-from PATH` to import compatible outputs from a
-previous results directory. Checkpoints are matched against the case input,
-method, model, code, and stage request. `--score-only` reports available
-compatible predictions and explicitly counts missing cases without calling the
-model. Re-run all methods for a formal comparison after changes to extraction
-behavior.
+The deterministic scorer projects the written Threagile models into assets,
+directed flows, and region memberships. It applies the existing alias and
+payload rules. Temporary exclusions are listed per case under
+`exclude_from_scoring` in the manifest. Each entry gives a reason and is
+reported in `summary.json`. The original gold stays available for review.
+Reports give coverage and paired data-flow F1. Headline F1 requires the full
+matrix.

@@ -98,6 +98,8 @@ cases:
   input_source: ce4bbb4490217ed396d0bc717c743fc5e06b8ac5:research/pilot/paired_packets.json
 - id: owasp-college-library
   cohort: architecture
+  exclude_from_scoring:
+    trust_boundaries: The gold describes two sides of a dividing line. The current Threagile scoring projection compares named regions.
   input: owasp-college-library.json
   input_sha256: 99e45ad12e5e4f4989b763cc473ca83c4fb9ee78946e68707da2730998527d67
   gold: gold/owasp-college-library.json
@@ -106,6 +108,8 @@ cases:
   input_source: ce4bbb4490217ed396d0bc717c743fc5e06b8ac5:research/pilot/paired_packets.json
 - id: w3c-minimalist-web
   cohort: architecture
+  exclude_from_scoring:
+    trust_boundaries: The gold describes adjacent browser and server zones. The current Threagile scoring projection compares named regions.
   input: w3c-minimalist-web.json
   input_sha256: 3ba9f57ffa29de503950641e36c3aae23b66cd77fb00fd170a37c45a815b53c9
   gold: gold/w3c-minimalist-web.json

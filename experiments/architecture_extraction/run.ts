@@ -1,0 +1,205 @@
+import { createHash } from "node:crypto";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { parseArgs } from "node:util";
+import { OpenAIProvider, Runner } from "@openai/agents";
+import { parse } from "yaml";
+import { extractMap, methods, type Method } from "./extraction.js";
+import { checkThreagile, readThreagile } from "./threagile.js";
+import { dimensions, mean, score, summarize, type Gold, type Scores } from "./score.js";
+
+type Case = {
+  id: string;
+  cohort: string;
+  input: string;
+  input_sha256: string;
+  gold: string;
+  gold_sha256: string;
+  exclude_from_scoring?: Partial<Record<keyof Scores, string>>;
+};
+type Manifest = { model: string; cases: Case[] };
+type Row = {
+  case: string;
+  method: Method;
+  cohort: string;
+  status: "ok" | "failed" | "missing";
+  error: string | null;
+  scores: Scores | null;
+};
+
+const root = import.meta.dirname;
+const digest = (data: string | Buffer) => createHash("sha256").update(data).digest("hex");
+
+async function verifiedJson<T>(path: string, expected: string): Promise<T> {
+  const data = await readFile(path);
+  if (digest(data) !== expected) throw new Error(`Input changed: ${path}`);
+  return JSON.parse(data.toString("utf8")) as T;
+}
+
+async function readJson(path: string): Promise<unknown> {
+  try {
+    return JSON.parse(await readFile(path, "utf8"));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+}
+
+async function save(path: string, value: unknown) {
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(`${path}.tmp`, JSON.stringify(value, null, 2) + "\n", "utf8");
+  await rename(`${path}.tmp`, path);
+}
+
+function progress(phase: string, step: number, of: number, metrics?: Record<string, number>) {
+  console.log("::orx:: " + JSON.stringify({ phase, step, of, m: metrics }));
+}
+
+function report(rows: Row[]) {
+  return Object.fromEntries(["all", "architecture", "sebs-flow"].map((cohort) => {
+    const selected = rows.filter((row) => cohort === "all" || row.cohort === cohort);
+    const paired = new Map<Method, Map<string, number>>();
+    const methodReports = Object.fromEntries(methods.map((method) => {
+      const attempts = selected.filter((row) => row.method === method);
+      const valid = attempts.filter((row) => row.scores !== null);
+      paired.set(method, new Map(valid.flatMap((row) => {
+        const f1 = row.scores?.data_flows?.f1;
+        return f1 == null ? [] : [[row.case, f1]];
+      })));
+      return [method, {
+        expected: attempts.length,
+        valid: valid.length,
+        failed: attempts.filter((row) => row.status === "failed").length,
+        missing: attempts.filter((row) => row.status === "missing").length,
+        metrics: summarize(valid.map((row) => row.scores!)),
+      }];
+    }));
+
+    function compare(before: Method, after: Method) {
+      const baseline = paired.get(before)!;
+      const variant = paired.get(after)!;
+      const matched = [...baseline.keys()].filter((id) => variant.has(id)).sort();
+      return {
+        f1_change: mean(matched.map((id) => variant.get(id)! - baseline.get(id)!)),
+        paired_cases: matched.length,
+      };
+    }
+
+    return [cohort, {
+      methods: methodReports,
+      complete: selected.every((row) => row.status === "ok"),
+      paired_data_flow_f1_change: {
+        "aevs-minus-direct": compare("direct", "aevs"),
+        "aevs_stride-minus-aevs": compare("aevs", "aevs_stride"),
+      },
+    }];
+  }));
+}
+
+async function main() {
+  const { values: options } = parseArgs({ options: {
+    inputs: { type: "string", default: process.env.ARCHITECTURE_INPUT_DIR || join(root, "data", "inputs") },
+    output: { type: "string", default: "architecture-results" },
+    preflight: { type: "boolean" },
+    "score-only": { type: "boolean" },
+  } });
+  const inputRoot = resolve(options.inputs);
+  const output = resolve(options.output);
+  progress("preflight", 0, 1);
+  const manifest = parse(await readFile(join(root, "data", "manifest.yaml"), "utf8")) as Manifest;
+  if (manifest.cases.length !== 20 || new Set(manifest.cases.map(({ id }) => id)).size !== 20) {
+    throw new Error("Expected the frozen set of 20 unique cases.");
+  }
+  const cases = await Promise.all(manifest.cases.map(async (spec) => {
+    const [gold, packet] = await Promise.all([
+      verifiedJson<Gold>(join(root, "data", spec.gold), spec.gold_sha256),
+      verifiedJson<{ document_id: string; spans: { text: string }[] }>(
+        join(inputRoot, spec.input), spec.input_sha256,
+      ),
+    ]);
+    if (packet.document_id !== spec.id || packet.spans.length === 0) {
+      throw new Error(`Invalid input packet: ${spec.id}`);
+    }
+    const exclusions = Object.entries(spec.exclude_from_scoring ?? {});
+    const scorableGold = { ...gold };
+    for (const [dimension, reason] of exclusions) {
+      const key = dimensions.find((candidate) => candidate === dimension);
+      if (!key || gold[key] === null || typeof reason !== "string" || !reason.trim()) {
+        throw new Error(`Invalid scoring exclusion: ${spec.id}/${dimension}`);
+      }
+      scorableGold[key] = null;
+    }
+    return { spec, gold: scorableGold, exclusions, spans: packet.spans.map(({ text }) => text) };
+  }));
+  const scoring_exclusions = cases.flatMap(({ spec, exclusions }) =>
+    exclusions.map(([dimension, reason]) => ({ case: spec.id, dimension, reason })),
+  );
+  console.log(`Verified ${cases.length} input/gold pairs.`);
+  console.log(`Disabled ${scoring_exclusions.length} case/dimension annotations for scoring.`);
+  progress("preflight", 1, 1);
+  if (options.preflight) return;
+
+  if (!options["score-only"]) await checkThreagile();
+  const configSha = digest(Buffer.concat(await Promise.all(
+    ["extraction.ts", "schema.ts", "run.ts", "score.ts", "threagile.ts", "vendor/threagile/schema.json", "package-lock.json"].map((file) => readFile(join(root, file))),
+  )));
+  const runner = options["score-only"] ? null : new Runner({
+    modelProvider: new OpenAIProvider({ useResponses: false }),
+    tracingDisabled: true,
+  });
+  const rows: Row[] = [];
+  const total = cases.length * methods.length;
+  progress("extract", 0, total);
+  for (const { spec, gold, spans } of cases) {
+    for (const method of methods) {
+      const outputPath = join(output, "predictions", spec.id, method, "threagile.yaml");
+      const receiptPath = join(output, "status", spec.id, `${method}.json`);
+      const identity = digest(JSON.stringify([configSha, manifest.model, spec.input_sha256, method]));
+      const receipt = await readJson(receiptPath) as { identity: string; status: Row["status"]; error: string | null } | null;
+      const row: Row = { case: spec.id, method, cohort: spec.cohort, status: "missing", scores: null, error: null };
+      if (receipt?.identity === identity && receipt.status === "ok") {
+        try {
+          row.scores = score(readThreagile(await readFile(outputPath, "utf8")), gold);
+          row.status = "ok";
+        } catch (error) {
+          row.error = error instanceof Error ? error.message : String(error);
+        }
+      } else if (receipt?.identity === identity && receipt.status === "failed") {
+        row.status = "failed";
+        row.error = receipt.error;
+      }
+      if (runner && row.status !== "ok") {
+        await mkdir(dirname(outputPath), { recursive: true });
+        console.log(`${spec.id} ${method}: running agent`);
+        try {
+          row.scores = score(await extractMap(runner, manifest.model, method, spans, outputPath), gold);
+          row.status = "ok";
+          row.error = null;
+        } catch (error) {
+          row.status = "failed";
+          row.error = error instanceof Error ? error.message : String(error);
+        }
+        await save(receiptPath, { identity, status: row.status, error: row.error });
+      }
+      rows.push(row);
+      console.log(`${spec.id} ${method}: ${row.status}, data-flow F1=${row.scores?.data_flows?.f1 ?? "n/a"}`, row.error ?? "");
+      progress("extract", rows.length, total);
+    }
+  }
+  progress("score", 0, 1);
+  const summary = report(rows);
+  const reportWithExclusions = { ...summary, scoring_exclusions };
+  await save(join(output, "scores.json"), rows);
+  await save(join(output, "summary.json"), reportWithExclusions);
+  const metrics: Record<string, number> = {};
+  for (const method of methods) {
+    const { valid, expected, metrics: scores } = summary.all.methods[method];
+    if (expected > 0) metrics[`${method}_runnable_rate`] = valid / expected;
+    const f1 = scores.data_flows.f1;
+    if (summary.all.complete && f1 !== null) metrics[`${method}_data_flow_f1`] = f1;
+  }
+  progress("score", 1, 1, metrics);
+  console.log(JSON.stringify(reportWithExclusions));
+}
+
+await main();

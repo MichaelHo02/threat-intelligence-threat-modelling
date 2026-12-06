@@ -1,4 +1,0 @@
-openai==3.65.0
-openai-agents==0.26.2
-pydantic==2.14.4
-PyYAML==6.0.2
